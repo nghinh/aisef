@@ -247056,6 +247056,1878 @@
     "path": "closure-evidence/v2/v2.3/MUTATION.json",
     "entry_sha256": "966148821c189536827ba18a23ee65c33a16c5e2de0d5372524a0b66f15ac7db"
    }
+  },
+  {
+   "target": "aisef2/journal/transitions.py::WITHIN",
+   "runner": 2,
+   "kill_tests": [
+    "tests/v2/p3/test_control_projections.py",
+    "tests/v2/test_v23_transitions.py",
+    "tests/v2/test_v2_005.py"
+   ],
+   "source_sha256": "37f555f11ce3f30329261bcf4d014d7871c27517f6a47f6c6830a12832ba8d98",
+   "tree_sha256": "d5d69d2031e9037c7a6ee1f59d881c80109995a8a7b969d445536facd51e5f0b",
+   "mutants": 25,
+   "results": [
+    {
+     "mutant": "L74 dict entry 0 dropped",
+     "files": [
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "exit": 1,
+       "seconds": 0.17,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 7,
+       "errors": 1,
+       "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+       "tail_sha256": "2744087e7c0967e8a239730d60715bf85c6f41bfce31f363de4e5fd08618596a",
+       "tail": "_failure_speaks_until_one_is_cited (v2.p3.test_control_projections.FailureOwner.test_the_latest_failure_speaks_until_one_is_cited) ... ok\ntest_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) ... ERROR\n\n======================================================================\nERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 141, in test_every_story_folds_alone_to_its_entry_in_the_run\n    full = plain(fold(PROJECTIONS[pid], whole))\n                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/fold.py\", line 57, in fold\n    state = _frozen(projection, projection.step(state, event))\n                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/projections/story_state.py\", line 80, in step\n    raise ProjectionError(f\"story_state: {t} for story {sid} in state \"\n                          f\"{cur['state'] if cur is not None else None}: not a §17 transition\")\naisef2.journal.fold.ProjectionError: story_state: probe/evaluated for story S3 in state BEGIN: not a §17 transition\n\n----------------------------------------------------------------------\nRan 7 tests\n\nFAILED (errors=1)\n",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "control",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 0,
+       "seconds": 0.95,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "fa0a96b773d6cb738125878314244b6fede214aa48446cdfe4ff7e9700d3492f",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "control",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 0,
+       "seconds": 0.97,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "fa0a96b773d6cb738125878314244b6fede214aa48446cdfe4ff7e9700d3492f",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "rerun",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 1,
+       "seconds": 0.16,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "errors": 1,
+       "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+       "tail_sha256": "258249dc6baba5a544fd786efe8b865044872ef648ac2aabdf59ee809297396f",
+       "tail": "test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) ... ERROR\n\n======================================================================\nERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 141, in test_every_story_folds_alone_to_its_entry_in_the_run\n    full = plain(fold(PROJECTIONS[pid], whole))\n                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/fold.py\", line 57, in fold\n    state = _frozen(projection, projection.step(state, event))\n                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/projections/story_state.py\", line 80, in step\n    raise ProjectionError(f\"story_state: {t} for story {sid} in state \"\n                          f\"{cur['state'] if cur is not None else None}: not a §17 transition\")\naisef2.journal.fold.ProjectionError: story_state: probe/evaluated for story S3 in state BEGIN: not a §17 transition\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (errors=1)\n",
+       "overhead_s": 0.38
+      }
+     ],
+     "killed_by": {
+      "file": "tests/v2/p3/test_control_projections.py",
+      "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+      "seconds": 0.17
+     },
+     "class": "KILLED",
+     "killed": true
+    },
+    {
+     "mutant": "L74 dict entry 1 dropped",
+     "files": [
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "exit": 1,
+       "seconds": 0.17,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 7,
+       "errors": 1,
+       "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+       "tail_sha256": "5cea646d9e23b329ed07bb5eabb45f2f4c066c6ec460ea5b1aab56c06791f6d7",
+       "tail": "ailure_speaks_until_one_is_cited (v2.p3.test_control_projections.FailureOwner.test_the_latest_failure_speaks_until_one_is_cited) ... ok\ntest_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) ... ERROR\n\n======================================================================\nERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 141, in test_every_story_folds_alone_to_its_entry_in_the_run\n    full = plain(fold(PROJECTIONS[pid], whole))\n                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/fold.py\", line 57, in fold\n    state = _frozen(projection, projection.step(state, event))\n                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/projections/story_state.py\", line 80, in step\n    raise ProjectionError(f\"story_state: {t} for story {sid} in state \"\n                          f\"{cur['state'] if cur is not None else None}: not a §17 transition\")\naisef2.journal.fold.ProjectionError: story_state: provider/request for story S4 in state ACTIVE: not a §17 transition\n\n----------------------------------------------------------------------\nRan 7 tests\n\nFAILED (errors=1)\n",
+       "overhead_s": 0.4
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "control",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 0,
+       "seconds": 0.96,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "fa0a96b773d6cb738125878314244b6fede214aa48446cdfe4ff7e9700d3492f",
+       "overhead_s": 0.39
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "control",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 0,
+       "seconds": 0.95,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "fa0a96b773d6cb738125878314244b6fede214aa48446cdfe4ff7e9700d3492f",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "rerun",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 1,
+       "seconds": 0.16,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "errors": 1,
+       "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+       "tail_sha256": "f2f4a00347e43532a89b17941db10f5039760a24439806c6f81dac675c7b5745",
+       "tail": "test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) ... ERROR\n\n======================================================================\nERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 141, in test_every_story_folds_alone_to_its_entry_in_the_run\n    full = plain(fold(PROJECTIONS[pid], whole))\n                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/fold.py\", line 57, in fold\n    state = _frozen(projection, projection.step(state, event))\n                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/projections/story_state.py\", line 80, in step\n    raise ProjectionError(f\"story_state: {t} for story {sid} in state \"\n                          f\"{cur['state'] if cur is not None else None}: not a §17 transition\")\naisef2.journal.fold.ProjectionError: story_state: provider/request for story S4 in state ACTIVE: not a §17 transition\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (errors=1)\n",
+       "overhead_s": 0.38
+      }
+     ],
+     "killed_by": {
+      "file": "tests/v2/p3/test_control_projections.py",
+      "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+      "seconds": 0.17
+     },
+     "class": "KILLED",
+     "killed": true
+    },
+    {
+     "mutant": "L74 dict entry 2 dropped",
+     "files": [
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "exit": 0,
+       "seconds": 0.99,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 19,
+       "tail_sha256": "a313f1464dcb29e10a34cc35aa6845b90922d95a6090c654aca09b6e7505eeb1",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "exit": 1,
+       "seconds": 0.28,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "failures": 1,
+       "first": "FAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='proof/verified') | AssertionError",
+       "tail_sha256": "7893e1399d8e73343192805b6103e38c1ca84b8f764038d098dd7376bc5dbd14",
+       "tail": "test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) ... \n  test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='proof/verified') ... FAIL\n\n======================================================================\nFAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='proof/verified')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/test_v23_transitions.py\", line 166, in test_every_cell_agrees_with_story_state_v2\n    self.assertEqual(self.table_step(state, symbol), self.v2_step(state, symbol))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'ACTIVE'\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (failures=1)\n",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "control",
+       "select": "*v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2",
+       "exit": 0,
+       "seconds": 0.27,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "11a9db0b854651081d198e4a4eeb5e8d3c355035b26afacac8d7757b996be3c8",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "control",
+       "select": "*v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2",
+       "exit": 0,
+       "seconds": 0.27,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "11a9db0b854651081d198e4a4eeb5e8d3c355035b26afacac8d7757b996be3c8",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "rerun",
+       "select": "*v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2",
+       "exit": 1,
+       "seconds": 0.27,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "failures": 1,
+       "first": "FAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='proof/verified') | AssertionError",
+       "tail_sha256": "7893e1399d8e73343192805b6103e38c1ca84b8f764038d098dd7376bc5dbd14",
+       "tail": "test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) ... \n  test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='proof/verified') ... FAIL\n\n======================================================================\nFAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='proof/verified')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/test_v23_transitions.py\", line 166, in test_every_cell_agrees_with_story_state_v2\n    self.assertEqual(self.table_step(state, symbol), self.v2_step(state, symbol))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'ACTIVE'\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (failures=1)\n",
+       "overhead_s": 0.38
+      }
+     ],
+     "killed_by": {
+      "file": "tests/v2/test_v23_transitions.py",
+      "first": "FAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='proof/verified') | AssertionError",
+      "seconds": 0.28
+     },
+     "class": "KILLED",
+     "killed": true
+    },
+    {
+     "mutant": "L74 dict entry 3 dropped",
+     "files": [
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "exit": 0,
+       "seconds": 0.99,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 19,
+       "tail_sha256": "a313f1464dcb29e10a34cc35aa6845b90922d95a6090c654aca09b6e7505eeb1",
+       "overhead_s": 0.39
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "exit": 1,
+       "seconds": 0.27,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "failures": 1,
+       "first": "FAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='tests/adequacy') | AssertionError",
+       "tail_sha256": "47fb11160ddde39ec812b1c916d3e05336fc17907ff6b8ef881a79a4d8fb79eb",
+       "tail": "test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) ... \n  test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='tests/adequacy') ... FAIL\n\n======================================================================\nFAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='tests/adequacy')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/test_v23_transitions.py\", line 166, in test_every_cell_agrees_with_story_state_v2\n    self.assertEqual(self.table_step(state, symbol), self.v2_step(state, symbol))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'ACTIVE'\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (failures=1)\n",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "control",
+       "select": "*v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2",
+       "exit": 0,
+       "seconds": 0.28,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "11a9db0b854651081d198e4a4eeb5e8d3c355035b26afacac8d7757b996be3c8",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "control",
+       "select": "*v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2",
+       "exit": 0,
+       "seconds": 0.27,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "11a9db0b854651081d198e4a4eeb5e8d3c355035b26afacac8d7757b996be3c8",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "rerun",
+       "select": "*v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2",
+       "exit": 1,
+       "seconds": 0.27,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "failures": 1,
+       "first": "FAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='tests/adequacy') | AssertionError",
+       "tail_sha256": "47fb11160ddde39ec812b1c916d3e05336fc17907ff6b8ef881a79a4d8fb79eb",
+       "tail": "test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) ... \n  test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='tests/adequacy') ... FAIL\n\n======================================================================\nFAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='tests/adequacy')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/test_v23_transitions.py\", line 166, in test_every_cell_agrees_with_story_state_v2\n    self.assertEqual(self.table_step(state, symbol), self.v2_step(state, symbol))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'ACTIVE'\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (failures=1)\n",
+       "overhead_s": 0.38
+      }
+     ],
+     "killed_by": {
+      "file": "tests/v2/test_v23_transitions.py",
+      "first": "FAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='tests/adequacy') | AssertionError",
+      "seconds": 0.27
+     },
+     "class": "KILLED",
+     "killed": true
+    },
+    {
+     "mutant": "L74 dict entry 4 dropped",
+     "files": [
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "exit": 1,
+       "seconds": 0.17,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 7,
+       "errors": 1,
+       "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+       "tail_sha256": "b1cc8e0d05b404d3915a9988b8e7b82ec92bb7c8107772e814f7a5b83652af83",
+       "tail": "failure_speaks_until_one_is_cited (v2.p3.test_control_projections.FailureOwner.test_the_latest_failure_speaks_until_one_is_cited) ... ok\ntest_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) ... ERROR\n\n======================================================================\nERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 141, in test_every_story_folds_alone_to_its_entry_in_the_run\n    full = plain(fold(PROJECTIONS[pid], whole))\n                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/fold.py\", line 57, in fold\n    state = _frozen(projection, projection.step(state, event))\n                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/projections/story_state.py\", line 80, in step\n    raise ProjectionError(f\"story_state: {t} for story {sid} in state \"\n                          f\"{cur['state'] if cur is not None else None}: not a §17 transition\")\naisef2.journal.fold.ProjectionError: story_state: failure/observed for story S2 in state BEGIN: not a §17 transition\n\n----------------------------------------------------------------------\nRan 7 tests\n\nFAILED (errors=1)\n",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "control",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 0,
+       "seconds": 1.02,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "fa0a96b773d6cb738125878314244b6fede214aa48446cdfe4ff7e9700d3492f",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "control",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 0,
+       "seconds": 0.96,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "fa0a96b773d6cb738125878314244b6fede214aa48446cdfe4ff7e9700d3492f",
+       "overhead_s": 0.39
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "rerun",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 1,
+       "seconds": 0.16,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "errors": 1,
+       "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+       "tail_sha256": "e842819ec7202d506fde6f6536eb6e105098bd6f2538e1e92afcb48658a57101",
+       "tail": "test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) ... ERROR\n\n======================================================================\nERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 141, in test_every_story_folds_alone_to_its_entry_in_the_run\n    full = plain(fold(PROJECTIONS[pid], whole))\n                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/fold.py\", line 57, in fold\n    state = _frozen(projection, projection.step(state, event))\n                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/projections/story_state.py\", line 80, in step\n    raise ProjectionError(f\"story_state: {t} for story {sid} in state \"\n                          f\"{cur['state'] if cur is not None else None}: not a §17 transition\")\naisef2.journal.fold.ProjectionError: story_state: failure/observed for story S2 in state BEGIN: not a §17 transition\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (errors=1)\n",
+       "overhead_s": 0.38
+      }
+     ],
+     "killed_by": {
+      "file": "tests/v2/p3/test_control_projections.py",
+      "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+      "seconds": 0.17
+     },
+     "class": "KILLED",
+     "killed": true
+    },
+    {
+     "mutant": "L74 dict entry 5 dropped",
+     "files": [
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "exit": 1,
+       "seconds": 0.31,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 7,
+       "errors": 1,
+       "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+       "tail_sha256": "9d8f7d05a7d9ce744ce34a350715bc8e168602aa5aa38ed0da8438542d4b4ae7",
+       "tail": "ailure_speaks_until_one_is_cited (v2.p3.test_control_projections.FailureOwner.test_the_latest_failure_speaks_until_one_is_cited) ... ok\ntest_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) ... ERROR\n\n======================================================================\nERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 141, in test_every_story_folds_alone_to_its_entry_in_the_run\n    full = plain(fold(PROJECTIONS[pid], whole))\n                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/fold.py\", line 57, in fold\n    state = _frozen(projection, projection.step(state, event))\n                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/projections/story_state.py\", line 80, in step\n    raise ProjectionError(f\"story_state: {t} for story {sid} in state \"\n                          f\"{cur['state'] if cur is not None else None}: not a §17 transition\")\naisef2.journal.fold.ProjectionError: story_state: story/plan-drift for story S2 in state ACTIVE: not a §17 transition\n\n----------------------------------------------------------------------\nRan 7 tests\n\nFAILED (errors=1)\n",
+       "overhead_s": 0.39
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "control",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 0,
+       "seconds": 0.95,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "fa0a96b773d6cb738125878314244b6fede214aa48446cdfe4ff7e9700d3492f",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "control",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 0,
+       "seconds": 0.95,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "fa0a96b773d6cb738125878314244b6fede214aa48446cdfe4ff7e9700d3492f",
+       "overhead_s": 0.39
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "rerun",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 1,
+       "seconds": 0.31,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "errors": 1,
+       "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+       "tail_sha256": "3bc8c8946b3dc78976b318be667da5f30dba81c73468ae7e8c544dc03331459a",
+       "tail": "test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) ... ERROR\n\n======================================================================\nERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 141, in test_every_story_folds_alone_to_its_entry_in_the_run\n    full = plain(fold(PROJECTIONS[pid], whole))\n                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/fold.py\", line 57, in fold\n    state = _frozen(projection, projection.step(state, event))\n                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/projections/story_state.py\", line 80, in step\n    raise ProjectionError(f\"story_state: {t} for story {sid} in state \"\n                          f\"{cur['state'] if cur is not None else None}: not a §17 transition\")\naisef2.journal.fold.ProjectionError: story_state: story/plan-drift for story S2 in state ACTIVE: not a §17 transition\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (errors=1)\n",
+       "overhead_s": 0.38
+      }
+     ],
+     "killed_by": {
+      "file": "tests/v2/p3/test_control_projections.py",
+      "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+      "seconds": 0.31
+     },
+     "class": "KILLED",
+     "killed": true
+    },
+    {
+     "mutant": "L74 dict entry 6 dropped",
+     "files": [
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "exit": 0,
+       "seconds": 0.98,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 19,
+       "tail_sha256": "a313f1464dcb29e10a34cc35aa6845b90922d95a6090c654aca09b6e7505eeb1",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "exit": 1,
+       "seconds": 0.28,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 2,
+       "failures": 1,
+       "first": "FAIL: test_the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds) | AssertionError",
+       "tail_sha256": "8c23860ae4ddf99272fcb81307f5a8ec5520c7c6dbed8b91c4a50ffe7116c91c",
+       "tail": "_cell_agrees_with_story_state_v2) ... ok\ntest_the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds) ... FAIL\n\n======================================================================\nFAIL: test_the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/test_v23_transitions.py\", line 170, in test_the_only_new_cells_are_the_format_4_kinds\n    self.assertEqual(table_only, {\"provider/result\", \"story/completed\"},\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     \"provider/result legality is new table surface (M7: closers land during unwinding); \"\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     \"story/completed is format 4's marker — everything else is 2.2.0 re-keyed\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the second set but not the first:\n'provider/result' : provider/result legality is new table surface (M7: closers land during unwinding); story/completed is format 4's marker — everything else is 2.2.0 re-keyed\n\n----------------------------------------------------------------------\nRan 2 tests\n\nFAILED (failures=1)\n",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "control",
+       "select": "*v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds",
+       "exit": 0,
+       "seconds": 0.28,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "8bb6d7feed47bdf5d2485ab96bbd00db4e9c5264dcce119b259124a312b780c7",
+       "overhead_s": 0.39
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "control",
+       "select": "*v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds",
+       "exit": 0,
+       "seconds": 0.27,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "8bb6d7feed47bdf5d2485ab96bbd00db4e9c5264dcce119b259124a312b780c7",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "rerun",
+       "select": "*v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds",
+       "exit": 1,
+       "seconds": 0.27,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "failures": 1,
+       "first": "FAIL: test_the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds) | AssertionError",
+       "tail_sha256": "e4a6c294715ce69372cf1463416c0d5f353cbc36bfcfcb3b0f3c25fd33adf9de",
+       "tail": "test_the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds) ... FAIL\n\n======================================================================\nFAIL: test_the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/test_v23_transitions.py\", line 170, in test_the_only_new_cells_are_the_format_4_kinds\n    self.assertEqual(table_only, {\"provider/result\", \"story/completed\"},\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     \"provider/result legality is new table surface (M7: closers land during unwinding); \"\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     \"story/completed is format 4's marker — everything else is 2.2.0 re-keyed\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the second set but not the first:\n'provider/result' : provider/result legality is new table surface (M7: closers land during unwinding); story/completed is format 4's marker — everything else is 2.2.0 re-keyed\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (failures=1)\n",
+       "overhead_s": 0.38
+      }
+     ],
+     "killed_by": {
+      "file": "tests/v2/test_v23_transitions.py",
+      "first": "FAIL: test_the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds) | AssertionError",
+      "seconds": 0.28
+     },
+     "class": "KILLED",
+     "killed": true
+    },
+    {
+     "mutant": "L74 dict entry 7 dropped",
+     "files": [
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "exit": 0,
+       "seconds": 0.99,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 19,
+       "tail_sha256": "a313f1464dcb29e10a34cc35aa6845b90922d95a6090c654aca09b6e7505eeb1",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "exit": 1,
+       "seconds": 0.27,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 2,
+       "failures": 1,
+       "first": "FAIL: test_the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds) | AssertionError",
+       "tail_sha256": "202a82c76c4951cfd65651721f307ca89e34f7d839bd651242b62ae9a839310c",
+       "tail": "_cell_agrees_with_story_state_v2) ... ok\ntest_the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds) ... FAIL\n\n======================================================================\nFAIL: test_the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/test_v23_transitions.py\", line 170, in test_the_only_new_cells_are_the_format_4_kinds\n    self.assertEqual(table_only, {\"provider/result\", \"story/completed\"},\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     \"provider/result legality is new table surface (M7: closers land during unwinding); \"\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     \"story/completed is format 4's marker — everything else is 2.2.0 re-keyed\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the second set but not the first:\n'story/completed' : provider/result legality is new table surface (M7: closers land during unwinding); story/completed is format 4's marker — everything else is 2.2.0 re-keyed\n\n----------------------------------------------------------------------\nRan 2 tests\n\nFAILED (failures=1)\n",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "control",
+       "select": "*v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds",
+       "exit": 0,
+       "seconds": 0.27,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "8bb6d7feed47bdf5d2485ab96bbd00db4e9c5264dcce119b259124a312b780c7",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "control",
+       "select": "*v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds",
+       "exit": 0,
+       "seconds": 0.27,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "8bb6d7feed47bdf5d2485ab96bbd00db4e9c5264dcce119b259124a312b780c7",
+       "overhead_s": 0.39
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "rerun",
+       "select": "*v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds",
+       "exit": 1,
+       "seconds": 0.28,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "failures": 1,
+       "first": "FAIL: test_the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds) | AssertionError",
+       "tail_sha256": "f6a4ed9c8eed3c92c8ca582bd49e05429d0f8858f6f7f3da483cec149b1d940d",
+       "tail": "test_the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds) ... FAIL\n\n======================================================================\nFAIL: test_the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/test_v23_transitions.py\", line 170, in test_the_only_new_cells_are_the_format_4_kinds\n    self.assertEqual(table_only, {\"provider/result\", \"story/completed\"},\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     \"provider/result legality is new table surface (M7: closers land during unwinding); \"\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     \"story/completed is format 4's marker — everything else is 2.2.0 re-keyed\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the second set but not the first:\n'story/completed' : provider/result legality is new table surface (M7: closers land during unwinding); story/completed is format 4's marker — everything else is 2.2.0 re-keyed\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (failures=1)\n",
+       "overhead_s": 0.38
+      }
+     ],
+     "killed_by": {
+      "file": "tests/v2/test_v23_transitions.py",
+      "first": "FAIL: test_the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds) | AssertionError",
+      "seconds": 0.27
+     },
+     "class": "KILLED",
+     "killed": true
+    },
+    {
+     "mutant": "L75 string 'probe/evaluated' emptied",
+     "files": [
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "exit": 1,
+       "seconds": 0.17,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 7,
+       "errors": 1,
+       "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+       "tail_sha256": "2744087e7c0967e8a239730d60715bf85c6f41bfce31f363de4e5fd08618596a",
+       "tail": "_failure_speaks_until_one_is_cited (v2.p3.test_control_projections.FailureOwner.test_the_latest_failure_speaks_until_one_is_cited) ... ok\ntest_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) ... ERROR\n\n======================================================================\nERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 141, in test_every_story_folds_alone_to_its_entry_in_the_run\n    full = plain(fold(PROJECTIONS[pid], whole))\n                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/fold.py\", line 57, in fold\n    state = _frozen(projection, projection.step(state, event))\n                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/projections/story_state.py\", line 80, in step\n    raise ProjectionError(f\"story_state: {t} for story {sid} in state \"\n                          f\"{cur['state'] if cur is not None else None}: not a §17 transition\")\naisef2.journal.fold.ProjectionError: story_state: probe/evaluated for story S3 in state BEGIN: not a §17 transition\n\n----------------------------------------------------------------------\nRan 7 tests\n\nFAILED (errors=1)\n",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "control",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 0,
+       "seconds": 0.96,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "fa0a96b773d6cb738125878314244b6fede214aa48446cdfe4ff7e9700d3492f",
+       "overhead_s": 0.39
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "control",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 0,
+       "seconds": 0.96,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "fa0a96b773d6cb738125878314244b6fede214aa48446cdfe4ff7e9700d3492f",
+       "overhead_s": 0.39
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "rerun",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 1,
+       "seconds": 0.16,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "errors": 1,
+       "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+       "tail_sha256": "258249dc6baba5a544fd786efe8b865044872ef648ac2aabdf59ee809297396f",
+       "tail": "test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) ... ERROR\n\n======================================================================\nERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 141, in test_every_story_folds_alone_to_its_entry_in_the_run\n    full = plain(fold(PROJECTIONS[pid], whole))\n                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/fold.py\", line 57, in fold\n    state = _frozen(projection, projection.step(state, event))\n                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/projections/story_state.py\", line 80, in step\n    raise ProjectionError(f\"story_state: {t} for story {sid} in state \"\n                          f\"{cur['state'] if cur is not None else None}: not a §17 transition\")\naisef2.journal.fold.ProjectionError: story_state: probe/evaluated for story S3 in state BEGIN: not a §17 transition\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (errors=1)\n",
+       "overhead_s": 0.38
+      }
+     ],
+     "killed_by": {
+      "file": "tests/v2/p3/test_control_projections.py",
+      "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+      "seconds": 0.17
+     },
+     "class": "KILLED",
+     "killed": true
+    },
+    {
+     "mutant": "L76 string 'provider/request' emptied",
+     "files": [
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "exit": 1,
+       "seconds": 0.17,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 7,
+       "errors": 1,
+       "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+       "tail_sha256": "5cea646d9e23b329ed07bb5eabb45f2f4c066c6ec460ea5b1aab56c06791f6d7",
+       "tail": "ailure_speaks_until_one_is_cited (v2.p3.test_control_projections.FailureOwner.test_the_latest_failure_speaks_until_one_is_cited) ... ok\ntest_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) ... ERROR\n\n======================================================================\nERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 141, in test_every_story_folds_alone_to_its_entry_in_the_run\n    full = plain(fold(PROJECTIONS[pid], whole))\n                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/fold.py\", line 57, in fold\n    state = _frozen(projection, projection.step(state, event))\n                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/projections/story_state.py\", line 80, in step\n    raise ProjectionError(f\"story_state: {t} for story {sid} in state \"\n                          f\"{cur['state'] if cur is not None else None}: not a §17 transition\")\naisef2.journal.fold.ProjectionError: story_state: provider/request for story S4 in state ACTIVE: not a §17 transition\n\n----------------------------------------------------------------------\nRan 7 tests\n\nFAILED (errors=1)\n",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "control",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 0,
+       "seconds": 0.96,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "fa0a96b773d6cb738125878314244b6fede214aa48446cdfe4ff7e9700d3492f",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "control",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 0,
+       "seconds": 0.95,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "fa0a96b773d6cb738125878314244b6fede214aa48446cdfe4ff7e9700d3492f",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "rerun",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 1,
+       "seconds": 0.16,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "errors": 1,
+       "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+       "tail_sha256": "f2f4a00347e43532a89b17941db10f5039760a24439806c6f81dac675c7b5745",
+       "tail": "test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) ... ERROR\n\n======================================================================\nERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 141, in test_every_story_folds_alone_to_its_entry_in_the_run\n    full = plain(fold(PROJECTIONS[pid], whole))\n                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/fold.py\", line 57, in fold\n    state = _frozen(projection, projection.step(state, event))\n                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/projections/story_state.py\", line 80, in step\n    raise ProjectionError(f\"story_state: {t} for story {sid} in state \"\n                          f\"{cur['state'] if cur is not None else None}: not a §17 transition\")\naisef2.journal.fold.ProjectionError: story_state: provider/request for story S4 in state ACTIVE: not a §17 transition\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (errors=1)\n",
+       "overhead_s": 0.38
+      }
+     ],
+     "killed_by": {
+      "file": "tests/v2/p3/test_control_projections.py",
+      "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+      "seconds": 0.17
+     },
+     "class": "KILLED",
+     "killed": true
+    },
+    {
+     "mutant": "L77 string 'proof/verified' emptied",
+     "files": [
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "exit": 0,
+       "seconds": 0.99,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 19,
+       "tail_sha256": "a313f1464dcb29e10a34cc35aa6845b90922d95a6090c654aca09b6e7505eeb1",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "exit": 1,
+       "seconds": 0.28,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "failures": 1,
+       "first": "FAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='proof/verified') | AssertionError",
+       "tail_sha256": "7893e1399d8e73343192805b6103e38c1ca84b8f764038d098dd7376bc5dbd14",
+       "tail": "test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) ... \n  test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='proof/verified') ... FAIL\n\n======================================================================\nFAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='proof/verified')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/test_v23_transitions.py\", line 166, in test_every_cell_agrees_with_story_state_v2\n    self.assertEqual(self.table_step(state, symbol), self.v2_step(state, symbol))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'ACTIVE'\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (failures=1)\n",
+       "overhead_s": 0.39
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "control",
+       "select": "*v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2",
+       "exit": 0,
+       "seconds": 0.27,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "11a9db0b854651081d198e4a4eeb5e8d3c355035b26afacac8d7757b996be3c8",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "control",
+       "select": "*v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2",
+       "exit": 0,
+       "seconds": 0.27,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "11a9db0b854651081d198e4a4eeb5e8d3c355035b26afacac8d7757b996be3c8",
+       "overhead_s": 0.39
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "rerun",
+       "select": "*v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2",
+       "exit": 1,
+       "seconds": 0.28,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "failures": 1,
+       "first": "FAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='proof/verified') | AssertionError",
+       "tail_sha256": "7893e1399d8e73343192805b6103e38c1ca84b8f764038d098dd7376bc5dbd14",
+       "tail": "test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) ... \n  test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='proof/verified') ... FAIL\n\n======================================================================\nFAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='proof/verified')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/test_v23_transitions.py\", line 166, in test_every_cell_agrees_with_story_state_v2\n    self.assertEqual(self.table_step(state, symbol), self.v2_step(state, symbol))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'ACTIVE'\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (failures=1)\n",
+       "overhead_s": 0.38
+      }
+     ],
+     "killed_by": {
+      "file": "tests/v2/test_v23_transitions.py",
+      "first": "FAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='proof/verified') | AssertionError",
+      "seconds": 0.28
+     },
+     "class": "KILLED",
+     "killed": true
+    },
+    {
+     "mutant": "L78 string 'tests/adequacy' emptied",
+     "files": [
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "exit": 0,
+       "seconds": 0.99,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 19,
+       "tail_sha256": "a313f1464dcb29e10a34cc35aa6845b90922d95a6090c654aca09b6e7505eeb1",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "exit": 1,
+       "seconds": 0.27,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "failures": 1,
+       "first": "FAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='tests/adequacy') | AssertionError",
+       "tail_sha256": "47fb11160ddde39ec812b1c916d3e05336fc17907ff6b8ef881a79a4d8fb79eb",
+       "tail": "test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) ... \n  test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='tests/adequacy') ... FAIL\n\n======================================================================\nFAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='tests/adequacy')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/test_v23_transitions.py\", line 166, in test_every_cell_agrees_with_story_state_v2\n    self.assertEqual(self.table_step(state, symbol), self.v2_step(state, symbol))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'ACTIVE'\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (failures=1)\n",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "control",
+       "select": "*v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2",
+       "exit": 0,
+       "seconds": 0.27,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "11a9db0b854651081d198e4a4eeb5e8d3c355035b26afacac8d7757b996be3c8",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "control",
+       "select": "*v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2",
+       "exit": 0,
+       "seconds": 0.27,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "11a9db0b854651081d198e4a4eeb5e8d3c355035b26afacac8d7757b996be3c8",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "rerun",
+       "select": "*v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2",
+       "exit": 1,
+       "seconds": 0.28,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "failures": 1,
+       "first": "FAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='tests/adequacy') | AssertionError",
+       "tail_sha256": "47fb11160ddde39ec812b1c916d3e05336fc17907ff6b8ef881a79a4d8fb79eb",
+       "tail": "test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) ... \n  test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='tests/adequacy') ... FAIL\n\n======================================================================\nFAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='tests/adequacy')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/test_v23_transitions.py\", line 166, in test_every_cell_agrees_with_story_state_v2\n    self.assertEqual(self.table_step(state, symbol), self.v2_step(state, symbol))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'ACTIVE'\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (failures=1)\n",
+       "overhead_s": 0.38
+      }
+     ],
+     "killed_by": {
+      "file": "tests/v2/test_v23_transitions.py",
+      "first": "FAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='tests/adequacy') | AssertionError",
+      "seconds": 0.27
+     },
+     "class": "KILLED",
+     "killed": true
+    },
+    {
+     "mutant": "L79 string 'failure/observed' emptied",
+     "files": [
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "exit": 1,
+       "seconds": 0.17,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 7,
+       "errors": 1,
+       "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+       "tail_sha256": "b1cc8e0d05b404d3915a9988b8e7b82ec92bb7c8107772e814f7a5b83652af83",
+       "tail": "failure_speaks_until_one_is_cited (v2.p3.test_control_projections.FailureOwner.test_the_latest_failure_speaks_until_one_is_cited) ... ok\ntest_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) ... ERROR\n\n======================================================================\nERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 141, in test_every_story_folds_alone_to_its_entry_in_the_run\n    full = plain(fold(PROJECTIONS[pid], whole))\n                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/fold.py\", line 57, in fold\n    state = _frozen(projection, projection.step(state, event))\n                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/projections/story_state.py\", line 80, in step\n    raise ProjectionError(f\"story_state: {t} for story {sid} in state \"\n                          f\"{cur['state'] if cur is not None else None}: not a §17 transition\")\naisef2.journal.fold.ProjectionError: story_state: failure/observed for story S2 in state BEGIN: not a §17 transition\n\n----------------------------------------------------------------------\nRan 7 tests\n\nFAILED (errors=1)\n",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "control",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 0,
+       "seconds": 0.96,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "fa0a96b773d6cb738125878314244b6fede214aa48446cdfe4ff7e9700d3492f",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "control",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 0,
+       "seconds": 0.95,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "fa0a96b773d6cb738125878314244b6fede214aa48446cdfe4ff7e9700d3492f",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "rerun",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 1,
+       "seconds": 0.16,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "errors": 1,
+       "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+       "tail_sha256": "e842819ec7202d506fde6f6536eb6e105098bd6f2538e1e92afcb48658a57101",
+       "tail": "test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) ... ERROR\n\n======================================================================\nERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 141, in test_every_story_folds_alone_to_its_entry_in_the_run\n    full = plain(fold(PROJECTIONS[pid], whole))\n                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/fold.py\", line 57, in fold\n    state = _frozen(projection, projection.step(state, event))\n                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/projections/story_state.py\", line 80, in step\n    raise ProjectionError(f\"story_state: {t} for story {sid} in state \"\n                          f\"{cur['state'] if cur is not None else None}: not a §17 transition\")\naisef2.journal.fold.ProjectionError: story_state: failure/observed for story S2 in state BEGIN: not a §17 transition\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (errors=1)\n",
+       "overhead_s": 0.38
+      }
+     ],
+     "killed_by": {
+      "file": "tests/v2/p3/test_control_projections.py",
+      "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+      "seconds": 0.17
+     },
+     "class": "KILLED",
+     "killed": true
+    },
+    {
+     "mutant": "L80 string 'story/plan-drift' emptied",
+     "files": [
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "exit": 1,
+       "seconds": 0.31,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 7,
+       "errors": 1,
+       "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+       "tail_sha256": "9d8f7d05a7d9ce744ce34a350715bc8e168602aa5aa38ed0da8438542d4b4ae7",
+       "tail": "ailure_speaks_until_one_is_cited (v2.p3.test_control_projections.FailureOwner.test_the_latest_failure_speaks_until_one_is_cited) ... ok\ntest_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) ... ERROR\n\n======================================================================\nERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 141, in test_every_story_folds_alone_to_its_entry_in_the_run\n    full = plain(fold(PROJECTIONS[pid], whole))\n                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/fold.py\", line 57, in fold\n    state = _frozen(projection, projection.step(state, event))\n                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/projections/story_state.py\", line 80, in step\n    raise ProjectionError(f\"story_state: {t} for story {sid} in state \"\n                          f\"{cur['state'] if cur is not None else None}: not a §17 transition\")\naisef2.journal.fold.ProjectionError: story_state: story/plan-drift for story S2 in state ACTIVE: not a §17 transition\n\n----------------------------------------------------------------------\nRan 7 tests\n\nFAILED (errors=1)\n",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "control",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 0,
+       "seconds": 0.96,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "fa0a96b773d6cb738125878314244b6fede214aa48446cdfe4ff7e9700d3492f",
+       "overhead_s": 0.39
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "control",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 0,
+       "seconds": 0.95,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "fa0a96b773d6cb738125878314244b6fede214aa48446cdfe4ff7e9700d3492f",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "rerun",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 1,
+       "seconds": 0.31,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "errors": 1,
+       "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+       "tail_sha256": "3bc8c8946b3dc78976b318be667da5f30dba81c73468ae7e8c544dc03331459a",
+       "tail": "test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) ... ERROR\n\n======================================================================\nERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 141, in test_every_story_folds_alone_to_its_entry_in_the_run\n    full = plain(fold(PROJECTIONS[pid], whole))\n                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/fold.py\", line 57, in fold\n    state = _frozen(projection, projection.step(state, event))\n                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/projections/story_state.py\", line 80, in step\n    raise ProjectionError(f\"story_state: {t} for story {sid} in state \"\n                          f\"{cur['state'] if cur is not None else None}: not a §17 transition\")\naisef2.journal.fold.ProjectionError: story_state: story/plan-drift for story S2 in state ACTIVE: not a §17 transition\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (errors=1)\n",
+       "overhead_s": 0.38
+      }
+     ],
+     "killed_by": {
+      "file": "tests/v2/p3/test_control_projections.py",
+      "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+      "seconds": 0.31
+     },
+     "class": "KILLED",
+     "killed": true
+    },
+    {
+     "mutant": "L81 string 'provider/result' emptied",
+     "files": [
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "exit": 0,
+       "seconds": 0.99,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 19,
+       "tail_sha256": "a313f1464dcb29e10a34cc35aa6845b90922d95a6090c654aca09b6e7505eeb1",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "exit": 1,
+       "seconds": 0.27,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 2,
+       "failures": 1,
+       "first": "FAIL: test_the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds) | AssertionError",
+       "tail_sha256": "87ed6d503fe9c3e1a9d1d709d7504c32bed6204094c0bab9dedab13a44cb35bc",
+       "tail": "the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds) ... FAIL\n\n======================================================================\nFAIL: test_the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/test_v23_transitions.py\", line 170, in test_the_only_new_cells_are_the_format_4_kinds\n    self.assertEqual(table_only, {\"provider/result\", \"story/completed\"},\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     \"provider/result legality is new table surface (M7: closers land during unwinding); \"\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     \"story/completed is format 4's marker — everything else is 2.2.0 re-keyed\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the first set but not the second:\n''\nItems in the second set but not the first:\n'provider/result' : provider/result legality is new table surface (M7: closers land during unwinding); story/completed is format 4's marker — everything else is 2.2.0 re-keyed\n\n----------------------------------------------------------------------\nRan 2 tests\n\nFAILED (failures=1)\n",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "control",
+       "select": "*v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds",
+       "exit": 0,
+       "seconds": 0.27,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "8bb6d7feed47bdf5d2485ab96bbd00db4e9c5264dcce119b259124a312b780c7",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "control",
+       "select": "*v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds",
+       "exit": 0,
+       "seconds": 0.28,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "8bb6d7feed47bdf5d2485ab96bbd00db4e9c5264dcce119b259124a312b780c7",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "rerun",
+       "select": "*v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds",
+       "exit": 1,
+       "seconds": 0.28,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "failures": 1,
+       "first": "FAIL: test_the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds) | AssertionError",
+       "tail_sha256": "451f7f56e677b1c2fdcd183de0b4646e73c796caa4967ab5fe0ee7c4adcac1e1",
+       "tail": "_the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds) ... FAIL\n\n======================================================================\nFAIL: test_the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/test_v23_transitions.py\", line 170, in test_the_only_new_cells_are_the_format_4_kinds\n    self.assertEqual(table_only, {\"provider/result\", \"story/completed\"},\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     \"provider/result legality is new table surface (M7: closers land during unwinding); \"\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     \"story/completed is format 4's marker — everything else is 2.2.0 re-keyed\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the first set but not the second:\n''\nItems in the second set but not the first:\n'provider/result' : provider/result legality is new table surface (M7: closers land during unwinding); story/completed is format 4's marker — everything else is 2.2.0 re-keyed\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (failures=1)\n",
+       "overhead_s": 0.38
+      }
+     ],
+     "killed_by": {
+      "file": "tests/v2/test_v23_transitions.py",
+      "first": "FAIL: test_the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds) | AssertionError",
+      "seconds": 0.27
+     },
+     "class": "KILLED",
+     "killed": true
+    },
+    {
+     "mutant": "L82 string 'story/completed' emptied",
+     "files": [
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "exit": 0,
+       "seconds": 0.99,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 19,
+       "tail_sha256": "a313f1464dcb29e10a34cc35aa6845b90922d95a6090c654aca09b6e7505eeb1",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "exit": 1,
+       "seconds": 0.27,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 2,
+       "failures": 1,
+       "first": "FAIL: test_the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds) | AssertionError",
+       "tail_sha256": "b1271917494aa392a0526dc621fb26334b29b38f4b216a4142f17c0430bb1373",
+       "tail": "the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds) ... FAIL\n\n======================================================================\nFAIL: test_the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/test_v23_transitions.py\", line 170, in test_the_only_new_cells_are_the_format_4_kinds\n    self.assertEqual(table_only, {\"provider/result\", \"story/completed\"},\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     \"provider/result legality is new table surface (M7: closers land during unwinding); \"\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     \"story/completed is format 4's marker — everything else is 2.2.0 re-keyed\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the first set but not the second:\n''\nItems in the second set but not the first:\n'story/completed' : provider/result legality is new table surface (M7: closers land during unwinding); story/completed is format 4's marker — everything else is 2.2.0 re-keyed\n\n----------------------------------------------------------------------\nRan 2 tests\n\nFAILED (failures=1)\n",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "control",
+       "select": "*v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds",
+       "exit": 0,
+       "seconds": 0.27,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "8bb6d7feed47bdf5d2485ab96bbd00db4e9c5264dcce119b259124a312b780c7",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "control",
+       "select": "*v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds",
+       "exit": 0,
+       "seconds": 0.27,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "8bb6d7feed47bdf5d2485ab96bbd00db4e9c5264dcce119b259124a312b780c7",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "rerun",
+       "select": "*v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds",
+       "exit": 1,
+       "seconds": 0.27,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "failures": 1,
+       "first": "FAIL: test_the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds) | AssertionError",
+       "tail_sha256": "8ea5d2aab026c9e0151acb00dbe0843947d7f48542fe1d9c476c918028541ed8",
+       "tail": "_the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds) ... FAIL\n\n======================================================================\nFAIL: test_the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/test_v23_transitions.py\", line 170, in test_the_only_new_cells_are_the_format_4_kinds\n    self.assertEqual(table_only, {\"provider/result\", \"story/completed\"},\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     \"provider/result legality is new table surface (M7: closers land during unwinding); \"\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     \"story/completed is format 4's marker — everything else is 2.2.0 re-keyed\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the first set but not the second:\n''\nItems in the second set but not the first:\n'story/completed' : provider/result legality is new table surface (M7: closers land during unwinding); story/completed is format 4's marker — everything else is 2.2.0 re-keyed\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (failures=1)\n",
+       "overhead_s": 0.38
+      }
+     ],
+     "killed_by": {
+      "file": "tests/v2/test_v23_transitions.py",
+      "first": "FAIL: test_the_only_new_cells_are_the_format_4_kinds (v2.test_v23_transitions.CellOracle.test_the_only_new_cells_are_the_format_4_kinds) | AssertionError",
+      "seconds": 0.27
+     },
+     "class": "KILLED",
+     "killed": true
+    },
+    {
+     "mutant": "L75 string 'BEGIN' emptied",
+     "files": [
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "exit": 1,
+       "seconds": 0.17,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 7,
+       "errors": 1,
+       "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+       "tail_sha256": "2744087e7c0967e8a239730d60715bf85c6f41bfce31f363de4e5fd08618596a",
+       "tail": "_failure_speaks_until_one_is_cited (v2.p3.test_control_projections.FailureOwner.test_the_latest_failure_speaks_until_one_is_cited) ... ok\ntest_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) ... ERROR\n\n======================================================================\nERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 141, in test_every_story_folds_alone_to_its_entry_in_the_run\n    full = plain(fold(PROJECTIONS[pid], whole))\n                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/fold.py\", line 57, in fold\n    state = _frozen(projection, projection.step(state, event))\n                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/projections/story_state.py\", line 80, in step\n    raise ProjectionError(f\"story_state: {t} for story {sid} in state \"\n                          f\"{cur['state'] if cur is not None else None}: not a §17 transition\")\naisef2.journal.fold.ProjectionError: story_state: probe/evaluated for story S3 in state BEGIN: not a §17 transition\n\n----------------------------------------------------------------------\nRan 7 tests\n\nFAILED (errors=1)\n",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "control",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 0,
+       "seconds": 0.96,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "fa0a96b773d6cb738125878314244b6fede214aa48446cdfe4ff7e9700d3492f",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "control",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 0,
+       "seconds": 0.96,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "fa0a96b773d6cb738125878314244b6fede214aa48446cdfe4ff7e9700d3492f",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "rerun",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 1,
+       "seconds": 0.16,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "errors": 1,
+       "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+       "tail_sha256": "258249dc6baba5a544fd786efe8b865044872ef648ac2aabdf59ee809297396f",
+       "tail": "test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) ... ERROR\n\n======================================================================\nERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 141, in test_every_story_folds_alone_to_its_entry_in_the_run\n    full = plain(fold(PROJECTIONS[pid], whole))\n                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/fold.py\", line 57, in fold\n    state = _frozen(projection, projection.step(state, event))\n                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/projections/story_state.py\", line 80, in step\n    raise ProjectionError(f\"story_state: {t} for story {sid} in state \"\n                          f\"{cur['state'] if cur is not None else None}: not a §17 transition\")\naisef2.journal.fold.ProjectionError: story_state: probe/evaluated for story S3 in state BEGIN: not a §17 transition\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (errors=1)\n",
+       "overhead_s": 0.38
+      }
+     ],
+     "killed_by": {
+      "file": "tests/v2/p3/test_control_projections.py",
+      "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+      "seconds": 0.17
+     },
+     "class": "KILLED",
+     "killed": true
+    },
+    {
+     "mutant": "L75 string 'BEGIN_REFUSED' emptied",
+     "files": [
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "exit": 0,
+       "seconds": 0.99,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 19,
+       "tail_sha256": "a313f1464dcb29e10a34cc35aa6845b90922d95a6090c654aca09b6e7505eeb1",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "exit": 1,
+       "seconds": 0.27,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "failures": 1,
+       "first": "FAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='BEGIN_REFUSED', symbol='probe/evaluated') | AssertionError",
+       "tail_sha256": "e26fa9ee1eea4abdb2057f5e42dcb861a28d41b93f3e1399197be93bfbab2e61",
+       "tail": "test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) ... \n  test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='BEGIN_REFUSED', symbol='probe/evaluated') ... FAIL\n\n======================================================================\nFAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='BEGIN_REFUSED', symbol='probe/evaluated')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/test_v23_transitions.py\", line 166, in test_every_cell_agrees_with_story_state_v2\n    self.assertEqual(self.table_step(state, symbol), self.v2_step(state, symbol))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'BEGIN_REFUSED'\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (failures=1)\n",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "control",
+       "select": "*v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2",
+       "exit": 0,
+       "seconds": 0.27,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "11a9db0b854651081d198e4a4eeb5e8d3c355035b26afacac8d7757b996be3c8",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "control",
+       "select": "*v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2",
+       "exit": 0,
+       "seconds": 0.27,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "11a9db0b854651081d198e4a4eeb5e8d3c355035b26afacac8d7757b996be3c8",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "rerun",
+       "select": "*v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2",
+       "exit": 1,
+       "seconds": 0.28,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "failures": 1,
+       "first": "FAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='BEGIN_REFUSED', symbol='probe/evaluated') | AssertionError",
+       "tail_sha256": "e26fa9ee1eea4abdb2057f5e42dcb861a28d41b93f3e1399197be93bfbab2e61",
+       "tail": "test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) ... \n  test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='BEGIN_REFUSED', symbol='probe/evaluated') ... FAIL\n\n======================================================================\nFAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='BEGIN_REFUSED', symbol='probe/evaluated')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/test_v23_transitions.py\", line 166, in test_every_cell_agrees_with_story_state_v2\n    self.assertEqual(self.table_step(state, symbol), self.v2_step(state, symbol))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'BEGIN_REFUSED'\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (failures=1)\n",
+       "overhead_s": 0.38
+      }
+     ],
+     "killed_by": {
+      "file": "tests/v2/test_v23_transitions.py",
+      "first": "FAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='BEGIN_REFUSED', symbol='probe/evaluated') | AssertionError",
+      "seconds": 0.27
+     },
+     "class": "KILLED",
+     "killed": true
+    },
+    {
+     "mutant": "L75 string 'ACTIVE' emptied",
+     "files": [
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "exit": 1,
+       "seconds": 0.97,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 15,
+       "errors": 1,
+       "first": "ERROR: test_events_inside_a_story (v2.p3.test_control_projections.StoryState.test_events_inside_a_story) | aisef2.journal.fold.ProjectionError",
+       "tail_sha256": "24d3df89111e92a27b3d504ae76433afe01d6d1ba20715087f2ae12c47106f82",
+       "tail": "ections.StoryState.test_events_inside_a_story)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 173, in test_events_inside_a_story\n    self.assertEqual(self.state(*a, request(\"S1\", \"C\"), drift(\"S1\", \"D\", []), fail(\"S1\"),\n                     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                                (\"probe/evaluated\", {\"story_id\": \"S1\", \"criterion_id\": \"C\", \"record\": {}})),\n                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 77, in state\n    return plain(fold(PROJECTIONS[self.projection], run(*specs)))\n                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/fold.py\", line 57, in fold\n    state = _frozen(projection, projection.step(state, event))\n                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/projections/story_state.py\", line 80, in step\n    raise ProjectionError(f\"story_state: {t} for story {sid} in state \"\n                          f\"{cur['state'] if cur is not None else None}: not a §17 transition\")\naisef2.journal.fold.ProjectionError: story_state: probe/evaluated for story S1 in state ACTIVE: not a §17 transition\n\n----------------------------------------------------------------------\nRan 15 tests\n\nFAILED (errors=1)\n",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "control",
+       "select": "*v2.p3.test_control_projections.StoryState.test_events_inside_a_story",
+       "exit": 0,
+       "seconds": 0.16,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "3d77c8d5b6cc471fbecc2d5f40cd989ff654b35511be94a61b40a51d43215d3f",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "control",
+       "select": "*v2.p3.test_control_projections.StoryState.test_events_inside_a_story",
+       "exit": 0,
+       "seconds": 0.16,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "3d77c8d5b6cc471fbecc2d5f40cd989ff654b35511be94a61b40a51d43215d3f",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "rerun",
+       "select": "*v2.p3.test_control_projections.StoryState.test_events_inside_a_story",
+       "exit": 1,
+       "seconds": 0.16,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "errors": 1,
+       "first": "ERROR: test_events_inside_a_story (v2.p3.test_control_projections.StoryState.test_events_inside_a_story) | aisef2.journal.fold.ProjectionError",
+       "tail_sha256": "66267814f73be8c63b1ae4106b6c66a4fa716cfde7b4a38bcd6d8294579d9911",
+       "tail": "ojections.StoryState.test_events_inside_a_story)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 173, in test_events_inside_a_story\n    self.assertEqual(self.state(*a, request(\"S1\", \"C\"), drift(\"S1\", \"D\", []), fail(\"S1\"),\n                     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                                (\"probe/evaluated\", {\"story_id\": \"S1\", \"criterion_id\": \"C\", \"record\": {}})),\n                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 77, in state\n    return plain(fold(PROJECTIONS[self.projection], run(*specs)))\n                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/fold.py\", line 57, in fold\n    state = _frozen(projection, projection.step(state, event))\n                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/projections/story_state.py\", line 80, in step\n    raise ProjectionError(f\"story_state: {t} for story {sid} in state \"\n                          f\"{cur['state'] if cur is not None else None}: not a §17 transition\")\naisef2.journal.fold.ProjectionError: story_state: probe/evaluated for story S1 in state ACTIVE: not a §17 transition\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (errors=1)\n",
+       "overhead_s": 0.38
+      }
+     ],
+     "killed_by": {
+      "file": "tests/v2/p3/test_control_projections.py",
+      "first": "ERROR: test_events_inside_a_story (v2.p3.test_control_projections.StoryState.test_events_inside_a_story) | aisef2.journal.fold.ProjectionError",
+      "seconds": 0.97
+     },
+     "class": "KILLED",
+     "killed": true
+    },
+    {
+     "mutant": "L76 string 'ACTIVE' emptied",
+     "files": [
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "exit": 1,
+       "seconds": 0.17,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 7,
+       "errors": 1,
+       "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+       "tail_sha256": "5cea646d9e23b329ed07bb5eabb45f2f4c066c6ec460ea5b1aab56c06791f6d7",
+       "tail": "ailure_speaks_until_one_is_cited (v2.p3.test_control_projections.FailureOwner.test_the_latest_failure_speaks_until_one_is_cited) ... ok\ntest_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) ... ERROR\n\n======================================================================\nERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 141, in test_every_story_folds_alone_to_its_entry_in_the_run\n    full = plain(fold(PROJECTIONS[pid], whole))\n                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/fold.py\", line 57, in fold\n    state = _frozen(projection, projection.step(state, event))\n                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/projections/story_state.py\", line 80, in step\n    raise ProjectionError(f\"story_state: {t} for story {sid} in state \"\n                          f\"{cur['state'] if cur is not None else None}: not a §17 transition\")\naisef2.journal.fold.ProjectionError: story_state: provider/request for story S4 in state ACTIVE: not a §17 transition\n\n----------------------------------------------------------------------\nRan 7 tests\n\nFAILED (errors=1)\n",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "control",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 0,
+       "seconds": 0.95,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "fa0a96b773d6cb738125878314244b6fede214aa48446cdfe4ff7e9700d3492f",
+       "overhead_s": 0.39
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "control",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 0,
+       "seconds": 0.95,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "fa0a96b773d6cb738125878314244b6fede214aa48446cdfe4ff7e9700d3492f",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "rerun",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 1,
+       "seconds": 0.16,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "errors": 1,
+       "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+       "tail_sha256": "f2f4a00347e43532a89b17941db10f5039760a24439806c6f81dac675c7b5745",
+       "tail": "test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) ... ERROR\n\n======================================================================\nERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 141, in test_every_story_folds_alone_to_its_entry_in_the_run\n    full = plain(fold(PROJECTIONS[pid], whole))\n                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/fold.py\", line 57, in fold\n    state = _frozen(projection, projection.step(state, event))\n                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/projections/story_state.py\", line 80, in step\n    raise ProjectionError(f\"story_state: {t} for story {sid} in state \"\n                          f\"{cur['state'] if cur is not None else None}: not a §17 transition\")\naisef2.journal.fold.ProjectionError: story_state: provider/request for story S4 in state ACTIVE: not a §17 transition\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (errors=1)\n",
+       "overhead_s": 0.38
+      }
+     ],
+     "killed_by": {
+      "file": "tests/v2/p3/test_control_projections.py",
+      "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+      "seconds": 0.17
+     },
+     "class": "KILLED",
+     "killed": true
+    },
+    {
+     "mutant": "L77 string 'ACTIVE' emptied",
+     "files": [
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "exit": 0,
+       "seconds": 0.99,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 19,
+       "tail_sha256": "a313f1464dcb29e10a34cc35aa6845b90922d95a6090c654aca09b6e7505eeb1",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "exit": 1,
+       "seconds": 0.27,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "failures": 1,
+       "first": "FAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='proof/verified') | AssertionError",
+       "tail_sha256": "7893e1399d8e73343192805b6103e38c1ca84b8f764038d098dd7376bc5dbd14",
+       "tail": "test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) ... \n  test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='proof/verified') ... FAIL\n\n======================================================================\nFAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='proof/verified')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/test_v23_transitions.py\", line 166, in test_every_cell_agrees_with_story_state_v2\n    self.assertEqual(self.table_step(state, symbol), self.v2_step(state, symbol))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'ACTIVE'\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (failures=1)\n",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "control",
+       "select": "*v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2",
+       "exit": 0,
+       "seconds": 0.27,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "11a9db0b854651081d198e4a4eeb5e8d3c355035b26afacac8d7757b996be3c8",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "control",
+       "select": "*v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2",
+       "exit": 0,
+       "seconds": 0.27,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "11a9db0b854651081d198e4a4eeb5e8d3c355035b26afacac8d7757b996be3c8",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "rerun",
+       "select": "*v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2",
+       "exit": 1,
+       "seconds": 0.27,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "failures": 1,
+       "first": "FAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='proof/verified') | AssertionError",
+       "tail_sha256": "7893e1399d8e73343192805b6103e38c1ca84b8f764038d098dd7376bc5dbd14",
+       "tail": "test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) ... \n  test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='proof/verified') ... FAIL\n\n======================================================================\nFAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='proof/verified')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/test_v23_transitions.py\", line 166, in test_every_cell_agrees_with_story_state_v2\n    self.assertEqual(self.table_step(state, symbol), self.v2_step(state, symbol))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'ACTIVE'\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (failures=1)\n",
+       "overhead_s": 0.38
+      }
+     ],
+     "killed_by": {
+      "file": "tests/v2/test_v23_transitions.py",
+      "first": "FAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='proof/verified') | AssertionError",
+      "seconds": 0.27
+     },
+     "class": "KILLED",
+     "killed": true
+    },
+    {
+     "mutant": "L78 string 'ACTIVE' emptied",
+     "files": [
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "exit": 0,
+       "seconds": 0.99,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 19,
+       "tail_sha256": "a313f1464dcb29e10a34cc35aa6845b90922d95a6090c654aca09b6e7505eeb1",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "exit": 1,
+       "seconds": 0.28,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "failures": 1,
+       "first": "FAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='tests/adequacy') | AssertionError",
+       "tail_sha256": "47fb11160ddde39ec812b1c916d3e05336fc17907ff6b8ef881a79a4d8fb79eb",
+       "tail": "test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) ... \n  test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='tests/adequacy') ... FAIL\n\n======================================================================\nFAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='tests/adequacy')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/test_v23_transitions.py\", line 166, in test_every_cell_agrees_with_story_state_v2\n    self.assertEqual(self.table_step(state, symbol), self.v2_step(state, symbol))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'ACTIVE'\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (failures=1)\n",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "control",
+       "select": "*v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2",
+       "exit": 0,
+       "seconds": 0.27,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "11a9db0b854651081d198e4a4eeb5e8d3c355035b26afacac8d7757b996be3c8",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "control",
+       "select": "*v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2",
+       "exit": 0,
+       "seconds": 0.27,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "11a9db0b854651081d198e4a4eeb5e8d3c355035b26afacac8d7757b996be3c8",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "rerun",
+       "select": "*v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2",
+       "exit": 1,
+       "seconds": 0.27,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "failures": 1,
+       "first": "FAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='tests/adequacy') | AssertionError",
+       "tail_sha256": "47fb11160ddde39ec812b1c916d3e05336fc17907ff6b8ef881a79a4d8fb79eb",
+       "tail": "test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) ... \n  test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='tests/adequacy') ... FAIL\n\n======================================================================\nFAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='tests/adequacy')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/test_v23_transitions.py\", line 166, in test_every_cell_agrees_with_story_state_v2\n    self.assertEqual(self.table_step(state, symbol), self.v2_step(state, symbol))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'ACTIVE'\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (failures=1)\n",
+       "overhead_s": 0.38
+      }
+     ],
+     "killed_by": {
+      "file": "tests/v2/test_v23_transitions.py",
+      "first": "FAIL: test_every_cell_agrees_with_story_state_v2 (v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2) (state='ACTIVE', symbol='tests/adequacy') | AssertionError",
+      "seconds": 0.28
+     },
+     "class": "KILLED",
+     "killed": true
+    },
+    {
+     "mutant": "L80 string 'ACTIVE' emptied",
+     "files": [
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "exit": 1,
+       "seconds": 0.31,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 7,
+       "errors": 1,
+       "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+       "tail_sha256": "9d8f7d05a7d9ce744ce34a350715bc8e168602aa5aa38ed0da8438542d4b4ae7",
+       "tail": "ailure_speaks_until_one_is_cited (v2.p3.test_control_projections.FailureOwner.test_the_latest_failure_speaks_until_one_is_cited) ... ok\ntest_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) ... ERROR\n\n======================================================================\nERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 141, in test_every_story_folds_alone_to_its_entry_in_the_run\n    full = plain(fold(PROJECTIONS[pid], whole))\n                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/fold.py\", line 57, in fold\n    state = _frozen(projection, projection.step(state, event))\n                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/projections/story_state.py\", line 80, in step\n    raise ProjectionError(f\"story_state: {t} for story {sid} in state \"\n                          f\"{cur['state'] if cur is not None else None}: not a §17 transition\")\naisef2.journal.fold.ProjectionError: story_state: story/plan-drift for story S2 in state ACTIVE: not a §17 transition\n\n----------------------------------------------------------------------\nRan 7 tests\n\nFAILED (errors=1)\n",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "control",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 0,
+       "seconds": 0.98,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "fa0a96b773d6cb738125878314244b6fede214aa48446cdfe4ff7e9700d3492f",
+       "overhead_s": 0.39
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "control",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 0,
+       "seconds": 0.96,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "fa0a96b773d6cb738125878314244b6fede214aa48446cdfe4ff7e9700d3492f",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "rerun",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 1,
+       "seconds": 0.31,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "errors": 1,
+       "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+       "tail_sha256": "3bc8c8946b3dc78976b318be667da5f30dba81c73468ae7e8c544dc03331459a",
+       "tail": "test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) ... ERROR\n\n======================================================================\nERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 141, in test_every_story_folds_alone_to_its_entry_in_the_run\n    full = plain(fold(PROJECTIONS[pid], whole))\n                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/fold.py\", line 57, in fold\n    state = _frozen(projection, projection.step(state, event))\n                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/projections/story_state.py\", line 80, in step\n    raise ProjectionError(f\"story_state: {t} for story {sid} in state \"\n                          f\"{cur['state'] if cur is not None else None}: not a §17 transition\")\naisef2.journal.fold.ProjectionError: story_state: story/plan-drift for story S2 in state ACTIVE: not a §17 transition\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (errors=1)\n",
+       "overhead_s": 0.38
+      }
+     ],
+     "killed_by": {
+      "file": "tests/v2/p3/test_control_projections.py",
+      "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+      "seconds": 0.31
+     },
+     "class": "KILLED",
+     "killed": true
+    },
+    {
+     "mutant": "L80 string 'BEGIN_REFUSED' emptied",
+     "files": [
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "exit": 1,
+       "seconds": 0.67,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 7,
+       "errors": 1,
+       "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+       "tail_sha256": "13b0c1b0e5778ffb19ce647443dd565413b851cba82493b7b833903e548c0da3",
+       "tail": "failure_speaks_until_one_is_cited (v2.p3.test_control_projections.FailureOwner.test_the_latest_failure_speaks_until_one_is_cited) ... ok\ntest_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) ... ERROR\n\n======================================================================\nERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 141, in test_every_story_folds_alone_to_its_entry_in_the_run\n    full = plain(fold(PROJECTIONS[pid], whole))\n                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/fold.py\", line 57, in fold\n    state = _frozen(projection, projection.step(state, event))\n                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/projections/story_state.py\", line 80, in step\n    raise ProjectionError(f\"story_state: {t} for story {sid} in state \"\n                          f\"{cur['state'] if cur is not None else None}: not a §17 transition\")\naisef2.journal.fold.ProjectionError: story_state: story/plan-drift for story S4 in state BEGIN: not a §17 transition\n\n----------------------------------------------------------------------\nRan 7 tests\n\nFAILED (errors=1)\n",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "control",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 0,
+       "seconds": 0.96,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "fa0a96b773d6cb738125878314244b6fede214aa48446cdfe4ff7e9700d3492f",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "control",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 0,
+       "seconds": 0.96,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "fa0a96b773d6cb738125878314244b6fede214aa48446cdfe4ff7e9700d3492f",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "role": "rerun",
+       "select": "*v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run",
+       "exit": 1,
+       "seconds": 0.66,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "errors": 1,
+       "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+       "tail_sha256": "98f400170877d63ca933dd00d9dd85c41d604c5704c772a9780e314895d32af2",
+       "tail": "test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) ... ERROR\n\n======================================================================\nERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/p3/test_control_projections.py\", line 141, in test_every_story_folds_alone_to_its_entry_in_the_run\n    full = plain(fold(PROJECTIONS[pid], whole))\n                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/fold.py\", line 57, in fold\n    state = _frozen(projection, projection.step(state, event))\n                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"<tree>/aisef2/journal/projections/story_state.py\", line 80, in step\n    raise ProjectionError(f\"story_state: {t} for story {sid} in state \"\n                          f\"{cur['state'] if cur is not None else None}: not a §17 transition\")\naisef2.journal.fold.ProjectionError: story_state: story/plan-drift for story S4 in state BEGIN: not a §17 transition\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (errors=1)\n",
+       "overhead_s": 0.39
+      }
+     ],
+     "killed_by": {
+      "file": "tests/v2/p3/test_control_projections.py",
+      "first": "ERROR: test_every_story_folds_alone_to_its_entry_in_the_run (v2.p3.test_control_projections.Independence.test_every_story_folds_alone_to_its_entry_in_the_run) | aisef2.journal.fold.ProjectionError",
+      "seconds": 0.67
+     },
+     "class": "KILLED",
+     "killed": true
+    },
+    {
+     "mutant": "L82 string 'ENDED_COMMIT' emptied",
+     "files": [
+      {
+       "file": "tests/v2/p3/test_control_projections.py",
+       "exit": 0,
+       "seconds": 0.99,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 19,
+       "tail_sha256": "a313f1464dcb29e10a34cc35aa6845b90922d95a6090c654aca09b6e7505eeb1",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "exit": 1,
+       "seconds": 0.29,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 19,
+       "failures": 1,
+       "first": "FAIL: test_story_rows_and_within_are_over_the_declared_states_and_vocabulary (v2.test_v23_transitions.TableValues.test_story_rows_and_within_are_over_the_declared_states_and_vocabulary) | AssertionError",
+       "tail_sha256": "46e4cbebf54fd8c21770f767477cc175e2d37f363fcaa8427c0907be26afc9ec",
+       "tail": "ows_that_do_not_move) ... ok\ntest_everything_else_maps_to_itself_and_nothing_raises (v2.test_v23_transitions.SymbolOf.test_everything_else_maps_to_itself_and_nothing_raises) ... ok\ntest_payload_dependent_splits (v2.test_v23_transitions.SymbolOf.test_payload_dependent_splits) ... ok\ntest_run_is_the_v1_terminal_state_table_and_the_projection_now_reads_it (v2.test_v23_transitions.TableValues.test_run_is_the_v1_terminal_state_table_and_the_projection_now_reads_it)\nCORE-2 reversed the arrow: v1's `_RUN` was lifted verbatim INTO the table; TerminalState v2 reads ... ok\ntest_story_rows_and_within_are_over_the_declared_states_and_vocabulary (v2.test_v23_transitions.TableValues.test_story_rows_and_within_are_over_the_declared_states_and_vocabulary) ... FAIL\n\n======================================================================\nFAIL: test_story_rows_and_within_are_over_the_declared_states_and_vocabulary (v2.test_v23_transitions.TableValues.test_story_rows_and_within_are_over_the_declared_states_and_vocabulary)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/test_v23_transitions.py\", line 52, in test_story_rows_and_within_are_over_the_declared_states_and_vocabulary\n    self.assertTrue(states <= set(tr.STORY_STATES))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 19 tests\n\nFAILED (failures=1)\n",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "control",
+       "select": "*v2.test_v23_transitions.TableValues.test_story_rows_and_within_are_over_the_declared_states_and_vocabulary",
+       "exit": 0,
+       "seconds": 0.27,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "d0afac6f584b1ba8ab35dac8b37daf09806034015c6be1cd3a12db019faa904e",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "control",
+       "select": "*v2.test_v23_transitions.TableValues.test_story_rows_and_within_are_over_the_declared_states_and_vocabulary",
+       "exit": 0,
+       "seconds": 0.27,
+       "outcome": "PASS",
+       "why": null,
+       "ran": 1,
+       "tail_sha256": "d0afac6f584b1ba8ab35dac8b37daf09806034015c6be1cd3a12db019faa904e",
+       "overhead_s": 0.38
+      },
+      {
+       "file": "tests/v2/test_v23_transitions.py",
+       "role": "rerun",
+       "select": "*v2.test_v23_transitions.TableValues.test_story_rows_and_within_are_over_the_declared_states_and_vocabulary",
+       "exit": 1,
+       "seconds": 0.27,
+       "outcome": "FAIL",
+       "why": null,
+       "ran": 1,
+       "failures": 1,
+       "first": "FAIL: test_story_rows_and_within_are_over_the_declared_states_and_vocabulary (v2.test_v23_transitions.TableValues.test_story_rows_and_within_are_over_the_declared_states_and_vocabulary) | AssertionError",
+       "tail_sha256": "481d79cef0c6d3ab22968e4c872537dbb151bc3b14156a86a92bf32b8ef14162",
+       "tail": "test_story_rows_and_within_are_over_the_declared_states_and_vocabulary (v2.test_v23_transitions.TableValues.test_story_rows_and_within_are_over_the_declared_states_and_vocabulary) ... FAIL\n\n======================================================================\nFAIL: test_story_rows_and_within_are_over_the_declared_states_and_vocabulary (v2.test_v23_transitions.TableValues.test_story_rows_and_within_are_over_the_declared_states_and_vocabulary)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<tree>/tests/v2/test_v23_transitions.py\", line 52, in test_story_rows_and_within_are_over_the_declared_states_and_vocabulary\n    self.assertTrue(states <= set(tr.STORY_STATES))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 1 test\n\nFAILED (failures=1)\n",
+       "overhead_s": 0.38
+      }
+     ],
+     "killed_by": {
+      "file": "tests/v2/test_v23_transitions.py",
+      "first": "FAIL: test_story_rows_and_within_are_over_the_declared_states_and_vocabulary (v2.test_v23_transitions.TableValues.test_story_rows_and_within_are_over_the_declared_states_and_vocabulary) | AssertionError",
+      "seconds": 0.29
+     },
+     "class": "KILLED",
+     "killed": true
+    }
+   ],
+   "t0": [
+    {
+     "file": "tests/v2/p3/test_control_projections.py",
+     "role": "t0",
+     "exit": 0,
+     "seconds": 1.07,
+     "outcome": "PASS",
+     "why": null,
+     "ran": 19,
+     "first_test": "v2.p3.test_control_projections.Budgets.test_a_retry_charges_its_cited_failures_budget",
+     "tail_sha256": "a313f1464dcb29e10a34cc35aa6845b90922d95a6090c654aca09b6e7505eeb1",
+     "overhead_s": 0.39
+    },
+    {
+     "file": "tests/v2/test_v23_transitions.py",
+     "role": "t0",
+     "exit": 0,
+     "seconds": 0.33,
+     "outcome": "PASS",
+     "why": null,
+     "ran": 21,
+     "first_test": "v2.test_v23_transitions.CellOracle.test_every_cell_agrees_with_story_state_v2",
+     "tail_sha256": "f0ff5a7d2d560aa9cc7fff63eeed49f01bb83e7157f7f72a4f646678591b9adc",
+     "overhead_s": 0.37
+    },
+    {
+     "file": "tests/v2/test_v2_005.py",
+     "role": "t0",
+     "exit": 0,
+     "seconds": 1.53,
+     "outcome": "PASS",
+     "why": null,
+     "ran": 36,
+     "first_test": "v2.test_v2_005.BudgetsV2.test_a_retry_charges_the_failures_own_owner_and_never_the_developer_for_review_or_security",
+     "tail_sha256": "ec06d2c50c501123d6b9623cabd630f82c7c9882f81b8521ce9136762392a26c",
+     "overhead_s": 0.38
+    }
+   ],
+   "killed": 25,
+   "survivors": [],
+   "classes": {
+    "KILLED": 25,
+    "SURVIVED": 0,
+    "TIMEOUT": 0,
+    "INFRA": 0,
+    "NOT_RUN": 0
+   },
+   "killed_by_timeout": 0,
+   "strays_reaped": 0,
+   "identity": {
+    "measured_on": "cfcf643cfb2e5abcfee54059b79745812f391803",
+    "dirty": false,
+    "slice": {
+     "func": "WITHIN",
+     "null_sha256": "b9868fbe412602f812339697d0ffd098baccfc07c6ce0778cd2f9cc7a90f52ca"
+    },
+    "closure": {
+     "aisef2/__init__.py": "0f908d54aa6dab5a7fbec7660699857d4b6cc8818a5779efc6ae859d784428bc",
+     "aisef2/journal/__init__.py": "0b04010a8f5be5f4cbe4da7e390d47276e55ce60b8aad82e559b91559e303129",
+     "aisef2/journal/transitions.py": "37f555f11ce3f30329261bcf4d014d7871c27517f6a47f6c6830a12832ba8d98"
+    },
+    "kill_files": {
+     "tests/v2/p3/test_control_projections.py": "24b3f2be440c5dd4a973ae2a5367bf268973fc8c6e728ed30aa54409f5cb8203",
+     "tests/v2/test_v23_transitions.py": "e2f14c318ff1a511d133501ecccf71e0af3e26824e3d2490061342a169c2381e",
+     "tests/v2/test_v2_005.py": "4be2e2cfb86cb7d26100e0beca6ea1cd3ecff7a8f29e88ccf28a293578d49b22"
+    },
+    "generator": {
+     "descriptions_sha": "1b343ca1e19e48ab24817d2735ed51479f4ee38be6c7cc9db8684a5bd6453856",
+     "mutated_slices_sha": "783ac2d6c84bdcdff2a3f518eb1c3065b0b53c16aaa02912e469e88e29baef07"
+    },
+    "enum_modules": {
+     "aisef2/journal/transitions.py": "37f555f11ce3f30329261bcf4d014d7871c27517f6a47f6c6830a12832ba8d98"
+    },
+    "platform": {
+     "family": "posix",
+     "sys_platform": "darwin",
+     "release": "25.5.0",
+     "machine": "arm64"
+    },
+    "env": {
+     "python": "3.14.7 (main, Aug  5 2026, 10:29:49) [Clang 21.0.0 (clang-2100.1.1.101)]",
+     "implementation": "cpython",
+     "env_keep": [
+      "PATH",
+      "LANG",
+      "USER",
+      "LOGNAME",
+      "SYSTEMROOT",
+      "SystemRoot",
+      "WINDIR"
+     ],
+     "fresh": [
+      "HOME",
+      "TMPDIR",
+      "XDG_CACHE_HOME",
+      "XDG_CONFIG_HOME",
+      "XDG_DATA_HOME",
+      "XDG_STATE_HOME"
+     ],
+     "timeout": 900,
+     "settle_s": 60.0,
+     "bracket": [
+      [
+       "control",
+       "null",
+       "PASS"
+      ],
+      [
+       "control",
+       "null",
+       "PASS"
+      ],
+      [
+       "rerun",
+       "mutant",
+       "FAIL"
+      ]
+     ],
+     "copy": [
+      "aisef2",
+      "tests/v2",
+      "validation/v2",
+      "docs/architecture",
+      "docs/implementation/v2",
+      "closure-evidence/v2",
+      "validation/v21",
+      "docs/v2.1",
+      "aisef",
+      "pyproject.toml"
+     ],
+     "tree_sha256": "d5d69d2031e9037c7a6ee1f59d881c80109995a8a7b969d445536facd51e5f0b",
+     "runner_sha256": "bccf5b7820bc8ea1d5c69b36fc350e334bcdb2739e43190834e8ef3e0ae68772"
+    }
+   },
+   "supersedes": {
+    "path": "closure-evidence/v2/v2.3/MUTATION.json",
+    "entry_sha256": "58658876ba23371445d6adb080d2e945299fa05c1bdc5184d8fc6fe9169ecc5b"
+   }
   }
  ]
 }
