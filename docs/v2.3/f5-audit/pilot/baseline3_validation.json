@@ -1,0 +1,50 @@
+{
+  "verdict": "VALID",
+  "run": {
+    "tree": "fsreck/gtree0 (git clone --shared of main repo, full history)",
+    "head": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "head_is_frozen_base": true,
+    "worktree_clean": true,
+    "command": "python -P validation/v2/owned_run.py -- python -m unittest discover -s tests -q",
+    "interpreter": "Python 3.14.7 (fsreck/venv)",
+    "deps": {"cryptography": "50.0.2"},
+    "env": "env -i; PATH=venv/bin:guarded (no opencode, no claude); fresh HOME/TMPDIR/XDG_*; LANG=en_US.UTF-8",
+    "exit": 0, "wall_s": 5357,
+    "summary": "Ran 8918 tests in 5354.191s / OK (skipped=151, expected failures=1)",
+    "fail_error_lines": 0,
+    "ownership": "owned processes: before=0 at_exit=0 after=0 escaped=0 released_empty=True harness_orphans=0->0"
+  },
+  "discovery": {
+    "discovered": 8922, "unique": 8922, "duplicates": 0, "loader_errors": 0,
+    "stable_under": ["census env", "suite's exact fresh-HOME env", "owned_run wrapper"],
+    "ran_delta_4_explained": "two run-time setUpClass SkipTest holders swallow their class tests from testsRun (1 addSkip per holder, no startTest): tests.test_experience.TestParseBmadSample (3 tests; references/bmad-method absent) + tests.hardening.adapters.test_conformance._Pair (1 test; abstract base raises SkipTest('abstract')). 8922-3-1=8918."
+  },
+  "skips_151": {
+    "decorator_146": {
+      "playwright_mockups": 39, "sealing_tier_AISEF_SEALING": 26, "v22_replay_history": 20,
+      "references_clones_absent": 18, "docker_env_flag": 10, "record_currency_unsealed_branch": 6,
+      "ocr_binary": 4, "win32_only": 4, "linux_only_proc_strace_setsid_abort": 7,
+      "paid_client_dogfood_conformance_gated_off": 5, "release_flag": 2, "pytest_absent": 3,
+      "bench_flag": 1, "posix_kill_probe": 1
+    },
+    "class_holders_2": [
+      "setUpClass tests.test_experience.TestParseBmadSample :: chua clone references/bmad-method (3 tests swallowed)",
+      "setUpClass tests.hardening.adapters.test_conformance._Pair :: abstract (1 test swallowed)"
+    ],
+    "runtime_3": [
+      "tests.test_registry.TestTrenSkillThat.test_dung_duoc_tren_156_skill_that :: optional external skill fixture absent",
+      "tests.v23.test_v23_observe.NonPosixRecorder.test_a_recording_here_is_never_admitted :: POSIX host - negative control skips by design",
+      "tests.test_cli.TestMockupCommand.test_review_mockups_shows_screens_and_index_link :: mockup not buildable (playwright absent)"
+    ],
+    "expected_failure_1": "tests/v23/test_v23_testenv.py:85 @unittest.expectedFailure (V21-36 OPEN guard)"
+  },
+  "ci_parity": {
+    "comparator_run": "gh run 45958343761 on 3c1eb713 (ancestor of BASE; only diff to BASE = closure-evidence/v2/v2.3/MUTATION.json, zero source/test diff)",
+    "posix_jobs": "ubuntu 3.11/3.12/3.13/3.14 + macos 3.12: ALL 'Ran 8918 tests ... OK' == baseline3 exactly",
+    "windows": "Ran 8878, skipped=839 (platform-gated; not the darwin comparator)",
+    "macos_skip_delta": "CI macos skipped=160 vs local 151: CI shallow checkout skips 9 history-dependent tests (release-identity v1.7.1/8b3eada, bench history) that the local full-history clone runs",
+    "old_8895_figure": "CI on dc0cc47d (8905 posix) = BASE minus 7 PE8 commits that add 13 tests; superseded by the exact comparator above"
+  },
+  "paid_client_evidence": "conformance/dogfood suites are the only real-client call sites; all gated on AISEF_CONFORMANCE/DOGFOOD env (unset) + claude/opencode binaries (absent from guarded PATH) and decorator-skipped (5 skips observed)",
+  "invalid_predecessors_retained": ["baseline.log (COPY-subset, 55 red)", "baseline2.log (archive, 76 red: git-at-import loaders + missing cryptography)"]
+}

@@ -1,0 +1,61 @@
+{
+ "base": "2682d1ba",
+ "file": "aisef2/probe/process_effect.py",
+ "func": "_watch",
+ "original_source_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8",
+ "test_file": "tests/v2/test_pe8_deadline_integrity_kills.py",
+ "test_file_commit": "6bea8071",
+ "green_unmutated": "exit=0 OK (14 tests)",
+ "disposition": "TEST-COVERAGE GAP — MUTANTS KILLED BY NEW TESTS; NO PRODUCT DEFECT DEMONSTRATED IN THE EXECUTED REPRODUCTIONS (owner review 2026-11-29 §4)",
+ "mutants": [
+  {
+   "desc": "L975 string 'RESULT' emptied",
+   "mutated_source_sha256": "98a8d31b5fefda07922c575243db21b04bb633ef46e962ef091d9c857319ece5",
+   "mutated_source_digest_lf": "98a8d31b5fefda07922c575243db21b04bb633ef46e962ef091d9c857319ece5",
+   "killed_by": "ProtocolReadFailsClosed.test_a_decided_RESULT_is_immune_to_a_later_protocol_read_failure",
+   "run": "rg_red0 exit=1 failures=1"
+  },
+  {
+   "desc": "L976 string 'RESULT' emptied",
+   "mutated_source_sha256": "f319a577c8f922398076e2fb2584857ed152fb3eb2b5f26128c073d96a0c7bb6",
+   "mutated_source_digest_lf": "f319a577c8f922398076e2fb2584857ed152fb3eb2b5f26128c073d96a0c7bb6",
+   "killed_by": "ProtocolReadFailsClosed.test_a_decided_RESULT_is_immune_to_a_later_protocol_read_failure",
+   "run": "rg_red1 exit=1 failures=1"
+  },
+  {
+   "desc": "L978 string 'RESULT' emptied",
+   "mutated_source_sha256": "d74cf42b7bc784d4c675db4a8f5b20c127d90ab5e66735eb87fd522c5f8a0933",
+   "mutated_source_digest_lf": "d74cf42b7bc784d4c675db4a8f5b20c127d90ab5e66735eb87fd522c5f8a0933",
+   "killed_by": "ResultLandsAtTheBound.test_a_RESULT_surfacing_on_the_read_to_end_is_the_observation",
+   "run": "rg_red2 exit=1 failures=1"
+  },
+  {
+   "desc": "L995 ObservationKind.OBSERVED->HARNESS_FAILED",
+   "mutated_source_sha256": "f94da5c4463361e2f0d0a67439c07901fbc839e6b0c72b9723df6d3cc19d1f28",
+   "mutated_source_digest_lf": "f94da5c4463361e2f0d0a67439c07901fbc839e6b0c72b9723df6d3cc19d1f28",
+   "killed_by": "PresentResultDeadline + OutrankingResultsAreNeverMasked",
+   "run": "rg_red3 exit=1 failures=8"
+  },
+  {
+   "desc": "L995 ObservationKind.OBSERVED->UNSUPPORTED",
+   "mutated_source_sha256": "a6adb8348f22eeb2b35417ac5e5d22cc703d77ab330b4cf937064ee8399a895a",
+   "mutated_source_digest_lf": "a6adb8348f22eeb2b35417ac5e5d22cc703d77ab330b4cf937064ee8399a895a",
+   "killed_by": "PresentResultDeadline (+ fail-closed suite)",
+   "run": "rg_red4 exit=1 failures=7"
+  },
+  {
+   "desc": "L995 ObservationKind.OBSERVED->SUBJECT_DEADLINE",
+   "mutated_source_sha256": "a307d1e2aedf8262a2056115237d55639b52ce8f3c149719985c81c3c4ba9044",
+   "mutated_source_digest_lf": "a307d1e2aedf8262a2056115237d55639b52ce8f3c149719985c81c3c4ba9044",
+   "killed_by": "PresentResultDeadline (+ fail-closed suite)",
+   "run": "rg_red5 exit=1 failures=7"
+  },
+  {
+   "desc": "L995 ObservationKind.OBSERVED->NON_CONTROLLER_SIGNAL",
+   "mutated_source_sha256": "0dfa9c817507e79e53abc40cfbb2014ec81e4ead09d575db9fd8127990a913f0",
+   "mutated_source_digest_lf": "0dfa9c817507e79e53abc40cfbb2014ec81e4ead09d575db9fd8127990a913f0",
+   "killed_by": "PresentResultDeadline + OutrankingResultsAreNeverMasked",
+   "run": "rg_red6 exit=1 failures=8"
+  }
+ ]
+}

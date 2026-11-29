@@ -1,0 +1,166 @@
+[
+ {
+  "target": "aisef2/app/bundle_cli.py::RELEASES",
+  "desc": "L132 string 'f31a4602a61d412d834890f46dcc9ca4d0ce240a106a4772dc9a1e8e7fb8ea76' emptied",
+  "regen_sha256": "2a6365289204e56fc837dcc33831ac713a2ba972540a4a5e59f398437589f085",
+  "recorded_sha256": "2a6365289204e56fc837dcc33831ac713a2ba972540a4a5e59f398437589f085",
+  "generator_exact": true,
+  "base_vs_null_ast_identical": true,
+  "null_vs_mutant_ast_diff": [
+   {
+    "const": [
+     "'f31a4602a61d412d834890f46dcc9ca4d0ce240a106a4772dc9a1e8e7fb8ea76'",
+     "''"
+    ],
+    "null_line": 110
+   }
+  ],
+  "null_vs_mutant_changed_lines": 2,
+  "null_vs_mutant_unified_diff_head": [
+   "--- null",
+   "+++ mutant",
+   "@@ -109,3 +109,3 @@",
+   " EXAMPLES = pathlib.Path(__file__).resolve().parent / 'examples'",
+   "-RELEASES: Mapping[str, dict] = {'2.0.0': {'compiler_digest': 'f31a4602a61d412d834890f46dcc9ca4d0ce240a106a4772dc9a1e8e7fb8ea76', 'probes': {SubjectKind.FILE_ARTIFACT: ('probe.file_artifact', '31465b73cbe2440e0e9f6b418665b6f4b1682ee7da2b8968357709daea5e5901', 1), SubjectKind.PYTHON_CALLABLE: ('probe.python_callable_v2', 'b1f25878d350b7848caddd8be01f09da63066876d5b3adb71af61ed9d874b3ae', 1), Subjec",
+   "+RELEASES: Mapping[str, dict] = {'2.0.0': {'compiler_digest': 'f31a4602a61d412d834890f46dcc9ca4d0ce240a106a4772dc9a1e8e7fb8ea76', 'probes': {SubjectKind.FILE_ARTIFACT: ('probe.file_artifact', '31465b73cbe2440e0e9f6b418665b6f4b1682ee7da2b8968357709daea5e5901', 1), SubjectKind.PYTHON_CALLABLE: ('probe.python_callable_v2', 'b1f25878d350b7848caddd8be01f09da63066876d5b3adb71af61ed9d874b3ae', 1), Subjec",
+   " "
+  ],
+  "full_killer_count": 16,
+  "full_killers": [
+   "v2.test_pe8_cr8_compat.Cr8Identity.test_load_for_release_verifies_the_historical_v22_bundle_for_identity.test_load_for_release_verifies_the_historical_v22_bundle_for_identity",
+   "v2.test_v21_authority_limits.Calibration.test_the_q0_checker_rejects_its_known_bad_fixture_and_an_always_pass_mutant_fails_calibration.test_the_q0_checker_rejects_its_known_bad_fixture_and_an_always_pass_mutant_fails_calibration",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_filtered_list_is_still_the_approvals_for_what_is_written_into_it.test_a_filtered_list_is_still_the_approvals_for_what_is_written_into_it",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_helper_given_the_approvals_writes_them_and_one_that_reads_them_does_not.test_a_helper_given_the_approvals_writes_them_and_one_that_reads_them_does_not",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_write_into_an_approval_already_there_is_caught.test_a_write_into_an_approval_already_there_is_caught",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approval_copied_with_changes_or_re_loaded_from_a_rebindable_name_is_caught.test_an_approval_copied_with_changes_or_re_loaded_from_a_rebindable_name_is_caught",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approval_created_rather_than_re_loaded_is_caught.test_an_approval_created_rather_than_re_loaded_is_caught",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_anything_else_in_the_key_is_caught_where_it_is_written.test_anything_else_in_the_key_is_caught_where_it_is_written",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_calling_approve_is_caught_with_everything_approve_then_reaches.test_calling_approve_is_caught_with_everything_approve_then_reaches",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_contract_approval_named_other_than_to_re_load_it_is_caught.test_contract_approval_named_other_than_to_re_load_it_is_caught",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_leaving_an_approval_out_is_the_one_write_a_migration_may_make.test_leaving_an_approval_out_is_the_one_write_a_migration_may_make",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_operator_setitem_on_the_approvals_is_a_write.test_operator_setitem_on_the_approvals_is_a_write",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_the_key_among_a_writing_calls_arguments_is_caught.test_the_key_among_a_writing_calls_arguments_is_caught",
+   "v2.test_v21_authority_limits.NoCommitOrMerge.test_a_git_command_built_anywhere_is_caught.test_a_git_command_built_anywhere_is_caught",
+   "v2.test_v21_authority_limits.NoCommitOrMerge.test_migrate_deciding_or_what_it_reaches_running_git_is_caught.test_migrate_deciding_or_what_it_reaches_running_git_is_caught"
+  ],
+  "killer_modules": [
+   "v2/test_pe8_cr8_compat.py",
+   "v2/test_v21_authority_limits.py"
+  ],
+  "null_runs": [
+   {
+    "module": "v2/test_pe8_cr8_compat.py",
+    "rc": 0,
+    "ran": 6,
+    "n_fail": 0,
+    "fail_ids": []
+   },
+   {
+    "module": "v2/test_v21_authority_limits.py",
+    "rc": 1,
+    "ran": 37,
+    "n_fail": 44,
+    "fail_ids": [
+     "v2.test_v21_authority_limits.Calibration.test_the_q0_checker_rejects_its_known_bad_fixture_and_an_always_pass_mutant_fails_calibration.test_the_q0_checker_rejects_its_known_bad_fixture_and_an_always_pass_mutant_fails_calibration",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_filtered_list_is_still_the_approvals_for_what_is_written_into_it.test_a_filtered_list_is_still_the_approvals_for_what_is_written_into_it",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_helper_given_the_approvals_writes_them_and_one_that_reads_them_does_not.test_a_helper_given_the_approvals_writes_them_and_one_that_reads_them_does_not",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_write_into_an_approval_already_there_is_caught.test_a_write_into_an_approval_already_there_is_caught",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approval_copied_with_changes_or_re_loaded_from_a_rebindable_name_is_caught.test_an_approval_copied_with_changes_or_re_loaded_from_a_rebindable_name_is_caught",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approval_created_rather_than_re_loaded_is_caught.test_an_approval_created_rather_than_re_loaded_is_caught",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_anything_else_in_the_key_is_caught_where_it_is_written.test_anything_else_in_the_key_is_caught_where_it_is_written"
+    ]
+   }
+  ],
+  "mutant_runs": [
+   {
+    "module": "v2/test_pe8_cr8_compat.py",
+    "rc": 1,
+    "ran": 6,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_pe8_cr8_compat.Cr8Identity.test_load_for_release_verifies_the_historical_v22_bundle_for_identity.test_load_for_release_verifies_the_historical_v22_bundle_for_identity"
+    ]
+   },
+   {
+    "module": "v2/test_v21_authority_limits.py",
+    "rc": 1,
+    "ran": 37,
+    "n_fail": 44,
+    "fail_ids": [
+     "v2.test_v21_authority_limits.Calibration.test_the_q0_checker_rejects_its_known_bad_fixture_and_an_always_pass_mutant_fails_calibration.test_the_q0_checker_rejects_its_known_bad_fixture_and_an_always_pass_mutant_fails_calibration",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_filtered_list_is_still_the_approvals_for_what_is_written_into_it.test_a_filtered_list_is_still_the_approvals_for_what_is_written_into_it",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_helper_given_the_approvals_writes_them_and_one_that_reads_them_does_not.test_a_helper_given_the_approvals_writes_them_and_one_that_reads_them_does_not",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_write_into_an_approval_already_there_is_caught.test_a_write_into_an_approval_already_there_is_caught",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approval_copied_with_changes_or_re_loaded_from_a_rebindable_name_is_caught.test_an_approval_copied_with_changes_or_re_loaded_from_a_rebindable_name_is_caught",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approval_created_rather_than_re_loaded_is_caught.test_an_approval_created_rather_than_re_loaded_is_caught",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_anything_else_in_the_key_is_caught_where_it_is_written.test_anything_else_in_the_key_is_caught_where_it_is_written"
+    ]
+   }
+  ],
+  "classification": {
+   "v2/test_pe8_cr8_compat.py": "MUTATION_ATTRIBUTED (green on null, red on mutant)",
+   "v2/test_v21_authority_limits.py": "REWRITE_CONFOUNDED (fails on null render alone)"
+  }
+ },
+ {
+  "target": "aisef2/app/bundle.py::load",
+  "desc": "L189 element 0 dropped",
+  "regen_sha256": "5f474820fe4d0bd07247e0c16d6370dc09fa0b088fff7cef18d926985628ab68",
+  "recorded_sha256": "5f474820fe4d0bd07247e0c16d6370dc09fa0b088fff7cef18d926985628ab68",
+  "generator_exact": true,
+  "base_vs_null_ast_identical": true,
+  "null_vs_mutant_ast_diff": [
+   {
+    "shape": "node-count 2218 vs 2216 (structural mutation, see unified diff)"
+   }
+  ],
+  "null_vs_mutant_changed_lines": 2,
+  "null_vs_mutant_unified_diff_head": [
+   "--- null",
+   "+++ mutant",
+   "@@ -159,3 +159,3 @@",
+   "         approvals = tuple((ContractApproval(**a) for a in data['approvals']))",
+   "-    except (KeyError, TypeError, ValueError) as e:",
+   "+    except (TypeError, ValueError) as e:",
+   "         problems.append(f\"the bundle's kernel objects do not load: {type(e).__name__}: {e}\")"
+  ],
+  "full_killer_count": 2,
+  "full_killers": [
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written",
+   "v2.test_v21_authority_limits.NoCommitOrMerge.test_migrate_deciding_or_what_it_reaches_running_git_is_caught.test_migrate_deciding_or_what_it_reaches_running_git_is_caught"
+  ],
+  "killer_modules": [
+   "v2/test_v21_authority_limits.py"
+  ],
+  "null_runs": [
+   {
+    "module": "v2/test_v21_authority_limits.py",
+    "rc": 1,
+    "ran": 37,
+    "n_fail": 2,
+    "fail_ids": [
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written",
+     "v2.test_v21_authority_limits.NoCommitOrMerge.test_migrate_deciding_or_what_it_reaches_running_git_is_caught.test_migrate_deciding_or_what_it_reaches_running_git_is_caught"
+    ]
+   }
+  ],
+  "mutant_runs": [
+   {
+    "module": "v2/test_v21_authority_limits.py",
+    "rc": 1,
+    "ran": 37,
+    "n_fail": 2,
+    "fail_ids": [
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written",
+     "v2.test_v21_authority_limits.NoCommitOrMerge.test_migrate_deciding_or_what_it_reaches_running_git_is_caught.test_migrate_deciding_or_what_it_reaches_running_git_is_caught"
+    ]
+   }
+  ],
+  "classification": {
+   "v2/test_v21_authority_limits.py": "REWRITE_CONFOUNDED (fails on null render alone)"
+  }
+ }
+]
