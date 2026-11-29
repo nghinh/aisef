@@ -314,3 +314,20 @@ honoured in full: no `mutation.py` implementation or successor cut-over; no prom
 AUDITED; Ruling D open; no registry change, suppressed diagnostic, exception list or BASE
 modification (every experiment ran in throwaway clones, EXPERIMENT-labelled commits, never pushed);
 `--affected` not accepted as a release gate.
+
+## Erratum (2026-11-30, appended; the text above is the record accepted at `d17a901f` and is unchanged)
+
+Two statements in section F are superseded by later measurement, recorded in
+`docs/v2.3/OWNER-AUTHORIZATION-F5-BATCH-001.md` section G:
+
+1. *"the fresh campaign's round records are not committed there"* as the cause of the `--affected`
+   saturation — **wrong**. The same 671 appear at `d17a901f` where all 180 entries are committed;
+   `impact.classify` never reads round-v2.3 entries, and at the release basis every classifiable
+   legacy target is already INVALIDATED (I4 564, I1 103, record 4; VERIFIED_REUSE 0).
+2. *"any `mutation.py` edit breaks reuse of all fresh observations"* as the cost model of the
+   batched registry change — **too broad**. It holds for the legacy reuse layer (rule R6 and
+   observation runner-SHA binding); round-v2.3 admissibility does not byte-bind `mutation.py`
+   (0 of 180 entries), and the one-line registry change alters no entry's verdict. The derived
+   remeasurement scope is one target, not the 133 / 3,793 stated above.
+
+The measurements of E0–E4 themselves stand as recorded.

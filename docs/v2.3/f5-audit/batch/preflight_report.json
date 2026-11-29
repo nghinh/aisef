@@ -1,0 +1,79 @@
+{
+ "worktree": "/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/fsreck/prefwt",
+ "at_commit": "d17a901f",
+ "diff_file": "batch_registry.diff",
+ "proposed_line": "\"aisef2/app/bundle_cli.py::RELEASES\": [\"tests/v2/test_pe8_cr8_compat.py\"],",
+ "kills_delta": {
+  "aisef2/app/bundle_cli.py::RELEASES": {
+   "before": [
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_review.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_migrate_semantics.py"
+   ],
+   "after": [
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_review.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_migrate_semantics.py",
+    "tests/v2/test_pe8_cr8_compat.py"
+   ]
+  }
+ },
+ "kills_delta_is_exactly_releases": true,
+ "admissibility_delta_entries": 0,
+ "admissibility_delta": null,
+ "target_problems_delta_entries": 0,
+ "target_problems_delta": null,
+ "newest_identical": true,
+ "affected_before": {
+  "tag": "before",
+  "rc": 1,
+  "count": 671,
+  "wall_s": 712.0
+ },
+ "affected_after": {
+  "tag": "after",
+  "rc": 1,
+  "count": 671,
+  "wall_s": 719.2
+ },
+ "affected_output_changed_lines": 0,
+ "affected_diff_head": [],
+ "regression_probes": [
+  {
+   "module": "tests/v2/test_v23_execution_order_rule2.py",
+   "rc": 0,
+   "ran": 12,
+   "n_fail": 0,
+   "fail_ids": []
+  },
+  {
+   "module": "tests/v2/test_no_dual_authority.py",
+   "rc": 0,
+   "ran": 19,
+   "n_fail": 0,
+   "fail_ids": []
+  },
+  {
+   "module": "tests/v2/test_pe8_cr8_compat.py",
+   "rc": 0,
+   "ran": 6,
+   "n_fail": 0,
+   "fail_ids": []
+  },
+  {
+   "module": "tests/v2/test_v21_migrate_semantics.py",
+   "rc": 0,
+   "ran": 59,
+   "n_fail": 0,
+   "fail_ids": []
+  }
+ ],
+ "entries_with_admissibility_problems_before": 61,
+ "entries_with_target_problems_before": 21
+}

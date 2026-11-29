@@ -1,0 +1,1919 @@
+{
+ "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+ "built_from_commit": "d17a901f",
+ "summary": {
+  "total": 51,
+  "reconciliation": {
+   "AUDITED/COUNTEREXAMPLE": 1,
+   "AUDITED/UPHELD": 20,
+   "EQUIVALENT/COUNTEREXAMPLE": 1,
+   "EQUIVALENT/UPHELD": 29
+  },
+  "piloted": 5,
+  "pilot_sha_matches": 5,
+  "regenerated_ok": 51,
+  "recommendations": {
+   "ACCEPT": 47,
+   "HOLD": 2,
+   "REJECT": 2
+  }
+ },
+ "rows": [
+  {
+   "n": 1,
+   "target": "aisef2/app/bundle.py::load",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "load",
+    "desc": "L189 element 0 dropped",
+    "proposal_index": 28,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "7065fedf32f1741bde3c81a107a58056bc1637fd3c2bd9b868d04e48c958ea75",
+   "mutant_source_sha256": "5f474820fe4d0bd07247e0c16d6370dc09fa0b088fff7cef18d926985628ab68",
+   "mutation_category": "element/entry dropped",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": {
+    "verdict": "KILLED_BY_SUITE",
+    "n_new_failures": 2,
+    "wall_s": 5612.9,
+    "pilot_mutant_sha_matches_regen": true
+   },
+   "null_render_attribution": {
+    "v2/test_v21_authority_limits.py": "REWRITE_CONFOUNDED (fails on null render alone)"
+   },
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "KeyError is unreachable inside the mutated try for every input that satisfies load's contract, proved from the code: (1) data[\"approvals\"] cannot raise KeyError there — the KEYS equality check (load: sorted(data) != sorted(KEYS) -> BundleError) establishes 'approvals' among the keys, and shape_probl",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle.py::load][index=28]",
+    "docs/v2.3/f5-audit/pilot/pilot_results_*.json (aisef2/app/bundle.py::load)",
+    "docs/v2.3/f5-audit/pilot/attr*_report.json (aisef2/app/bundle.py::load)"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 2,
+   "target": "aisef2/app/bundle_cli.py::_closed",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "_closed",
+    "desc": "L511 sorted() -> list()",
+    "proposal_index": 7,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "36c42f35a2cb8223ea7def08f663655dc246741e1825df0b497af07ca8c69779",
+   "mutation_category": "value/identifier swap",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "AUDITED",
+    "confidence": "high",
+    "argument_head": "Not equivalent: there exist real inputs (any JSON authoring whose object's document order is not sorted, e.g. keys written b,a) where the stderr byte string differs, so I propose AUDITED, not EQUIVALENT. Audit of every consumer of the differing bytes: the BundleError from call sites 557/588/606/614 ",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "AUDITED",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::_closed][index=7]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 3,
+   "target": "aisef2/app/bundle_cli.py::_closed",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "_closed",
+    "desc": "L512 string ')' emptied",
+    "proposal_index": 10,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "7bdfd000b8c4cbd9895fe7e281e990d1456440bb4bc1e3d047a548d2509afd0c",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "AUDITED",
+    "confidence": "high",
+    "argument_head": "Not equivalent: every _closed refusal's stderr differs by the missing ')', so I propose AUDITED. Audit: the dropped character is a balancing-only literal at the very end of the message — it carries no path, key, count, or delimiter any reader or code keys on. The consumer chain is identical to [7] a",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "AUDITED",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::_closed][index=10]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 4,
+   "target": "aisef2/app/bundle_cli.py::_declared",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "_declared",
+    "desc": "L240 returns None",
+    "proposal_index": 18,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "9cb2c7ecad722aee72cbe848bccee0f22116ba145dccdff99dd78fcdd6a01b8f",
+   "mutation_category": "return value -> None",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "Proof from the code, not from tests. (1) The mutated statement is the only delta, and it only changes which constant is returned on a path that already returns at that exact point — reachability and evaluation order are bit-identical. (2) The sole call site of well_formed in the entire frozen tree i",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::_declared][index=18]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 5,
+   "target": "aisef2/app/bundle_cli.py::_declared",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "_declared",
+    "desc": "L242 returns None",
+    "proposal_index": 20,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "45a463cb4ac83c4dcc6efd0e44dead928493557ab0177e3b3fd0d504e1347586",
+   "mutation_category": "return value -> None",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "Same structural proof as survivor 18, applied to the second guard. (1) Only the returned constant on an already-returning path changes; reachability of the guard (a sel that passed guard 1 but has a present when/before/after/ref that is not a non-empty str) is unchanged. (2) The only consumer of the",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::_declared][index=20]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 6,
+   "target": "aisef2/app/bundle_cli.py::_group",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "_group",
+    "desc": "L312 returns None",
+    "proposal_index": 3,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "86146d1a119931cc329f844a0436cce977d34588dcb4e1c16a6bb23bfc8e98d7",
+   "mutation_category": "return value -> None",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": {
+    "verdict": "KILLED_BY_SUITE",
+    "n_new_failures": 15,
+    "wall_s": 5498.1,
+    "pilot_mutant_sha_matches_regen": true
+   },
+   "null_render_attribution": {
+    "v2/test_v21_authority_limits.py": "REWRITE_CONFOUNDED (fails on null render alone)"
+   },
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "_group's return value flows to exactly one consumer: _grounds (bundle_cli.py:336). There it is used only as (a) a dict value compared by == against other keys (337-338), (b) a dict.fromkeys key (hashability + first-occurrence order), and (c) the `key` argument to _ground (337). For (a)/(b): in base,",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::_group][index=3]",
+    "docs/v2.3/f5-audit/pilot/pilot_results_*.json (aisef2/app/bundle_cli.py::_group)",
+    "docs/v2.3/f5-audit/pilot/attr*_report.json (aisef2/app/bundle_cli.py::_group)"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 7,
+   "target": "aisef2/app/bundle_cli.py::_group",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "_group",
+    "desc": "L312 string 'current' emptied",
+    "proposal_index": 10,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "b9c1a2959a4a5bad995aa190e5d37687743cae09bbc585ff18010007b36dddb9",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "Same single-consumer flow as index 3. ('',) is a 1-tuple: it can never compare equal to any assessed key (length 1 vs 6), and all unassessed names still map to the one identical sentinel, so the partition of sorted(kept), the representative per group, and dict.fromkeys order are unchanged. The senti",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::_group][index=10]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 8,
+   "target": "aisef2/app/bundle_cli.py::_group",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "_group",
+    "desc": "L313 element 4 dropped",
+    "proposal_index": 8,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "7f02276e8c20df5b1b51614c20ab48d6a4dd1c6f3aa206f49e44b2286ac28ef4",
+   "mutation_category": "element/entry dropped",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "medium",
+    "argument_head": "Dropping an element can only merge groups, never split them, so equivalence reduces to: no two assessed contracts in one migrate run can agree on elements (0,1,2,3,5) yet differ in element 4. Element 4 is a pure function of (element 3, subject kind): base = RELEASES.get(name,{}).get('probes',{}).get",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "HOLD (medium-confidence argument; owner attention)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::_group][index=8]"
+   ],
+   "unresolved": [
+    "confidence=medium"
+   ]
+  },
+  {
+   "n": 9,
+   "target": "aisef2/app/bundle_cli.py::_group",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "_group",
+    "desc": "L313 element 5 dropped",
+    "proposal_index": 9,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "ce5878052d7b6e54a997d8f0047439c2ad386c6aece8f7c1d75dd91e4b08b3e7",
+   "mutation_category": "element/entry dropped",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "medium",
+    "argument_head": "Dropping an element can only merge. A merge requires two assessed contracts equal on elements (0,1,2,3,4) but different in element 5. Element 5 and element 0 are two attributes of the SAME object: entry = active.get(c.subject.kind) from the one catalog.active() snapshot per _assess call (bundle_cli.",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "HOLD (medium-confidence argument; owner attention)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::_group][index=9]"
+   ],
+   "unresolved": [
+    "confidence=medium"
+   ]
+  },
+  {
+   "n": 10,
+   "target": "aisef2/app/bundle_cli.py::_read",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "_read",
+    "desc": "L1092 element 1 dropped",
+    "proposal_index": 2,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "d0028ee9bb34ba3d53087c326a9dcf65203e9a7c2b9e7f5e0cccc0bccde3a439",
+   "mutation_category": "element/entry dropped",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "The set of exceptions matched by the two clauses is provably identical. UnicodeDecodeError's MRO is UnicodeDecodeError -> UnicodeError -> ValueError -> Exception (language-defined builtin hierarchy; verified via UnicodeDecodeError.__mro__ on this interpreter). Hence the base match set {OSError ∪ Uni",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::_read][index=2]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 11,
+   "target": "aisef2/app/bundle_cli.py::approve",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "approve",
+    "desc": "L690 string ' in the bundle' emptied",
+    "proposal_index": 18,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "1e3526dbc7c476c80b4095746426146313885cc57c92c3aa69e99be2977ebeae",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "AUDITED",
+    "confidence": "high",
+    "argument_head": "Not equivalent: stderr text observably differs, so EQUIVALENT is ruled out by definition. AUDITED argument, from code alone: (1) the raise site is the only changed semantics; exception type (B.BundleError), raise position, and all other branches of approve are untouched, so success-path output, exit",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "AUDITED",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::approve][index=18]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 12,
+   "target": "aisef2/app/bundle_cli.py::continue_from",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "continue_from",
+    "desc": "L1047 tuple() -> list()",
+    "proposal_index": 116,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "ed8ff21207efb84634f30507b1f6735e65f164e9f509278a14074fed0cf05f22",
+   "mutation_category": "constructor swap tuple->list",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "The mutated value (a list instead of a tuple) exists only between the Plan.create call and Plan.__post_init__'s normalization, and nothing in that window can observe the difference: (1) Plan.create is `cls(**content, plan_hash=_SEAL)` — pure pass-through. (2) __post_init__ runs, in order: require_st",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::continue_from][index=116]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 13,
+   "target": "aisef2/app/bundle_cli.py::coverage",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "coverage",
+    "desc": "L745 string 'clause -> criteria. Every clause of a bundle that loads is a string; one that is not (a missing one beside\\n        \"1.1\", a number, a list: `load` refuses it and lint says so) must not make this report unprintable, so it is\\n        keyed as it is while the keys hash and order (json.dumps(sort_keys=True) orders them), else by its JSON text.' emptied",
+    "proposal_index": 11,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "0d6573281805107779d9a2f7ee432d8e108c136a43a9915eb9749450b6d6752d",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "A function-body-leading string constant is a no-op at execution: CPython stores it in co_consts and sets __doc__; it binds no name, evaluates no expression with effects, and cannot raise. The delta changes only that constant (prose -> ''). Since by_clause never escapes coverage() (def L744, sole cal",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::coverage][index=11]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 14,
+   "target": "aisef2/app/bundle_cli.py::main",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "main",
+    "desc": "L1111 string \"The project bundle's own tools (no run, no provider).\" emptied",
+    "proposal_index": 57,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "5318ee40d726584c6ecb5bd57ab224b10e6bf2bb76f5015dfdcd7955097ebc8f",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": {
+    "verdict": "KILLED_BY_SUITE",
+    "n_new_failures": 15,
+    "wall_s": 5451.4,
+    "pilot_mutant_sha_matches_regen": true
+   },
+   "null_render_attribution": {
+    "v2/test_v21_authority_limits.py": "REWRITE_CONFOUNDED (fails on null render alone)"
+   },
+   "equivalence_evidence": {
+    "proposed_class": "AUDITED",
+    "confidence": "high",
+    "argument_head": "Not equivalent: the -h stdout observably differs. Audit: argparse stores description and reads it solely in format_help; no code in the repo calls format_help/print_help on this parser (grep for format_help|print_help|--help over aisef2/, validation/, tests/ finds only validation/qualification/p10.p",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "AUDITED",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::main][index=57]",
+    "docs/v2.3/f5-audit/pilot/pilot_results_*.json (aisef2/app/bundle_cli.py::main)",
+    "docs/v2.3/f5-audit/pilot/attr*_report.json (aisef2/app/bundle_cli.py::main)"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 15,
+   "target": "aisef2/app/bundle_cli.py::main",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "main",
+    "desc": "L1113 string \"write an example (authoring document + its repository's files) to start from\" emptied",
+    "proposal_index": 60,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "632241ddafd3383617685d50a91f64511a23282190298f58d6a2988faadc70c0",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "AUDITED",
+    "confidence": "high",
+    "argument_head": "Not equivalent (help stdout differs). Audit: the string exists only as the _ChoicesPseudoAction help consumed by HelpFormatter; no repo code reads format_help for this parser (grep cited at index 57); dispatch uses the NAME 'init', which is not mutated. All machine-readable outputs identical.",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "AUDITED",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::main][index=60]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 16,
+   "target": "aisef2/app/bundle_cli.py::main",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "main",
+    "desc": "L1114 sorted() -> list()",
+    "proposal_index": 62,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "381c34b565235660bb03239d4bd55050890a428cad2528325e743110f7dc5fcc",
+   "mutation_category": "value/identifier swap",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "AUDITED",
+    "confidence": "high",
+    "argument_head": "Not provably equivalent: glob order is unspecified, so on a filesystem where scandir returns ['calc-3-stories','calc-1-story'] the help/usage/error bytes differ (and become machine-dependent). Audit of the delta: choices is read only by argparse — membership check (`value not in choices`, order-free",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "AUDITED",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::main][index=62]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 17,
+   "target": "aisef2/app/bundle_cli.py::main",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "main",
+    "desc": "L1115 string 'a new directory' emptied",
+    "proposal_index": 64,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "30bab2126ef588d6dca30dd70f889ad6ae3aececf2057995a7eedb8d0863b2d8",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "AUDITED",
+    "confidence": "high",
+    "argument_head": "Not equivalent (init --help differs). Audit: help= flows only to HelpFormatter; no format_help consumer in the repo (grep at index 57); required=True and type=pathlib.Path untouched, so acceptance/refusal and a.out are identical on every input.",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "AUDITED",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::main][index=64]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 18,
+   "target": "aisef2/app/bundle_cli.py::main",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "main",
+    "desc": "L1116 string 'derive every hash and spec id: the bundle, unapproved' emptied",
+    "proposal_index": 65,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "746493df84f152201da1ebc4b4aef6de94989fda55368a92edb5999ad4dfd0ff",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "AUDITED",
+    "confidence": "high",
+    "argument_head": "Not equivalent (top-level help differs). Audit: identical to index 60 — the string lives only in the subcommand-listing pseudo-action read by HelpFormatter; no repo code reads format_help; dispatch is by name, not help text.",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "AUDITED",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::main][index=65]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 19,
+   "target": "aisef2/app/bundle_cli.py::main",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "main",
+    "desc": "L1118 string \"the project's repository: HEAD and the requirements document\" emptied",
+    "proposal_index": 66,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "9469c310cfb5b70545436829c48c092bf6c6f834c9b0b3f9ffc8567530830f64",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "AUDITED",
+    "confidence": "high",
+    "argument_head": "Not equivalent (seal --help differs). Audit: help= reaches only HelpFormatter (no format_help consumer, grep at index 57); the optional's parsing semantics (type=pathlib.Path, optional) untouched, so every non-help execution path is bit-identical.",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "AUDITED",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::main][index=66]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 20,
+   "target": "aisef2/app/bundle_cli.py::main",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "main",
+    "desc": "L1120 string 'an earlier bundle whose still-binding approvals stay, those of a contract a declared capability change evaluates differently excepted (named in the report)' emptied",
+    "proposal_index": 67,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "0a396f82e723194a32bf244af53396495d678c62023d21e9f99f0eae89eac4f1",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "AUDITED",
+    "confidence": "high",
+    "argument_head": "Not equivalent (seal --help differs). Audit: string reaches only HelpFormatter; the semantic logic the string describes lives at :1150-1153 and in seal()/exposure_of(), none mutated; no format_help consumer in the repo (grep at index 57).",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "AUDITED",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::main][index=67]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 21,
+   "target": "aisef2/app/bundle_cli.py::main",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "main",
+    "desc": "L1123 string 'approve one contract as a named human' emptied",
+    "proposal_index": 69,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "460831bc439c72c8d6078947c95ca22fe251afad6e99bf48ad53d2a0cb2f9ae1",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "AUDITED",
+    "confidence": "high",
+    "argument_head": "Not equivalent (top-level help differs). Audit: same structure as index 60/65 — subcommand help text read only by HelpFormatter, dispatch by name; no format_help consumer (grep at index 57).",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "AUDITED",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::main][index=69]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 22,
+   "target": "aisef2/app/bundle_cli.py::main",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "main",
+    "desc": "L1126 string 'human:<name> — the person approving' emptied",
+    "proposal_index": 72,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "9b59eb3d59b9cff103afcb834e1468992ed0075623b6a278083793bf32a05d4c",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "AUDITED",
+    "confidence": "high",
+    "argument_head": "Not equivalent (approve --help differs). Audit: help= reaches only HelpFormatter; required=True and value flow untouched; the format rule the string documents is enforced downstream in approval.py, so even operator-error behavior is identical. No format_help consumer (grep at index 57).",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "AUDITED",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::main][index=72]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 23,
+   "target": "aisef2/app/bundle_cli.py::main",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "main",
+    "desc": "L1128 string 'approvals, admission, calibration, clause coverage' emptied",
+    "proposal_index": 75,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "32a804c174a6b9bcf020b9aea5cd359c5adcb53460d97948c01b69805869022b",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "AUDITED",
+    "confidence": "high",
+    "argument_head": "Not equivalent (top-level help differs). Audit: the mutated literal is bound to `text` and used once, as help=; the behavioral key is `name`, not mutated; HelpFormatter is the only reader; no format_help consumer (grep at index 57).",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "AUDITED",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::main][index=75]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 24,
+   "target": "aisef2/app/bundle_cli.py::main",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "main",
+    "desc": "L1128 string 'each criterion, plainly' emptied",
+    "proposal_index": 77,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "848ec61818adc7d8b8191c40b60c506ede666a5bc644fbf9301e418f8961e562",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "AUDITED",
+    "confidence": "high",
+    "argument_head": "Not equivalent (top-level help differs). Audit: same proof as index 75 — single use as help=, name-keyed dispatch untouched, HelpFormatter sole reader, no format_help consumer in the repo.",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "AUDITED",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::main][index=77]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 25,
+   "target": "aisef2/app/bundle_cli.py::main",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "main",
+    "desc": "L1130 string 'the stories a run did not commit, from what it did commit' emptied",
+    "proposal_index": 79,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "6b720b726f7f524fe90365a2e6be7008e2f3d24959490f13f17c1cf5b6f65573",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "AUDITED",
+    "confidence": "high",
+    "argument_head": "Not equivalent (top-level help differs). Audit: same proof as indexes 60/65/69 — subcommand help text read only by HelpFormatter, dispatch by name, no format_help consumer (grep at index 57).",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "AUDITED",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::main][index=79]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 26,
+   "target": "aisef2/app/bundle_cli.py::main",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "main",
+    "desc": "L1135 string 'continue although main holds commits no journaled operation identifies (they are left out)' emptied",
+    "proposal_index": 83,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "b44e804591bb7218e036ce7ac9335aadec41fd61471dfe1d4032124d9625b3d7",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "AUDITED",
+    "confidence": "high",
+    "argument_head": "Not equivalent (continue --help differs). Audit: help= reaches only HelpFormatter; action='store_true' and dest untouched so parsing is bit-identical; the semantics the string describes live in continue_from, not mutated; no format_help consumer (grep at index 57).",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "AUDITED",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::main][index=83]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 27,
+   "target": "aisef2/app/bundle_cli.py::main",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "main",
+    "desc": "L1136 string 'SHA256' emptied",
+    "proposal_index": 84,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "b09230976b90577e502fe6f601fd6da93091fcad8bfac9d951ef4ab0856b326e",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "AUDITED",
+    "confidence": "high",
+    "argument_head": "Not equivalent (help and continue-usage bytes differ). Audit: metavar is read only by HelpFormatter for display; errors about --expect-anchor name the option string; the p.error at :1163 is on the top-level parser p whose usage is the subcommand list, metavar-free. Every parse result and every non-d",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "AUDITED",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::main][index=84]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 28,
+   "target": "aisef2/app/bundle_cli.py::main",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "main",
+    "desc": "L1137 string 'the evidence anchor the run printed, kept outside the run directory: refused when the run cannot show it (without it a continuation proves consistency, not authenticity)' emptied",
+    "proposal_index": 85,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "6c35cace64fa561e950ca23275f8099778c1773ee795ec6d9982aa3fc7871520",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "AUDITED",
+    "confidence": "high",
+    "argument_head": "Not equivalent (continue --help differs). Audit: help= reaches only HelpFormatter; the validation and refusal paths the prose describes are unmutated; no format_help consumer (grep at index 57).",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "AUDITED",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::main][index=85]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 29,
+   "target": "aisef2/app/bundle_cli.py::main",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "main",
+    "desc": "L1139 string \"re-bind an earlier release's bundle to this release's spec ids; the approvals of a contract a declared capability change evaluates differently are withheld\" emptied",
+    "proposal_index": 86,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "b75a4ff1e87f0726a7053cdae160b597321fb54ab36f49e1b7115dbd410e4bd8",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "AUDITED",
+    "confidence": "high",
+    "argument_head": "Not equivalent (top-level help differs). Audit: subcommand help text read only by HelpFormatter; dispatch reaches migrate by exclusion of the named commands, driven by a.command — the name, not the help; authority_limits checks call-graph reachability, not strings; no format_help consumer (grep at i",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "AUDITED",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::main][index=86]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 30,
+   "target": "aisef2/app/bundle_cli.py::main",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "main",
+    "desc": "L1142 string 'the migrated bundle (a new file; never the input)' emptied",
+    "proposal_index": 88,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "42d553c018f0640f97d8488615fcd91ef4837444b49c5fd7c65e22d40906f931",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "AUDITED",
+    "confidence": "high",
+    "argument_head": "Not equivalent (migrate --help differs). Audit: help= reaches only HelpFormatter; required=True, type, dest and the exclusive-create enforcement are unmutated, so acceptance, refusal and every written byte are identical; no format_help consumer (grep at index 57).",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "AUDITED",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::main][index=88]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 31,
+   "target": "aisef2/app/bundle_cli.py::migrate",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "migrate",
+    "desc": "L432 tuple() -> list()",
+    "proposal_index": 96,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "8910b22f1df567b588fb0efbad559b2d0b3fdb94c7ee9e88718a3ef6ecdb3129",
+   "mutation_category": "constructor swap tuple->list",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "Both a tuple and a list of the identical PlanObligation elements take the same isinstance(list, tuple) branch at obligation.py L93 and are normalized to the identical tuple at L96 BEFORE plan_hash is computed at L99-100, so the constructed Plan is field-for-field identical (frozen dataclass, equalit",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::migrate][index=96]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 32,
+   "target": "aisef2/app/bundle_cli.py::migrate",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "migrate",
+    "desc": "L447 element 0 dropped",
+    "proposal_index": 103,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "f59ccef8a4bb0819b52aac70a651eafcc244f9d3ae2022e206f2e984b6fe9971",
+   "mutation_category": "element/entry dropped",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "The mutated expression is the element expression of a set comprehension whose iterable, unapproved(data), is provably empty at every execution of L447. Proof: unapproved (bundle_cli.py L667-678) emits a row for (c, rid) iff reqs.get(rid) is None or no approval a has binding_problems(a, r, c) == [] (",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::migrate][index=103]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 33,
+   "target": "aisef2/app/bundle_cli.py::migrate",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "migrate",
+    "desc": "L447 element 1 dropped",
+    "proposal_index": 104,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "141dd494ddb48b580f82966cb9ef581c81f955e3c873f4f1cd9cf22f8e723b92",
+   "mutation_category": "element/entry dropped",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "Identical dead-code proof to index 103, which applies to any rewrite of the element expression: unapproved(data) == [] at every execution of L447, because unapproved's row predicate (bundle_cli.py L675) is the same predicate require_approved (approval.py L89-94) evaluated at L416 over objects built ",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::migrate][index=104]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 34,
+   "target": "aisef2/app/bundle_cli.py::migrate",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "migrate",
+    "desc": "L447 string 'contract' emptied",
+    "proposal_index": 181,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "cc48af04c40604cae6463b2924e10623d0faff4f1282b8c60e0fa8f0d2e22741",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "The mutated subscript is inside the element expression of the set comprehension over unapproved(data), which is provably empty at every execution of L447 (full proof as in index 103: unapproved's L675 predicate == require_approved's L89-94 predicate over identically constructed Requirement/ContractA",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::migrate][index=181]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 35,
+   "target": "aisef2/app/bundle_cli.py::migrate",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "migrate",
+    "desc": "L447 string 'requirement' emptied",
+    "proposal_index": 182,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "4856713f7bbaf3171a7f7150c3f32f0e41abfbd63e15dcd234728fbfc21a6bc9",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "Same dead-code proof as index 181, applied to the second subscript: the mutated expression is only ever evaluated if the comprehension over unapproved(data) yields a row, and unapproved(data) is provably empty at every execution of L447 — unapproved's membership predicate (bundle_cli.py L675) is lit",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::migrate][index=182]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 36,
+   "target": "aisef2/app/bundle_cli.py::seal",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "seal",
+    "desc": "L553 tuple() -> list()",
+    "proposal_index": 7,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "7f8272bd85e32192113f3344b4bf1b5d45f462d259e712f3ff39b29da865c657",
+   "mutation_category": "constructor swap tuple->list",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": {
+    "verdict": "KILLED_BY_SUITE",
+    "n_new_failures": 15,
+    "wall_s": 5442.6,
+    "pilot_mutant_sha_matches_regen": true
+   },
+   "null_render_attribution": {
+    "v2/test_v21_authority_limits.py": "REWRITE_CONFOUNDED (fails on null render alone)"
+   },
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "After line 553 the local `approvals` is referenced exactly twice: truthiness at L554 (`if approvals and exposed is None`) and iteration at L640 (`for i, a in enumerate(approvals)`). An empty list and empty tuple are both falsy, non-empty both truthy, and enumerate yields identical (index, element) p",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::seal][index=7]",
+    "docs/v2.3/f5-audit/pilot/pilot_results_*.json (aisef2/app/bundle_cli.py::seal)",
+    "docs/v2.3/f5-audit/pilot/attr*_report.json (aisef2/app/bundle_cli.py::seal)"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 37,
+   "target": "aisef2/app/bundle_cli.py::seal",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "seal",
+    "desc": "L590 tuple() -> list()",
+    "proposal_index": 163,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "1b59dc3b2d87dbc76f04021b9ebbfebd3e1c8a4670af4564988f87532fe21f65",
+   "mutation_category": "constructor swap tuple->list",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "The list is normalized before anything observable happens: __post_init__ runs during construction, accepts both list and tuple via the same isinstance branch (contract.py:127), coerces to tuple, validates the identical element sequence, and re-assigns (contract.py:130) BEFORE contract_hash is comput",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::seal][index=163]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 38,
+   "target": "aisef2/app/bundle_cli.py::seal",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "seal",
+    "desc": "L627 tuple() -> list()",
+    "proposal_index": 168,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "11b6ac4681861ab5884f610e521f48c819d408cb755b6769950947b8fd14ab4b",
+   "mutation_category": "constructor swap tuple->list",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "PlanObligation.__post_init__ accepts both list and tuple through the same isinstance branch, validates the identical element sequence (all non-empty str check at obligation.py:49), coerces to tuple and re-assigns (obligation.py:51) during construction — before the obligation is appended, before Plan",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::seal][index=168]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 39,
+   "target": "aisef2/app/bundle_cli.py::seal",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "seal",
+    "desc": "L634 tuple() -> list()",
+    "proposal_index": 127,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "62e331c79fa7f42eb894ed8b6a5a8b2fbd96693fdfa31d0d8fe2e7098e74b0eb",
+   "mutation_category": "constructor swap tuple->list",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "The local `obligations` is always a list (built by .append at bundle_cli.py:626). Base passes tuple(list) and mutant passes list(list) — both are fresh copies with identical elements in identical order, so no aliasing difference is even possible (list(x) copies too). Plan.__post_init__ accepts both ",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::seal][index=127]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 40,
+   "target": "aisef2/app/bundle_cli.py::seal",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "seal",
+    "desc": "L583 element 0 dropped",
+    "proposal_index": 79,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "f3b3b237063b61e3374d9e43f812a200ab1517adfc645afa27a8715bbcc9c7b3",
+   "mutation_category": "element/entry dropped",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "Exhaustive enumeration of the try body's exception surface at the frozen base: (1) `requirements.append(...)` cannot raise KeyError. (2) `Requirement.create(**r)` — for r a dict (what json.loads yields for every object), ** unpacking raises TypeError for a non-mapping and TypeError ('keywords must b",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::seal][index=79]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 41,
+   "target": "aisef2/app/bundle_cli.py::seal",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "seal",
+    "desc": "L628 element 0 dropped",
+    "proposal_index": 123,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "ce978d6aaf6326bba1f56c850ee991fe17e790afc1c6c0a595fe4b955a210396",
+   "mutation_category": "element/entry dropped",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "Exhaustive enumeration at the frozen base: (1) cr's subscripts ('role','id','depends_on','why') cannot KeyError for JSON dicts: _closed(cr, CRITERION_KEYS, where) at bundle_cli.py:614 already succeeded (its failure appends and `continue`s at :621-623 before this block), and _closed (:509-512) verifi",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::seal][index=123]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 42,
+   "target": "aisef2/app/bundle_cli.py::with_commands",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "with_commands",
+    "desc": "L388 dict entry 0 dropped",
+    "proposal_index": 15,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "mutant_source_sha256": "0c154281b4194a2cbcdbb4f6292bc6b61d9e9df893ccdb30c2ced3485f0351dc",
+   "mutation_category": "element/entry dropped",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "Reaching the mutated expression requires todo is not None (:378-379) and todo[\"contracts\"] to have been subscripted successfully in the loop header (:383), so todo is a container holding \"contracts\". The only producer of a non-None todo anywhere in aisef2/, validation/, or tests/ feeding with_comman",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/app/bundle_cli.py::with_commands][index=15]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 43,
+   "target": "aisef2/probe/process_effect.py::HARNESS/inside",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "HARNESS/inside",
+    "desc": "HARNESS L67 And swapped",
+    "proposal_index": 2,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8",
+   "mutant_source_sha256": "dda633b9f109a06e441682e6c27c8fb0e852bee92a74152cf2914814eb662323",
+   "mutation_category": "other",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "The two operators agree whenever the operands have equal truth value, so equivalence reduces to: every spec reaching inside() has origin-truthy ⟺ has_location. Reachability: spec comes only from resolve() (HARNESS L555-567), which calls nothing but importlib.machinery.PathFinder.find_spec, in a cont",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/probe/process_effect.py::HARNESS/inside][index=2]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 44,
+   "target": "aisef2/probe/process_effect.py::HARNESS/main",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "HARNESS/main",
+    "desc": "HARNESS L285 dict entry 0 dropped",
+    "proposal_index": 27,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8",
+   "mutant_source_sha256": "d5deaef04910c5c8d7cdd1a6304d88d665062723c0fe7bab30b36a39e596799e",
+   "mutation_category": "element/entry dropped",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": {
+    "verdict": "KILLED_BY_SUITE",
+    "n_new_failures": 28,
+    "wall_s": 5493.2,
+    "pilot_mutant_sha_matches_regen": true
+   },
+   "null_render_attribution": {
+    "v2/test_c2_delivery_experiment.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+    "v2/test_c2_p5_acceptance.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+    "v2/test_p5_plan_v22_proposal.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+    "v2/test_qualification_release_mode.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+    "v2/test_v21_conformance_ruling.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+    "v2/test_v21_identity_bytes.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+    "v23/test_v23_calibration_rows.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+    "v23/test_v23_version_bump.py": "REWRITE_CONFOUNDED (fails on null render alone)"
+   },
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "state[\"instance\"] is written exactly once (the initializer, :771) and read nowhere: an exhaustive grep of the HARNESS string (file lines 487-809) shows \"instance\" appears only at :771; every other state access is to bound/fault/raised/last/before/trace/i/fired (subject_call :619-629, run :723-738, e",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/probe/process_effect.py::HARNESS/main][index=27]",
+    "docs/v2.3/f5-audit/pilot/pilot_results_*.json (aisef2/probe/process_effect.py::HARNESS/main)",
+    "docs/v2.3/f5-audit/pilot/attr*_report.json (aisef2/probe/process_effect.py::HARNESS/main)"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 45,
+   "target": "aisef2/probe/process_effect.py::HARNESS/main",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "HARNESS/main",
+    "desc": "HARNESS L285 dict entry 7 dropped",
+    "proposal_index": 34,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8",
+   "mutant_source_sha256": "9eef8d075dfb6b45b46bf69687415d4aa106e06ccd4076953f0ed5f738a8f383",
+   "mutation_category": "element/entry dropped",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "Domination proof: every read of state[\"i\"] is strictly preceded, in the same loop iteration, by the unconditional write at :729. The three reads are (a) :626 in subject_call and (b) :708 in do_subprocess — both execute only inside a handler dispatched at :731, which is after :729; and (c) :746 in en",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/probe/process_effect.py::HARNESS/main][index=34]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 46,
+   "target": "aisef2/probe/process_effect.py::HARNESS/main",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "HARNESS/main",
+    "desc": "HARNESS L285 dict entry 8 dropped",
+    "proposal_index": 35,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8",
+   "mutant_source_sha256": "80b1d037d6e6f7a579ab5dae349aa2b399a049f8dba591aa6a098068f98acb44",
+   "mutation_category": "element/entry dropped",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "Domination proof, same structure as index 34: both reads of state[\"fired\"] — the append at :628 (inside subject_call, reachable only from do_call/do_expect dispatched at :731) and bool(state[\"fired\"]) at :733 — occur in a loop iteration strictly after :729 unconditionally assigned state[\"fired\"] = [",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/probe/process_effect.py::HARNESS/main][index=35]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 47,
+   "target": "aisef2/probe/process_effect.py::HARNESS/main",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "HARNESS/main",
+    "desc": "HARNESS L285 string 'instance' emptied",
+    "proposal_index": 74,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8",
+   "mutant_source_sha256": "b2d327f3d73473a0b9575da85ab8df279477106e96646111ca0b32d693a18e27",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "Combines the index-27 proof with a rename argument: state[\"instance\"] is never read or written after the initializer (grep over :487-809 — \"instance\" occurs only at :771), so no KeyError can arise from the key's absence; and the new \"\" key is never read either (no state[\"\"] access exists, and no cod",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/probe/process_effect.py::HARNESS/main][index=74]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 48,
+   "target": "aisef2/probe/process_effect.py::HARNESS/main",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "HARNESS/main",
+    "desc": "HARNESS L286 string 'i' emptied",
+    "proposal_index": 81,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8",
+   "mutant_source_sha256": "c0dd76314563cee5d2d27064204ae4b3fcbfb404f8fd064c0691e43ab73e9996",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "Union of the index-34 and index-74 proofs: (a) every read of state[\"i\"] (:626, :708, :746 via :778) is dominated by the unconditional assignment at :729, which under the mutant simply creates the key in iteration 0 instead of rebinding it — the value read is identical and the latent KeyError between",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/probe/process_effect.py::HARNESS/main][index=81]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 49,
+   "target": "aisef2/probe/process_effect.py::HARNESS/main",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "HARNESS/main",
+    "desc": "HARNESS L286 string 'fired' emptied",
+    "proposal_index": 82,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8",
+   "mutant_source_sha256": "13a1de45901b75ef1169fd36cb7825f918c6859c7e21cd19ddd4708738fb10d3",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "high",
+    "argument_head": "Union of the index-35 and index-74 proofs: (a) both reads of state[\"fired\"] (:628 append, :733 bool) are dominated by the unconditional per-iteration write at :729, which under the mutant creates the key in iteration 0 instead of rebinding — values identical, latent KeyError unreachable (iteration-0",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": null,
+   "review_verdict": "UPHELD",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "NONE (audit record is data; zero blast radius measured E1)",
+   "regression_risk": "none (no code or registry change)",
+   "recommendation": "ACCEPT (as audit-record write — data only, no registry action)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/probe/process_effect.py::HARNESS/main][index=82]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 50,
+   "target": "aisef2/probe/process_effect.py::_watch",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "_watch",
+    "desc": "L975 string 'RESULT' emptied",
+    "proposal_index": 16,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8",
+   "mutant_source_sha256": "98a8d31b5fefda07922c575243db21b04bb633ef46e962ef091d9c857319ece5",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "AUDITED",
+    "confidence": "medium",
+    "argument_head": "Why '' never matches: every key of the seen dict comes from _protocol (cli_invocation.py L1072-1090), which admits a line only if its HMAC-SHA256 under the evaluation key verifies (B1); the only key holders are the parent (writes no lines) and the controller, whose emit sites are exactly READY L507,",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": [
+    "adversarial review: The ''-never-matches premise holds (B1; emit sites L507/728/751/802-804 all nonempty literals; parent writes no lines), and EXITED/TIMEOUT-without-RESULT flows are identical — but the claim 'the Observation is unchanged, only latency regresses' is false. Original _await('RESULT') returns on the poll that first sees RESULT (tag check precedes wait/timeout, cli_invocation.py L1095-1098) and _watch t"
+   ],
+   "review_verdict": "COUNTEREXAMPLE",
+   "proposed_disposition": "AUDITED",
+   "registry_action": "DEFERRED (kill-test registration is HELD per owner §3)",
+   "regression_risk": "open until kill-test/corrected-AUDITED decision",
+   "recommendation": "REJECT (proposal as written; counterexample stands — kill-test track or corrected AUDITED, owner's call)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/probe/process_effect.py::_watch][index=16]"
+   ],
+   "unresolved": null
+  },
+  {
+   "n": 51,
+   "target": "aisef2/probe/process_effect.py::_watch",
+   "generator_identity": {
+    "module": "validation/v2/mutation.py@2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+    "function": "_watch",
+    "desc": "L976 string 'RESULT' emptied",
+    "proposal_index": 17,
+    "regenerated": true
+   },
+   "frozen_base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "target_file_sha256_at_base": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8",
+   "mutant_source_sha256": "f319a577c8f922398076e2fb2584857ed152fb3eb2b5f26128c073d96a0c7bb6",
+   "mutation_category": "constant emptied (string/digest -> '')",
+   "campaign_result": "SURVIVED (F5 bounded run, 129-target record)",
+   "pilot_result": null,
+   "null_render_attribution": null,
+   "equivalence_evidence": {
+    "proposed_class": "EQUIVALENT",
+    "confidence": "medium",
+    "argument_head": "Case A — RESULT in the await's snapshot: the re-read is a strictly later read_bytes snapshot of a file whose only line-writer is the controller appending fsynced complete lines (emit L502-506); appends are byte-prefix-ordered, so the re-read contains every complete line the poll snapshot contained —",
+    "consumers_checked": true,
+    "exception_paths_checked": true,
+    "boundaries_checked": true
+   },
+   "behavioral_counterexamples": [
+    "adversarial review: Case B (no RESULT in the await snapshot: guard true in both) and the superset-re-read case (consumed tags RESULT[0]/DISPATCHED[-1]/COMPLETED[-1] each emitted once; END unconsumed) are indeed identical. But the EQUIVALENT claim rests on 'the re-read contains every complete line the poll snapshot contained', which is unproven and false in reachable states: (1) _protocol returns {} on ANY OSError (cl"
+   ],
+   "review_verdict": "COUNTEREXAMPLE",
+   "proposed_disposition": "EQUIVALENT",
+   "registry_action": "DEFERRED (kill-test registration is HELD per owner §3)",
+   "regression_risk": "open until kill-test/corrected-AUDITED decision",
+   "recommendation": "REJECT (proposal as written; counterexample stands — kill-test track or corrected AUDITED, owner's call)",
+   "evidence_refs": [
+    "docs/v2.3/f5-audit/eq_proposals_reviewed.json [aisef2/probe/process_effect.py::_watch][index=17]"
+   ],
+   "unresolved": null
+  }
+ ]
+}

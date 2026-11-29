@@ -1,0 +1,16 @@
+elapsed 714.3 s
+F5 impact  base d17a901ff5891d3c594f272fbb00ded983d94683  head 9dcb5862bc3693c46134e464518290f19d7c0b4d  run: calibration (the basis is not the pinned v2.2.0 commit)
+  MEASURED            0 targets       0 mutants
+  VERIFIED_REUSE      0 targets       0 mutants
+  INVALIDATED       671 targets   17322 mutants
+  UNRESOLVED        324 targets   10007 mutants
+    INVALIDATED I1               129    3643
+    INVALIDATED I8                42    1596
+    INVALIDATED R6               496   12083
+    INVALIDATED record             4       0
+    UNRESOLVED I6                324   10007
+  platform posix/darwin             461
+  platform posix/linux               63
+  platform posix/unproven           140
+  platform unknown/unproven         324
+  platform windows/unproven           3
