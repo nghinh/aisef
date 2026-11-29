@@ -181,5 +181,46 @@ class ResultLandsAtTheBound(_Probe):
         self.assertEqual(facts_of(o)["last_returned"], 1)
 
 
+# --------------------------------------- protocol-read integrity: a decided RESULT is never un-decided (L975/L976)
+
+class ProtocolReadFailsClosed(_Probe):
+    """Owner ruling 2026-11-29 §3 (L975/L976 adversarial reproductions, executed). The parent decides from the
+    await's own snapshot: once an authenticated RESULT is in that snapshot, a LATER protocol-read failure (the file
+    unlinked — B1 protects line authenticity, not file existence; `ci._protocol` fails open to {} on OSError) must
+    not un-decide it. The surviving mutants L975/L976 ('RESULT' emptied) force extra reads the original never
+    performs on this path and flip OBSERVED -> HARNESS_FAILED: observably not equivalent, killed here. And when the
+    RESULT was never read before the file vanished, the original fails CLOSED (HARNESS_FAILED), never a false PASS."""
+
+    S1 = spec([NEW, CALL], {"returns": 1}, window=1)
+
+    def _unlink_after(self, n):
+        """Delegate to the real ci._protocol; after the n-th read, unlink the marker file (the real OSError path)."""
+        real, calls = ci._protocol, []
+
+        def failing(path, nonce, key):
+            seen = real(path, nonce, key)
+            calls.append(path)
+            if len(calls) == n:
+                pathlib.Path(path).unlink(missing_ok=True)
+            return seen
+
+        return mock.patch.object(ci, "_protocol", failing)
+
+    def test_a_decided_RESULT_is_immune_to_a_later_protocol_read_failure(self):
+        # reads: #1 DISPATCHED await, #2 RESULT await (decides) — the file vanishes after #2; the original makes
+        # no further protocol read before deciding, so the observation stands (kills L975/L976, which must read again)
+        with ranged("READY", "DISPATCHED 0.0", "COMPLETED 0.1", DONE), self._unlink_after(2):
+            o = self.see(self.S1)
+        self.assertEqual((o.kind, o.verdict), (K.OBSERVED, S), o.detail)
+        self.assertEqual(facts_of(o)["last_returned"], 1)
+
+    def test_a_RESULT_never_read_fails_closed_when_the_file_vanishes(self):
+        # the file vanishes after read #1 (before any RESULT was seen): evidence loss is HARNESS_FAILED, never a PASS
+        with ranged("READY", "DISPATCHED 0.0", "COMPLETED 0.1", DONE), self._unlink_after(1):
+            o = self.see(self.S1)
+        self.assertIs(o.kind, K.HARNESS_FAILED)
+        self.assertIn("without a result", o.detail)
+
+
 if __name__ == "__main__":
     unittest.main()
