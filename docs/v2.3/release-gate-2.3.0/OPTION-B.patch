@@ -1,0 +1,716 @@
+diff --git a/tests/v23/test_v23_successor_cutover.py b/tests/v23/test_v23_successor_cutover.py
+new file mode 100644
+index 00000000..19cb4921
+--- /dev/null
++++ b/tests/v23/test_v23_successor_cutover.py
+@@ -0,0 +1,457 @@
++"""The v2.3 cut-over (W1-DESIGN §2.3 rule 5 with no observation; PROPOSAL-V23-SUCCESSOR-CUTOVER-001). Always run, on
++toy repositories only: nothing here binds the live record, so no test is a record-currency check.
++
++ONE rule, `mutation.v23_measured`: a target's newest COMMITTED round-v2.3 entry counts only if the owner accepted it
++(byte for byte an entry of the record at `impact.V23_ACCEPTED`, its survivors' audit rows too), the tree is clean, it is
++admissible and clean (`v23_admissible`, `target_problems`, unchanged), it is the target's OWN measurement (symbol, kill
++set, the generator's mutants and digests re-derived), nothing it ran has moved (the runner's tree at `measured_on` is
++head's; the recorded runner and tree digests are that tree's) and its rows prove its platform claim (I6). Two readers:
++
++* the phase leg — `mutation.problems_of`, phase V23_RETIRED_PHASE only: a V23_RETIRED successor the phase record
++  cannot hold is met by such an entry; otherwise "<target> has no mutation result" stays verbatim;
++* the F5 leg — `impact.classify`: the row of such a target is MEASURED; every other row is what it was.
++
++The proposal's seven negative controls, and each attack of the C-attack round (another target's entry, a dropped
++survivor, a forged digest, an entry or audit the owner did not accept, an uncommitted audit, a change to the unbound
++kill context), are shown RED with the reason that refuses them. `symbol_of` is NOT a V23_RETIRED successor: measured
++or not, it stays red in both legs until the owner rules it in.
++"""
++
++from __future__ import annotations
++
++import hashlib
++import json
++import pathlib
++import sys
++import tempfile
++import types
++import unittest
++from unittest import mock
++
++ROOT = pathlib.Path(__file__).resolve().parents[2]
++if str(ROOT) not in sys.path:
++    sys.path.insert(0, str(ROOT))
++
++from tests.v23 import test_v23_impact as TI  # noqa: E402  (Toy: a real git repository holding the real runner)
++from validation.v2 import mutation as M  # noqa: E402
++from validation.v23 import impact  # noqa: E402
++
++TABLE = "aisef2/journal/transitions.py"
++STORY, WITHIN, RUN, SYMBOL = (f"{TABLE}::{n}" for n in ("STORY", "WITHIN", "RUN", "symbol_of"))
++OUTCOMES = "aisef2/journal/projections/story_state.py::_OUTCOMES"   # V23_RETIRED: the symbol STORY succeeded
++TABLE_SRC = 'STORY = {"a": 1, "b": 2}\nWITHIN = {"c": 3}\n\n\ndef symbol_of(x):\n    return x + 1\n'
++WIN = "aisef2/app/client.py::_is_gone"                              # impact.WINDOWS_CLAIM
++NO_RESULT = " has no mutation result"
++FIRST = "FAIL: test_x (test_x.T.test_x)"
++#: what the runner leaves out of its tree (mutation._pristine, FS-4): the live harness's records, and the toy's
++LIVE_RECS = [*M.RECORDS.values(), M.V23_REL, M.V23_AUDITS_REL]
++TOY_RECS = [TI.RECORD, M.V23_REL, M.V23_AUDITS_REL]
++
++
++def _rehash(e: dict) -> None:   # a forger who keeps the entry's own digests consistent with its results
++    e["identity"]["generator"]["descriptions_sha"] = hashlib.sha256(
++        json.dumps([r["mutant"] for r in e["results"]], ensure_ascii=False).encode()).hexdigest()
++
++
++def _drop_last(e: dict) -> None:   # F2c: a result deleted, the counts and digests made to agree
++    e["results"].pop()
++    e.update(mutants=len(e["results"]), killed=sum(r["killed"] for r in e["results"]),
++             survivors=[r["mutant"] for r in e["results"] if not r["killed"]])
++    _rehash(e)
++
++
++#: an otherwise measured entry, doctored -> (the doctoring, what refuses it). The first eleven are short of admissible
++#: or clean (controls 3 and 4); the rest pass both and are refused by the rule's own checks (the C-attack round).
++DOCTORED = {
++    "identity.dirty is true": (lambda e: e["identity"].update(dirty=True), "dirty tree (identity.dirty)"),
++    "identity does not state dirty": (lambda e: e["identity"].pop("dirty"), "does not state dirty"),
++    "no identity": (lambda e: e.pop("identity"), "no measurement identity"),
++    "no runner_sha256": (lambda e: e["identity"]["env"].pop("runner_sha256"), "env.runner_sha256 is missing"),
++    "no tree_sha256": (lambda e: e["identity"]["env"].pop("tree_sha256"), "env.tree_sha256 is missing"),
++    "a closure file moved": (lambda e: e["identity"]["closure"].update(dict.fromkeys(e["identity"]["closure"], "0" * 64)),
++                             "identity.closure"),
++    "a kill file moved": (lambda e: e["identity"]["kill_files"].update({TI.K: "0" * 64}), "identity.kill_files"),
++    "the target moved": (lambda e: e.update(source_sha256="0" * 64), "target changed"),
++    "a T0 row failed": (lambda e: e["t0"][0].update(outcome="FAIL"), "T0"),
++    "not a runner-2 result": (lambda e: e.update(runner=1), "not a runner-2 result"),
++    "a KILLED without its bracket": (lambda e: e["results"][0].update(files=e["results"][0]["files"][:1]),
++                                     "KILLED without a confirmed kill"),
++    "runner_sha256 forged (F5)": (lambda e: e["identity"]["env"].update(runner_sha256="forged"),
++                                  "runner_sha256 is not the runner's digest"),
++    "tree_sha256 forged (F5)": (lambda e: (e.update(tree_sha256="forged"), e["identity"]["env"].update(tree_sha256="forged")),
++                                "tree_sha256 is not head's runner tree"),
++    "measured_on no commit": (lambda e: e["identity"].update(measured_on="0" * 40), "is not a commit of HEAD"),
++    "a result dropped (F2c)": (_drop_last, "I5: the results"),
++    "descriptions digest forged": (lambda e: e["identity"]["generator"].update(descriptions_sha="0" * 64),
++                                   "I5: the recorded generator identity"),
++    "kill set not the registry's": (lambda e: e.update(kill_tests=e["kill_tests"] * 2), "I3: kill_tests"),
++}
++
++
++def measured(t: TI.Toy, target: str, survivor: bool = False, doctor=None, tail: str = TI.FLAVORED,
++             recs: list = LIVE_RECS) -> dict:
++    """A round-v2.3 entry of `target` as `--run-affected` appends one at the toy's HEAD: the generator's mutants of the
++    target, each KILLED with a confirmed bracket whose traceback is `tail` (`survivor`: the last one SURVIVED), the
++    runner's tree digest (`recs`: the records the evaluating harness leaves out) and the runner's own identity."""
++    rel, func = target.split("::")
++    src, kill = t.files[rel], TI.TARGETS.get(target, [TI.K])
++    bracket = [{"file": kill[0], "outcome": "FAIL", "first": FIRST, "tail": tail},
++               {"file": kill[0], "role": "control", "outcome": "PASS"},
++               {"file": kill[0], "role": "control", "outcome": "PASS"},
++               {"file": kill[0], "role": "rerun", "outcome": "FAIL", "first": FIRST}]
++    res = [{"mutant": d, "class": "KILLED", "killed": True, "killed_by": {"file": kill[0], "first": FIRST},
++            "files": [dict(x) for x in bracket]} for d, _ in M.mutants(src, func, M._enum_members(src, t.root))]
++    if survivor:
++        res[-1] = {"mutant": res[-1]["mutant"], "class": "SURVIVED", "killed": False,
++                   "files": [{"file": f, "outcome": "PASS"} for f in kill]}
++    e = {"target": target, "runner": 2, "kill_tests": list(kill), "source_sha256": M.source_digest(src),
++         "tree_sha256": impact.tree_digest(t.root, TI._git(t.root, "rev-parse", "HEAD"), M.COPY, recs),
++         "mutants": len(res), "results": res, "t0": [{"file": f, "role": "t0", "outcome": "PASS"} for f in kill],
++         "killed": sum(r["killed"] for r in res), "survivors": [r["mutant"] for r in res if not r["killed"]]}
++    e["identity"] = M._v23_identity(t.root, e)
++    if doctor:
++        doctor(e)
++    return e
++
++
++def record(t: TI.Toy, entries: list, commit: bool = True) -> None:
++    """The toy's round-v2.3 record holds `entries`: committed, or (commit=False) in the working tree only."""
++    data = (json.dumps({"record": "toy round v2.3", "entries": entries}, indent=1) + "\n").encode()
++    if commit:
++        t.extra[M.V23_REL] = data
++        t.commit()
++    else:
++        (t.root / M.V23_REL).parent.mkdir(parents=True, exist_ok=True)
++        (t.root / M.V23_REL).write_bytes(data)
++
++
++def accept(t: TI.Toy) -> str:
++    """The toy owner accepts the record and the audits as committed at HEAD (patched for the test: setUp restores)."""
++    impact.V23_ACCEPTED = TI._git(t.root, "rev-parse", "HEAD")
++    return impact.V23_ACCEPTED
++
++
++class _Toy(unittest.TestCase):
++    def setUp(self):
++        self._tmp = tempfile.TemporaryDirectory()
++        self.addCleanup(self._tmp.cleanup)
++        self.toy = TI.Toy(pathlib.Path(self._tmp.name) / "repo")
++        patch = mock.patch.object(impact, "V23_ACCEPTED", None)   # no owner acceptance unless a test gives one
++        patch.start()
++        self.addCleanup(patch.stop)
++
++
++class PhaseLeg(_Toy):
++    """mutation.problems_of under V23_RETIRED_PHASE: what meets a V23_RETIRED successor's phase obligation."""
++
++    def setUp(self):
++        super().setUp()
++        kills = mock.patch.dict(M.TARGETS, {s: [TI.K] for s in (STORY, WITHIN, RUN, SYMBOL)})   # the toy's kill file
++        kills.start()
++        self.addCleanup(kills.stop)
++        t = self.toy
++        t.files.update({"aisef2/journal/__init__.py": "", TABLE: TABLE_SRC})
++        # the historical provenance of the three retired symbols, all gone from the toy's source
++        self.p3 = {"record": "toy P3", "targets": [{"target": s, "source_sha256": "0" * 64, "mutants": 1, "killed": 1,
++                                                    "survivors": []} for s in M.V23_RETIRED]}
++        t.extra[M.RECORDS[M.V23_RETIRED_PHASE]] = json.dumps(self.p3).encode()
++        t.commit()
++        self.assertEqual(M.v23_retirement_problems(t.root), [])
++
++    def problems(self) -> list[str]:
++        return M.problems_of(self.p3, self.toy.root, M.V23_RETIRED_PHASE)
++
++    def unmet(self) -> set[str]:
++        """The targets the phase leg reports "has no mutation result" for."""
++        return {p[:-len(NO_RESULT)] for p in self.problems() if p.endswith(NO_RESULT)}
++
++    def assert_red(self, why: str, reason: str | None = None, target: str = STORY) -> None:
++        gaps: dict = {}
++        self.assertNotIn(target, M.v23_measured(self.toy.root, gaps), why)
++        self.assertIn(target + NO_RESULT, self.problems(), why)      # the error, verbatim
++        if reason:                                                  # refused for the reason the test is about
++            self.assertTrue(any(reason in g for g in gaps.get(target, [])), (why, gaps.get(target)))
++
++    def test_red_before_green_after_and_only_for_the_successor_with_its_own_measured_entry(self):
++        t = self.toy
++        before = self.unmet()
++        self.assertLessEqual({STORY, WITHIN, RUN, SYMBOL}, before)    # red before: the retirement alone grants nothing
++        record(t, [measured(t, STORY), measured(t, SYMBOL)])
++        self.assert_red("measured, but no owner acceptance: fail closed", "no owner acceptance")
++        accept(t)
++        self.assertEqual(set(M.v23_measured(t.root)), {STORY, SYMBOL})
++        # green after — for STORY alone: WITHIN and RUN have no entry, and symbol_of, measured just as well, is no
++        # V23_RETIRED successor (owner ruling pending)
++        self.assertEqual(before - self.unmet(), {STORY})
++        self.assertEqual([p for p in self.problems() if not p.endswith(NO_RESULT)], [])
++
++    def test_an_acceptance_that_is_no_commit_of_head_accepts_nothing(self):
++        t = self.toy
++        record(t, [measured(t, STORY)])
++        for acc in ("f" * 40, accept(t)[:12], accept(t).upper()):
++            with self.subTest(acc):
++                impact.V23_ACCEPTED = acc
++                self.assert_red("acceptance names no commit of HEAD", "no owner acceptance")
++
++    def test_NEG1_a_missing_successor_entry(self):
++        record(self.toy, [measured(self.toy, SYMBOL)])
++        accept(self.toy)
++        self.assert_red("no round-v2.3 entry for the successor")
++
++    def test_NEG2_an_uncommitted_successor_entry(self):
++        t = self.toy
++        record(t, [measured(t, STORY)], commit=False)
++        self.assertIn("UNRESOLVED (I7)", M.v23_newest(t.root)[0][STORY]["error"])
++        self.assert_red("the only entry is uncommitted")
++        e = measured(t, STORY)
++        record(t, [e])
++        accept(t)
++        self.assertNotIn(STORY, self.unmet())
++        record(t, [e, measured(t, STORY)], commit=False)
++        self.assert_red("the newest entry is uncommitted: never a fallback to the committed one", "dirty tree")
++        record(t, [measured(t, STORY)], commit=False)
++        self.assertEqual(M.v23_measured(t.root), {})                 # a rewritten committed prefix: nothing counts
++        self.assert_red("the committed prefix was rewritten")
++
++    def test_NEG3_NEG4_and_forged_identity_each_refused_for_its_own_reason(self):
++        t = self.toy
++        for why, (doctor, reason) in DOCTORED.items():
++            with self.subTest(why):
++                record(t, [measured(t, STORY, doctor=doctor)])
++                accept(t)                                             # even when the owner accepted those bytes
++                self.assert_red(why, reason)
++        record(t, [measured(t, STORY)])                               # the same entry, not doctored, is green
++        accept(t)
++        self.assertNotIn(STORY, self.unmet())
++        t.edit(TABLE, '"b": 2', '"b": 3')                             # ... until the target really moves
++        t.commit()
++        self.assert_red("the target changed after the measurement", "target changed")
++
++    def test_NEG5_survivors_count_only_with_an_audit_the_owner_accepted(self):
++        t = self.toy
++        e = measured(t, STORY, survivor=True)
++        record(t, [e])
++        accept(t)
++        self.assertTrue(any("unaudited survivor" in p for p in M.target_problems(e, t.root)))
++        self.assert_red("an unaudited survivor", "unaudited survivor")
++        with mock.patch.object(M, "v23_admissible", return_value=[]):   # clean is a condition of its own
++            self.assert_red("target_problems alone", "unaudited survivor")
++        audit = {"target": STORY, "index": 1, "mutant": e["results"][1]["mutant"], "class": "AUDITED", "group": "x",
++                 "grounds": "x", "source_sha256": e["source_sha256"], "consumers_checked": [TI.K],
++                 "exceptions_checked": ["none"]}
++        (t.root / M.V23_AUDITS_REL).write_text(json.dumps({"entries": [audit]}), encoding="utf-8")
++        self.assertEqual(M.target_problems(e, t.root), [])            # check()'s rule takes a working-tree audit ...
++        self.assert_red("an audit in the working tree only (F3c)", "dirty tree")
++        t.extra[M.V23_AUDITS_REL] = json.dumps({"entries": [audit]}).encode()
++        t.commit()
++        self.assert_red("an audit committed after the acceptance (F3a)", "audit row is not one the owner accepted")
++        accept(t)
++        self.assertNotIn(STORY, self.unmet())                         # accepted with its audit: green
++
++    def test_NEG6_a_resurrected_retired_symbol(self):
++        t = self.toy
++        record(t, [measured(t, STORY)])
++        accept(t)
++        self.assertNotIn(STORY, self.unmet())
++        t.files.update({"aisef2/journal/projections/__init__.py": "", OUTCOMES.split("::")[0]: "_OUTCOMES = {}\n"})
++        t.commit()
++        self.assertTrue(any("resurrected" in p for p in M.v23_retirement_problems(t.root)))
++        self.assertEqual(M.v23_admissible(M.v23_newest(t.root)[0][STORY], t.root), [])   # the entry itself still holds
++        self.assert_red("the retirement the successor rests on is refused", "V23_RETIRED mapping")
++        self.assertTrue(any(p.startswith(OUTCOMES + ":") for p in self.problems()))      # its own demand resumes
++
++    def test_NEG7_every_other_phase_is_untouched(self):
++        t = self.toy
++        record(t, [measured(t, STORY)])
++        accept(t)
++        with mock.patch.object(M, "v23_measured", side_effect=AssertionError("read outside V23_RETIRED_PHASE")):
++            for phase in M.RECORDS:
++                if phase != M.V23_RETIRED_PHASE and M.PHASE_TARGETS[phase]:
++                    with self.subTest(phase):
++                        got = M.problems_of({"targets": []}, t.root, phase)
++                        self.assertEqual(sorted(p[:-len(NO_RESULT)] for p in got if p.endswith(NO_RESULT)),
++                                         sorted(M.PHASE_TARGETS[phase]))
++        with mock.patch.dict(M.PHASE_TARGETS, {"P1": {STORY: [TI.K]}}):   # measured, but demanded by another phase
++            self.assertEqual(M.problems_of({"targets": []}, t.root, "P1"), [STORY + NO_RESULT])
++
++    def test_ATT_another_symbols_entry_never_meets_an_obligation(self):
++        t = self.toy
++        story = measured(t, STORY)
++        record(t, [story, {**story, "target": WITHIN}])               # F1d: STORY's measurement renamed WITHIN
++        accept(t)
++        self.assertNotIn(STORY, self.unmet())
++        self.assert_red("another symbol's entry (F1d)", "another symbol's measurement", WITHIN)
++        self.assert_red("another symbol's entry (F1d)", "I5: the results", WITHIN)
++
++    def test_ATT_any_change_to_what_the_run_ran_reopens_it_bound_or_not(self):
++        t = self.toy
++        t.files["tests/v2/kit.py"] = "VALUE = 1\n"                    # a helper of the kill file no identity binds (K1)
++        t.edit(TI.K, "import unittest\n", "import unittest\n\nfrom tests.v2 import kit  # noqa: F401\n")
++        t.commit()
++        e = measured(t, STORY)
++        self.assertNotIn("tests/v2/kit.py", {**e["identity"]["closure"], **e["identity"]["kill_files"]})
++        record(t, [e])
++        accept(t)
++        self.assertNotIn(STORY, self.unmet())
++        t.files["tests/v2/kit.py"] = "VALUE = 2\n"
++        t.commit()
++        self.assertEqual(M.v23_admissible(e, t.root), [])             # every bound byte is still the measured one ...
++        self.assert_red("the unbound kill context moved (K1)", "R1: the runner's tree moved")   # ... yet it re-opens
++
++    def test_ATT_after_acceptance_only_the_accepted_bytes_count(self):
++        t = self.toy
++        e = measured(t, STORY, survivor=True)
++        record(t, [e])
++        accept(t)
++        forged = json.loads(json.dumps(e))                            # F2b/F4: the survivor rewritten KILLED by hand,
++        forged["results"][-1] = {**e["results"][0], "mutant": e["results"][-1]["mutant"]}   # in place, then committed
++        forged.update(killed=forged["mutants"], survivors=[])
++        record(t, [forged])
++        self.assertEqual(M.target_problems(forged, t.root), [])       # every content check holds for these bytes
++        self.assert_red("edited in place after the acceptance", "not an entry of the owner-accepted record")
++        accept(t)                                                     # the declared residual: the owner's acceptance is
++        self.assertNotIn(STORY, self.unmet())                         # the only bar to a hand-written bracket
++
++
++class F5Leg(_Toy):
++    """impact.classify: the row of a measured target is MEASURED; every other row is what it was."""
++
++    def setUp(self):
++        super().setUp()
++        self.base = self.toy.commit()
++        self.toy.edit("aisef2/toy.py", "return Kind.A.value - 1", "return Kind.A.value - 2")
++        self.toy.commit()                                             # TGT's slice moved since the basis: I1
++
++    def measured(self, target: str, **kw) -> dict:
++        return measured(self.toy, target, recs=TOY_RECS, **kw)
++
++    def held(self, gaps: dict | None = None) -> dict:
++        """v23_measured as the toy's harness reads it (its RECORDS and kill sets)."""
++        with mock.patch.object(M, "RECORDS", {"T": TI.RECORD}), mock.patch.dict(M.TARGETS, TI.TARGETS):
++            return M.v23_measured(self.toy.root, gaps)
++
++    def states(self) -> dict[str, impact.State]:
++        return {s.target: s for s in impact.classify(self.toy.root, self.base, "HEAD")}
++
++    def rows(self) -> dict[str, tuple[str, str]]:
++        return {t: (s.state, s.component) for t, s in self.states().items()}
++
++    def test_red_before_green_after_and_no_other_row_moves(self):
++        t = self.toy
++        good = self.measured(TI.TGT)
++        record(t, [good])
++        before = self.rows()
++        self.assertEqual(before.pop(TI.TGT), ("INVALIDATED", "I1"))   # red before: no owner acceptance
++        accept(t)
++        after = self.states()
++        s = after.pop(TI.TGT)
++        self.assertEqual((s.state, s.component, s.basis, s.mutants), ("MEASURED", "v2.3", "", len(good["results"])))
++        self.assertEqual(s.evidence, {"record": M.V23_REL, "entry_sha256": M.entry_sha256(good),
++                                      "measured_on": good["identity"]["measured_on"], "replaces": "INVALIDATED I1"})
++        self.assertEqual({k: (v.state, v.component) for k, v in after.items()}, before)
++
++    def test_CONTROL_only_an_accepted_current_own_entry_is_MEASURED(self):
++        """ci_gate's pinned control for the MEASURED path: every entry but DYN's is committed AND accepted; only TGT's
++        genuine one may turn its row MEASURED. A rule that took any committed entry fails here."""
++        t = self.toy
++        good = self.measured(TI.TGT)
++        copied = {**good, "target": TI.INC, "source_sha256": M.source_digest(t.files["aisef2/util.py"])}   # F1
++        forged = self.measured(TI.DOC, doctor=DOCTORED["runner_sha256 forged (F5)"][0])                    # F5
++        posix = self.measured(WIN)                                    # a Windows-claim target, its rows POSIX frames
++        late = self.measured(TI.DYN)                                  # genuine, appended after the acceptance
++        record(t, [good, copied, forged, posix])
++        before = self.rows()
++        accept(t)
++        record(t, [good, copied, forged, posix, late])
++        after = self.rows()
++        self.assertEqual((before.pop(TI.TGT), after.pop(TI.TGT)), (("INVALIDATED", "I1"), ("MEASURED", "v2.3")))
++        self.assertEqual(after, before)
++
++    def test_NEG_every_entry_short_of_measured_leaves_the_row_as_it_was(self):
++        t = self.toy
++        self.assertEqual(self.rows()[TI.TGT], ("INVALIDATED", "I1"))                    # NEG1: no entry at all
++        for why, (doctor, _) in DOCTORED.items():                                       # NEG3, NEG4, forged
++            with self.subTest(why):
++                record(t, [self.measured(TI.TGT, doctor=doctor)])
++                accept(t)
++                self.assertEqual(self.rows()[TI.TGT], ("INVALIDATED", "I1"))
++        survived = self.measured(TI.TGT, survivor=True)                                 # NEG5
++        record(t, [survived])
++        accept(t)
++        self.assertEqual(self.rows()[TI.TGT], ("INVALIDATED", "I1"))
++        record(t, [survived, self.measured(TI.TGT)], commit=False)                      # NEG2: appended, not committed
++        self.assertEqual(set(self.rows().values()), {("UNRESOLVED", "dirty")})
++
++    def test_NEG_a_tampered_historical_entry_and_an_engine_row_stay_what_they_are(self):
++        t = self.toy
++        t.entries[TI.TGT] = {**t.entries[TI.TGT], "note": "rewritten after the basis"}
++        t.commit()
++        entry = self.measured(TI.TGT)
++        record(t, [entry])
++        accept(t)
++        self.assertIn(TI.TGT, self.held())
++        self.assertEqual(self.rows()[TI.TGT], ("INVALIDATED", "I7"))
++        rows = [impact.State("a.py::f", "UNRESOLVED", "engine", "boom"), impact.State("a.py::g", "INVALIDATED", "I1"),
++                impact.State("a.py::h", "INVALIDATED", "record"), impact.State("a.py::i", "INVALIDATED", "I1")]
++        rule = types.SimpleNamespace(v23_measured=lambda root: dict.fromkeys(("a.py::f", "a.py::g", "a.py::h"), entry),
++                                     V23_RETIRED={}, V23_REL=M.V23_REL, entry_sha256=M.entry_sha256)
++        self.assertEqual([(s.state, s.component) for s in impact._measured(rows, rule, t.root)],
++                         [("UNRESOLVED", "engine"), ("MEASURED", "v2.3"), ("INVALIDATED", "record"), ("INVALIDATED", "I1")])
++        # NEG7: a harness without the rule (v2.2.0 and every earlier head) yields no MEASURED row
++        self.assertEqual(impact._measured(rows, types.SimpleNamespace(), t.root), rows)
++
++    def test_NEG_a_tree_that_moves_while_the_rule_reads_it_is_refused(self):
++        t, real = self.toy, impact._measured
++        record(t, [self.measured(TI.TGT)])
++        accept(t)
++
++        def moved(states, m, root):   # the rule answered from the working tree, and then the tree is not head's
++            out = real(states, m, root)
++            (root / "aisef2/toy.py").write_text(t.files["aisef2/toy.py"] + "# moved during the run\n", encoding="utf-8")
++            return out
++        with mock.patch.object(impact, "_measured", moved):
++            self.assertEqual(set(self.rows().values()), {("UNRESOLVED", "dirty")})
++
++    def test_NEG_I6_binds_a_round_entry_to_the_family_its_target_claims(self):
++        t, gaps = self.toy, {}
++        record(t, [self.measured(WIN)])                               # admissible, but its rows are POSIX frames
++        accept(t)
++        self.assertNotIn(WIN, self.held(gaps))
++        self.assertTrue(any(g.startswith("I6") for g in gaps[WIN]), gaps[WIN])
++        self.assertNotEqual(self.rows()[WIN][0], "MEASURED")
++        record(t, [self.measured(WIN, tail=TI.WIN_FLAVORED)])         # the same entry with Windows frames
++        accept(t)
++        self.assertEqual(self.rows()[WIN], ("MEASURED", "v2.3"))
++        record(t, [self.measured(TI.TGT, tail=TI.WIN_FLAVORED)])      # and a POSIX-claim target measured on Windows
++        accept(t)
++        self.assertEqual(self.rows()[TI.TGT], ("INVALIDATED", "I1"))
++
++    def test_a_target_with_no_phase_entry_is_MEASURED_only_as_a_sound_V23_RETIRED_successor(self):
++        gone = "aisef2/toy.py::gone"
++        t = TI.Toy(pathlib.Path(self._tmp.name) / "successors")
++        t.files.update({"aisef2/journal/__init__.py": "", TABLE: TABLE_SRC})
++        t.targets = {**TI.TARGETS, STORY: [TI.K], SYMBOL: [TI.K]}
++        t.harness = TI.harness(t.targets, f"V23_RETIRED = {{{gone!r}: {STORY!r}}}\nV23_RETIRED_PHASE = 'T'\n")
++        t.entries[gone] = {**TI.entry(t.files, TI.TGT), "target": gone}   # the retired symbol's historical provenance
++        base = t.commit()
++
++        def rows() -> dict[str, tuple[str, str]]:
++            return {s.target: (s.state, s.component) for s in impact.classify(t.root, base, "HEAD")}
++        got = rows()
++        self.assertEqual((got[STORY], got[SYMBOL]), (("INVALIDATED", "record"),) * 2)   # red before
++        record(t, [measured(t, STORY, recs=TOY_RECS), measured(t, SYMBOL, recs=TOY_RECS)])
++        accept(t)
++        got = rows()
++        self.assertEqual(got[STORY], ("MEASURED", "v2.3"))
++        self.assertEqual(got[SYMBOL], ("INVALIDATED", "record"))      # measured, but no successor: owner ruling pending
++        self.assertNotIn(gone, got)                                   # retired and absent: not demanded
++        t.files["aisef2/toy.py"] += "\n\ndef gone():\n    return 0\n"     # NEG6: the retired symbol is back
++        t.commit()
++        got = rows()
++        self.assertEqual(got[STORY], ("INVALIDATED", "record"))
++        self.assertIn(gone, got)                                      # and its own demand resumes
++        self.assertNotIn(got[gone][0], ("MEASURED", "VERIFIED_REUSE"))
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/validation/v2/mutation.py b/validation/v2/mutation.py
+index c8a6dd81..023c9d4f 100644
+--- a/validation/v2/mutation.py
++++ b/validation/v2/mutation.py
+@@ -2778,7 +2778,8 @@ def phase_of(target: str) -> str:
+ #: records never hold these symbols — V21_RETIRED, SUPERSEDED, PHASE_TARGETS and the historical replay are untouched.
+ #: A retirement takes effect — stops demanding a fresh measurement of the GONE symbol — ONLY when the symbol is provably
+ #: absent from the current source. It grants the successor NOTHING: STORY/WITHIN/RUN keep their own measurement
+-#: obligation (visible in check() as "has no mutation result"). v23_retirement_problems() fails closed on a resurrected
++#: obligation (visible in check() as "has no mutation result") until the successor's OWN measured round-v2.3 entry
++#: meets it (v23_measured, read by problems_of). v23_retirement_problems() fails closed on a resurrected
+ #: symbol, a missing/invalid successor or missing historical provenance. Dated amendment:
+ #: docs/v2.3/amendments/V23-MUTATION-RETIREMENT.md. `symbol_of` is a NEW authority, not a retired-symbol replacement.
+ V23_RETIRED: dict[str, str] = {
+@@ -2829,6 +2830,121 @@ def v23_retirement_problems(root: pathlib.Path = ROOT) -> list[str]:
+     return out
+ 
+ 
++def v23_measured(root: pathlib.Path = ROOT, why: dict | None = None) -> dict[str, dict]:
++    """The ONE rule by which a gate reads a round-v2.3 entry as a measurement (the v2.3 cut-over; W1-DESIGN §2.3 rule 5
++    with no observation): per target, its newest COMMITTED entry (v23_newest: append-only prefix, no I7 stub), only if
++    (1) the owner accepted it — it is byte for byte an entry of the record at impact.V23_ACCEPTED, a commit of HEAD's
++        history, and each survivor's audit row is byte for byte one of that commit's audit files (none: fail closed);
++    (2) the COPY tree is head's bytes, v23_admissible == [] and target_problems == [] (both unchanged);
++    (3) it is the target's OWN measurement: identity.slice.func is the symbol, kill_tests is _v23_kills(target), the
++        results list exactly the generator's mutants of the target, and the recorded generator digests are re-derived;
++    (4) nothing it ran moved (R1 with no observation: any Δ re-opens it): the runner's tree — COPY less the runner's
++        own records, which never enter it (FS-4, tier C) — is the same at identity.measured_on and at HEAD, and the
++        recorded runner and tree digests are that tree's;
++    (5) its rows prove, uncontradicted, the platform family its target claims (I6);
++    and a V23_RETIRED successor needs a sound retirement. A target short of any is absent here and keeps the state and
++    the error it has without this rule. `why`: filled with target -> every reason it falls short (diagnostics)."""
++    try:
++        from validation.v23 import impact   # the engine: it holds the owner's acceptance, outside the runner's tree
++    except ImportError:   # a tree without the engine (the runner's own copy): nothing is MEASURED there
++        return {}
++    full = why is not None
++
++    def git(*args: str) -> subprocess.CompletedProcess:
++        return subprocess.run(["git", "-C", str(root), *args], capture_output=True)
++
++    def of_head(sha) -> bool:
++        return isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{40}", sha) is not None and \
++            git("merge-base", "--is-ancestor", sha, "HEAD").returncode == 0
++
++    acc = impact.V23_ACCEPTED
++    whole = None if of_head(acc) else f"no owner acceptance: impact.V23_ACCEPTED = {acc!r} is not a commit of HEAD"
++    if whole and not full:
++        return {}
++    v23 = v23_newest(root)[0]   # {} whenever the record is unreadable or its committed prefix was rewritten
++    head = git("rev-parse", "--verify", "HEAD^{commit}").stdout.decode().strip()
++    try:
++        moved = impact._dirty(root, head, COPY) if not whole else []
++        whole = whole or (f"dirty tree: {moved[0]}" if moved else None)
++        held = [json.loads(r.stdout)["entries"] if (r := git("show", f"{acc}:{rel}")).returncode == 0 else []
++                for rel in (V23_REL, AUDITS_REL, V23_AUDITS_REL)] if not whole else [[]]
++    except Exception as e:  # noqa: BLE001 — what cannot be read is never accepted
++        whole = f"the tree or the accepted record cannot be read: {type(e).__name__}: {e}"
++    if whole:
++        if full:
++            why.update({t: [whole] for t in v23})
++        return {}
++    accepted, audited = {entry_sha256(x) for x in held[0]}, {entry_sha256(x) for x in held[1] + held[2]}
++    refused = set(V23_RETIRED.values()) if v23_retirement_problems(root) else set()
++    recs = [*RECORDS.values(), V23_REL, V23_AUDITS_REL]   # what _pristine leaves out of the runner's tree (FS-4)
++    runner = hashlib.sha256((root / impact.MUTATION_REL).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
++    memo: dict = {}
++
++    def once(key: str, fn):   # one git diff per measured_on, one tree digest per call
++        if key not in memo:
++            memo[key] = fn()
++        return memo[key]
++
++    def sha(text: str) -> str:
++        return hashlib.sha256(text.encode()).hexdigest()
++
++    def short(t: str, e: dict):   # cheap checks first; the generator last
++        if t in refused:
++            yield "the V23_RETIRED mapping it rests on is refused"
++        if entry_sha256(e) not in accepted:
++            yield f"not an entry of the owner-accepted record at {acc[:12]}"
++        if bad := v23_admissible(e, root)[:1] + target_problems(e, root)[:1]:
++            yield from bad
++            return
++        rel, func = t.split("::")
++        ident, plat = e["identity"], impact.platform_of(e, {})
++        if plat["contradiction"] or plat["family"] != ("windows" if t in impact.WINDOWS_CLAIM else "posix"):
++            yield f"I6: its rows prove {plat['family']} ({plat['contradiction'] or 'uncontradicted'}), not its claim"
++        if (ident.get("slice") or {}).get("func") != func:
++            yield f"identity.slice.func is {(ident.get('slice') or {}).get('func')!r}: another symbol's measurement"
++        if e.get("kill_tests") != _v23_kills(t):
++            yield "I3: kill_tests is not the registry's kill set"
++        on, env = ident.get("measured_on"), ident.get("env") or {}
++        if not of_head(on):
++            yield f"measured_on {on!r} is not a commit of HEAD"
++        elif once(on, lambda: git("diff", "--quiet", on, head, "--", *COPY, *(f":(exclude){r}" for r in recs))
++                  .returncode) != 0:
++            yield f"R1: the runner's tree moved since measured_on {on[:12]} (no observation excludes it)"
++        if env.get("runner_sha256") != runner:
++            yield "identity.env.runner_sha256 is not the runner's digest"
++        if not e.get("tree_sha256") == env.get("tree_sha256") == once("tree", lambda: impact.tree_digest(root, head, COPY, recs)):
++            yield "tree_sha256 is not head's runner tree"
++        src = (root / rel).read_text(encoding="utf-8")
++        found = mutants(src, func, _enum_members(src, root))
++        descs, gen = [d for d, _ in found], ident.get("generator") or {}
++        if [r.get("mutant") for r in e["results"]] != descs:
++            yield f"I5: the results ({len(e['results'])}) are not the generator's {len(descs)} mutants of the target"
++        if (gen.get("descriptions_sha"), gen.get("mutated_slices_sha"), (ident.get("slice") or {}).get("null_sha256")) \
++                != (sha(json.dumps(descs, ensure_ascii=False)), sha("\0".join(s for _, s in found)),
++                    sha(null_mutant(src, func))):
++            yield "I5: the recorded generator identity is not the one re-derived now"
++        for i, r in enumerate(e["results"]):
++            if r.get("class") == "SURVIVED" and (t, r["mutant"]) not in AUDITED and entry_sha256(
++                    audit_of(root, t, i, r["mutant"], e.get("source_sha256"))) not in audited:
++                yield f"survivor {r['mutant']!r}: its audit row is not one the owner accepted"
++
++    out = {}
++    for t, e in v23.items():
++        gaps: list[str] = []
++        try:
++            for g in short(t, e):
++                gaps.append(g)
++                if not full:
++                    break
++        except (Exception, SystemExit) as x:  # noqa: BLE001 — a malformed entry proves nothing: fail closed
++            gaps.append(f"malformed round entry ({type(x).__name__}: {x})")
++        if gaps and full:
++            why[t] = gaps
++        if not gaps:
++            out[t] = e
++    return out
++
++
+ def superseded(record: dict, phase: str, root: pathlib.Path = ROOT) -> list[str]:
+     """The targets of `record` (phase `phase`) that a later phase took over, that V2.1 retired because the function is
+     gone, or (phase V23_RETIRED_PHASE, owner ruling 2026-11-27) that v2.3 retired into the transition table and are
+@@ -2844,7 +2960,15 @@ def problems_of(record: dict, root: pathlib.Path = ROOT, phase: str = "P1") -> l
+     old = set(superseded(record, phase, root))
+     targets = [t for t in record["targets"] if t["target"] not in old]
+     seen = {t["target"] for t in targets}
+-    out = [f"{t} has no mutation result" for t in PHASE_TARGETS[phase] if t not in seen]
++    missing = [t for t in PHASE_TARGETS[phase] if t not in seen]
++    # PROPOSAL-V23-SUCCESSOR-CUTOVER-001 (the proposal owner ruling 2026-11-29 §5 asked for), phase V23_RETIRED_PHASE
++    # only: a V23_RETIRED successor the phase record cannot hold is met by its OWN measured round-v2.3 entry
++    # (v23_measured) — and by nothing less: without one the error below stays verbatim. `symbol_of` is no V23_RETIRED
++    # successor, so it stays red here until the owner rules it in.
++    if phase == V23_RETIRED_PHASE and (met := set(missing) & set(V23_RETIRED.values())):
++        met &= set(v23_measured(root))
++        missing = [t for t in missing if t not in met]
++    out = [f"{t} has no mutation result" for t in missing]
+     out += [f"{t} belongs to {phase_of(t)}, not {phase}" for t in seen if t in TARGETS and phase_of(t) != phase]
+     if phase == "V2.1":   # no result of a runner that did not classify enters V2.1 (VS-1, BC-3, ORD-1)
+         out += [f"{t['target']}: measured by a runner that does not classify — re-measure" for t in targets
+diff --git a/validation/v23/ci_gate.py b/validation/v23/ci_gate.py
+index bb379f6b..619413e4 100644
+--- a/validation/v23/ci_gate.py
++++ b/validation/v23/ci_gate.py
+@@ -26,8 +26,8 @@ and never edited — its verdicts are the only classification authority here):
+   develop tier does, PLUS exit non-zero naming the count whenever ANY target lacks valid MEASURED or VERIFIED_REUSE
+   evidence. Neither tier takes an exception list, a skip parameter or any other way to mask a qualification failure.
+ 
+-Negative controls (both tiers, in-process, before the engine run — ~11 s locally for all four): the pinned CONTROLS
+-below are real F5 negative tests from tests/v23/test_v23_impact.py, each building its own toy repository (so they run
++Negative controls (both tiers, in-process, before the engine run — seconds locally for all five): the pinned CONTROLS
++below are real F5 negative tests from tests/v23/, each building its own toy repository (so they run
+ on any checkout, dirty or clean) and each asserting the engine REFUSES bad evidence:
+ 
+ * test_r0_every_inadmissible_observation — an inadmissible observation (wrong outcome, missing witness, wrong tree,
+@@ -36,7 +36,10 @@ on any checkout, dirty or clean) and each asserting the engine REFUSES bad evide
+   is refused (R1, INVALIDATED);
+ * test_new_test_file_named_by_a_directory_constant — a Δ ∩ S(F) hit by a literal directory constant INVALIDATES
+   (R2, static tier);
+-* test_n32_dirty_tree — the engine refuses a dirty working tree (every target UNRESOLVED, never a clean verdict).
++* test_n32_dirty_tree — the engine refuses a dirty working tree (every target UNRESOLVED, never a clean verdict);
++* (tests/v23/test_v23_successor_cutover.py) test_CONTROL_only_an_accepted_current_own_entry_is_MEASURED — a round
++  entry copied from another target, one with a forged runner digest, one the owner did not accept and one whose rows
++  contradict its platform claim stay what they were; only the genuine accepted entry is MEASURED.
+ 
+ A control that fails, errors, is skipped, or CANNOT EVEN BE LOADED is a gate failure: a gate that cannot demonstrate
+ its checker still refuses bad evidence proves nothing about the evidence it accepts, so the absence of controls is
+@@ -69,6 +72,7 @@ CONTROLS = (
+     "tests.v23.test_v23_impact.ImpactTest.test_r1_incomplete_observations",
+     "tests.v23.test_v23_impact.ImpactTest.test_new_test_file_named_by_a_directory_constant",
+     "tests.v23.test_v23_impact.ImpactTest.test_n32_dirty_tree",
++    "tests.v23.test_v23_successor_cutover.F5Leg.test_CONTROL_only_an_accepted_current_own_entry_is_MEASURED",
+ )
+ #: a reuse's evidence states; everything else lacks valid MEASURED or VERIFIED_REUSE evidence
+ COMPLETE = ("MEASURED", "VERIFIED_REUSE")
+diff --git a/validation/v23/impact.py b/validation/v23/impact.py
+index 0d82f5b9..886a56e4 100644
+--- a/validation/v23/impact.py
++++ b/validation/v23/impact.py
+@@ -5,7 +5,10 @@
+ The frozen design is docs/v2.3/W1-DESIGN.md (§1, §2.1-§2.5, §2.7, §2.9, §9, §10). Every live target — the entries
+ `mutation.check()` reads: RECORDS x PHASE_TARGETS minus superseded, at `head` — gets exactly one of four states:
+ 
+-    MEASURED        measured in v2.3 by the F5-aware runner (no v2.3 record exists yet: never produced here)
++    MEASURED        measured in round v2.3: head's own harness (mutation.v23_measured, the one rule) holds the target's
++                    newest round-v2.3 entry — owner-accepted (V23_ACCEPTED), its own, current (the runner's tree has
++                    not moved since), every mutant killed or audited. Decided last (`_measured`), on a clean tree only,
++                    never over an `engine` or I7 row
+     VERIFIED_REUSE  not measured in v2.3; every impact input re-derived now is unchanged since the basis
+     INVALIDATED     an impact input changed inside the impact set, the entry differs from its committed bytes, or the
+                     platform contradicts the claim — must be re-measured
+@@ -120,6 +123,12 @@ BASE = "da3ea33f3b695aaca73e87a704145a0193aced23"
+ #: rules switched off — always empty; tests patch it to show that each rule is load-bearing (N14)
+ _OFF: frozenset = frozenset()
+ MUTATION_REL = "validation/v2/mutation.py"
++#: The owner's acceptance of the round-v2.3 record (W1-DESIGN §2.7(3): git proves what was committed, not who measured
++#: it): the full sha of the commit at which the owner accepted closure-evidence/v2/v2.3/MUTATION.json as authentic
++#: measurements and the survivor-audit files as adjudicated (a ledger entry names it). mutation.v23_measured reads it;
++#: None — no acceptance exists — means nothing is MEASURED (fail closed). Kept here, outside the runner's tree (COPY):
++#: setting it re-opens no measurement.
++V23_ACCEPTED: str | None = None
+ #: §2.4.2: the claim belongs to the target; these three are Win32-native, every other target is posix
+ WINDOWS_CLAIM = frozenset({"aisef2/app/client.py::_is_gone", "aisef2/runtime/process_range.py::_win_liveness",
+                            "aisef2/runtime/process_range.py::pid_alive"})
+@@ -1523,9 +1532,35 @@ def _classify(root, base, head, observations, tmp, run: Run) -> list[State]:
+                        ctx.judge(rel, t, None, absent(rel, t["target"], k)))
+         except Exception as e:   # noqa: BLE001
+             out.append(State(t["target"], "UNRESOLVED", "engine", f"{type(e).__name__}: {e}", mutants=t.get("mutants") or 0))
++    out = _measured(out, H.m, root)
++    if moved := _dirty(root, head_sha, H.copy):   # _measured alone read the working tree: it must still be head's bytes
++        return stopped("dirty", f"dirty tree: {moved[0]} (it moved during the run)")
+     return sorted(out, key=lambda s: (s.target, s.evidence.get("record", "")))
+ 
+ 
++def _measured(states: list[State], m, root: pathlib.Path) -> list[State]:
++    """MEASURED, the last step (the v2.3 cut-over): a row becomes MEASURED only where head's own harness `m` holds the
++    target in `v23_measured(root)` — the ONE rule (owner acceptance V23_ACCEPTED, currency, identity, provenance, I6)
++    lives there, not here. Never over an `engine` row (a malfunction stays one) or an I7 row (a historical entry that
++    is not its committed bytes stays tampered); a target its phase record has no entry for (`record`) only when the
++    harness registers it as a V23_RETIRED successor. Every other row, and every row under a harness without the rule
++    (v2.2 and earlier), is returned as it is."""
++    held = m.v23_measured(root) if hasattr(m, "v23_measured") else {}
++    successors = set(getattr(m, "V23_RETIRED", {}).values())
++    out = []
++    for s in states:
++        e = held.get(s.target)
++        if e is None or s.component in ("engine", "I7") or (s.component == "record" and s.target not in successors):
++            out.append(s)
++            continue
++        on = (e.get("identity") or {}).get("measured_on")
++        out.append(State(s.target, "MEASURED", "v2.3", f"round-v2.3 entry measured on {on}: owner-accepted, current, "
++                         "its own, every mutant killed or audited", "", [],
++                         {"record": m.V23_REL, "entry_sha256": m.entry_sha256(e), "measured_on": on,
++                          "replaces": f"{s.state} {s.component}".strip()}, e.get("mutants") or 0))
++    return out
++
++
+ def _dirty(root: pathlib.Path, head_sha: str, copy) -> list[str]:
+     """COPY paths whose working-tree bytes are not head's, and untracked or ignored files there (`__pycache__` aside:
+     the runner leaves it out). A failing git command raises GitError: never read as a clean tree."""
