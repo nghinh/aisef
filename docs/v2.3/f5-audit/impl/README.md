@@ -112,3 +112,55 @@ observation stale and it was not treated as a reason to re-measure anything else
 The scripts carry the scratch paths they ran with; adjust `SC`/`IW` to re-run elsewhere.
 `snap_before.json` was taken at `c0d69d4c`, `snap_after_measure.json` at `3d5f380e` with the new
 entry still uncommitted (hence its one `I7 … uncommitted` line, which the evidence commit resolves).
+
+## Errata and final verification (appended 2026-11-30; nothing above is rewritten)
+
+Corrections to the text above. No measured value changes.
+
+1. **Budget projection.** The true maximum was 14,295 s at 07:35:38 (1 mutant done), above the 14,220 s stop
+   threshold; three samples exceeded it while the stop rule was not yet armed (it arms at 3 mutants done).
+   14,209 s at 07:42:09 is the peak among armed samples only. The projection did not "settle near 12,400 s": it is
+   a sawtooth (the in-progress mutant's elapsed time is scaled by the mutants remaining), 12,347–14,209 s after 15
+   done, median 12,621 s. The cause is that formula, not "noisy early ratios". The monitor's first sample is
+   07:21:04; one runner for 07:11:51–07:21:04 rests on the wrapper launching exactly one, not on samples.
+   Compute actually used is unaffected: 12,193 s + 85 s = 3.411 worker-hours.
+2. **Runner exit code.** `remeasure.launch` records `rc=1`: the trailing `check()` of `--run-affected`, expected
+   while qualification is red. It is not a measurement failure.
+3. **T03b waiver rationale.** T03b does more than read release names: it clones `RELEASES["2.0.0"]` into a third
+   entry `alias` and asserts the literal key list `["2.0.0", "2.2.0", "alias"]`. The waiver stands on the
+   measurement (1 of 26, already killed by `test_pe8_cr8_compat.py`), not on the description given above.
+4. **Release basis "before and after".** `../batch/calib_REL.txt` is one classification, at `d17a901f` (before the
+   line). The "after" half is inferred from `--affected` listing the same 671 lines before and after
+   (`../batch/pref_before.txt`, `../batch/pref_after.txt`); no second classification was run.
+5. **How the 8 new kills fail.** 5 as `ContractError` raised inside the test's own fixture (`_bundle`), 1 as
+   `KeyError` at the test's own table lookup, 1 as the product's `MigrationError`, 1 as an `AssertionError`. All
+   eight carry the null bracket; seven fail by an uncaught exception (six of those raised on the test side),
+   one by an assertion.
+6. **Guarded PATH.** It has no `opencode`. It does have a `claude` binary; the comment in `runmod.sh` says neither.
+7. **`verify_entry.py`.** Its mutant-identity gate compares descriptions. The byte-level proof is the equal
+   `identity.generator.mutated_slices_sha` of record entries 64 and 180. Re-run after the evidence commit, 16 of 18
+   gates pass; the two that fail compare against HEAD and an uncommitted record, which no longer hold by design.
+8. **Commit messages.** `3d5f380e` says "ruff check clean": true for the files it changed, but whole-tree
+   `ruff check .` was red on 8 findings from earlier local commits, fixed separately in `a202bdc3`. It also says
+   the line is "inert for currency until re-measured": true for the round-v2.3 layer only (rule R6, table above).
+   The control test's docstring says the registration "kills two" mutants; the measured number is 8.
+9. **Local paths.** Several files in this directory embed the local scratch path. Sanitise before any push.
+
+Final verification at `a202bdc3` (tree `34e395e7`), one run, not repeated:
+
+| Check | Result |
+|---|---|
+| Full suite, CI parity (`owned_run.py` + `unittest discover -s tests -q`), clean clone | exit 0; ran 8,938; 0 failures, 0 errors; 151 skipped; 1 expected failure; 5,517 s (10:45–12:17 +07) |
+| Same suite at BASE `2682d1ba` | exit 0; ran 8,918; 151 skipped; 1 expected failure; 5,357 s |
+| Discovery | 8,942 ids against 8,922; the 20 added are `test_pe8_deadline_integrity_kills` (14) and `test_v23_releases_closure_control` (6); none removed |
+| Clone after the suite | clean; nothing written under `closure-evidence/` |
+| Registry and record parity, `c0d69d4c` → `a202bdc3` | 996 targets swept, 1 kill set changed, 180 earlier entries unchanged (`gate_compare_final.json`; regenerate the snapshot with `gates.py snapshot`) |
+| `mutation.py --check` | exit 1, 125 FAIL lines (`final_check.txt`): 121 "target changed" and 4 "no mutation result" |
+
+The 121 are 21 targets whose only problem is unaudited survivors (`bundle_cli.py` 16, `process_effect.py` 3,
+`bundle.py` 2), 36 with a stale entry (`run.py` 25, `story_runner.py` 11) and 64 with no round entry
+(`old_path_audit.py` 33, `format3.py` 19, `event.py` 9, `terminal_state.py` 2, `story_state.py` 1). The 4 are
+`transitions.py::STORY`, `WITHIN`, `RUN`, `symbol_of`.
+
+Diagnostic only, nothing written and nothing registered: `mutation.py t0 "aisef2/probe/process_effect.py::_watch"
+--tests tests/v2/test_pe8_deadline_integrity_kills.py` passes T0 on the null render (14 tests).
