@@ -39,7 +39,7 @@
    "replay v2.2 @ da3ea33f3b69: FAIL",
    "owned processes: before=0 at_exit=0 after=0 escaped=0 released_empty=True ladder=[] harness_orphans=0->0 (posix-session-and-group, 5599s)"
   ],
-  "log": "/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/fsreck/pilot_b0_0.log"
+  "log": "<SCRATCH>/fsreck/pilot_b0_0.log"
  },
  {
   "target": "aisef2/probe/process_effect.py::_watch",
@@ -81,7 +81,7 @@
    "replay v2.2 @ da3ea33f3b69: FAIL",
    "owned processes: before=0 at_exit=0 after=0 escaped=0 released_empty=True ladder=[] harness_orphans=0->0 (posix-session-and-group, 5606s)"
   ],
-  "log": "/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/fsreck/pilot_b0_1.log"
+  "log": "<SCRATCH>/fsreck/pilot_b0_1.log"
  },
  {
   "target": "aisef2/app/bundle_cli.py::main",
@@ -123,7 +123,7 @@
    "replay v2.2 @ da3ea33f3b69: FAIL",
    "owned processes: before=0 at_exit=0 after=0 escaped=0 released_empty=True ladder=[] harness_orphans=0->0 (posix-session-and-group, 5450s)"
   ],
-  "log": "/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/fsreck/pilot_b0_2.log"
+  "log": "<SCRATCH>/fsreck/pilot_b0_2.log"
  },
  {
   "target": "aisef2/app/bundle_cli.py::seal",
@@ -165,6 +165,6 @@
    "replay v2.2 @ da3ea33f3b69: FAIL",
    "owned processes: before=0 at_exit=0 after=0 escaped=0 released_empty=True ladder=[] harness_orphans=0->0 (posix-session-and-group, 5442s)"
   ],
-  "log": "/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/fsreck/pilot_b0_3.log"
+  "log": "<SCRATCH>/fsreck/pilot_b0_3.log"
  }
 ]

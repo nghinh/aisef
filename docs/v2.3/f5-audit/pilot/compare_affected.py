@@ -4,7 +4,7 @@ selection (_v23_kills) would run vs what the CI-parity full suite actually detec
 missed kills, false exclusions, raw vs behavioral (attribution) layer. Pure offline computation; no
 suite runs."""
 import importlib.util, json, pathlib, re
-SC = pathlib.Path("/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad")
+SC = pathlib.Path("<SCRATCH>")
 IW = SC/"wt/integ-pe8-batch1"; FS = SC/"fsreck"
 spec = importlib.util.spec_from_file_location("mu", str(IW/"validation/v2/mutation.py"))
 mu = importlib.util.module_from_spec(spec); spec.loader.exec_module(mu)

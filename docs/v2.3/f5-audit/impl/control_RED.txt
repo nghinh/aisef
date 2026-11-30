@@ -10,7 +10,7 @@ test_the_target_is_registered_and_names_a_table_the_generator_mutates (v2.test_v
 FAIL: test_every_reader_of_the_release_table_is_run_for_it_or_waived (v2.test_v23_releases_closure_control.Closure.test_every_reader_of_the_release_table_is_run_for_it_or_waived)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/tests/v2/test_v23_releases_closure_control.py", line 100, in test_every_reader_of_the_release_table_is_run_for_it_or_waived
+  File "<SCRATCH>/wt/integ-pe8-batch1/tests/v2/test_v23_releases_closure_control.py", line 100, in test_every_reader_of_the_release_table_is_run_for_it_or_waived
     self.assertEqual(undeclared(), [], f"read {MODULE}.{SYMBOL} but are not in the kill set the registry resolves "
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
                                        f"for {TARGET} (declare them in V23_KILL_APPEND, or waive them here)")

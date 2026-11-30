@@ -1,53 +1,53 @@
-test_five_developer_test_variants_one_product_proof (v2.test_no_dual_authority.DeveloperTestsNeverDecide.test_five_developer_test_variants_one_product_proof) ... /private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+test_five_developer_test_variants_one_product_proof (v2.test_no_dual_authority.DeveloperTestsNeverDecide.test_five_developer_test_variants_one_product_proof) ... <SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
   self._held.clear()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
   self._held.clear()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
   tests_held.release()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
   self._held.clear()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
   tests_held.release()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
   self._held.clear()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
   self._held.clear()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
   tests_held.release()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
   self._held.clear()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
   self._held.clear()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
   tests_held.release()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
   self._held.clear()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
   self._held.clear()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
   tests_held.release()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ok
-test_the_table_of_a_committed_and_a_rolled_back_story (v2.test_no_dual_authority.EveryDecisionIsJournalBacked.test_the_table_of_a_committed_and_a_rolled_back_story) ... /private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+test_the_table_of_a_committed_and_a_rolled_back_story (v2.test_no_dual_authority.EveryDecisionIsJournalBacked.test_the_table_of_a_committed_and_a_rolled_back_story) ... <SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
   self._held.clear()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
   self._held.clear()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
   tests_held.release()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ok
@@ -58,51 +58,51 @@ test_dual_authority_fails_even_when_both_paths_agree (v2.test_no_dual_authority.
 test_the_2_1_authorities_draw_on_product_truth_only (v2.test_no_dual_authority.Inventory.test_the_2_1_authorities_draw_on_product_truth_only) ... ok
 test_the_2_3_format4_authorities_own_one_fact_family_each (v2.test_no_dual_authority.Inventory.test_the_2_3_format4_authorities_own_one_fact_family_each) ... ok
 test_the_committed_inventory_matches_reality_in_both_directions (v2.test_no_dual_authority.Inventory.test_the_committed_inventory_matches_reality_in_both_directions) ... ok
-test_exploding_parent_tests_are_never_imported_collected_or_executed (v2.test_no_dual_authority.NothingExecutesAtTheParent.test_exploding_parent_tests_are_never_imported_collected_or_executed) ... /private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+test_exploding_parent_tests_are_never_imported_collected_or_executed (v2.test_no_dual_authority.NothingExecutesAtTheParent.test_exploding_parent_tests_are_never_imported_collected_or_executed) ... <SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
   self._held.clear()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
   self._held.clear()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
   tests_held.release()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ok
 test_the_cited_record_decides_whatever_the_timestamps_say (v2.test_no_dual_authority.OnlyExplicitReferencesSelectEvidence.test_the_cited_record_decides_whatever_the_timestamps_say) ... ok
-test_every_v1_family_is_poisoned_and_the_real_path_runs_unchanged (v2.test_no_dual_authority.Poisoned.test_every_v1_family_is_poisoned_and_the_real_path_runs_unchanged) ... /private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+test_every_v1_family_is_poisoned_and_the_real_path_runs_unchanged (v2.test_no_dual_authority.Poisoned.test_every_v1_family_is_poisoned_and_the_real_path_runs_unchanged) ... <SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
   self._held.clear()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
   self._held.clear()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
   tests_held.release()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
   self._held.clear()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
   self._held.clear()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
   tests_held.release()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
   self._held.clear()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
   self._held.clear()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
   tests_held.release()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
   self._held.clear()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
   self._held.clear()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
   tests_held.release()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ok

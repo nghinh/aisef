@@ -3,7 +3,7 @@
 Read-only on the integ worktree; writes verify_report.json beside this script."""
 import importlib.util, json, pathlib, subprocess, sys
 from collections import Counter
-SC = pathlib.Path("/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad")
+SC = pathlib.Path("<SCRATCH>")
 IW = SC/"wt/integ-pe8-batch1"; FS = SC/"fsreck"
 T = "aisef2/app/bundle_cli.py::RELEASES"
 NEWFILE = "tests/v2/test_pe8_cr8_compat.py"

@@ -6,9 +6,9 @@ fails here is killed by the rewrite itself (byte/digest pin), so it cannot attri
 single-constant mutation and nothing else. Cheap targeted runs, NOT a full suite. Own clone; never touches
 the running pilot trees."""
 import hashlib, importlib.util, json, os, pathlib, re, shutil, subprocess, tempfile, time
-SC = pathlib.Path("/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad")
+SC = pathlib.Path("<SCRATCH>")
 IW = SC/"wt/integ-pe8-batch1"; FS = SC/"fsreck"; BASE = "2682d1ba"
-MAIN = "/Users/nghinh/Downloads/projects/ai-sdlc"
+MAIN = "<REPO>"
 W = FS/"attrwt"
 GP = (SC/"guarded_path.txt").read_text().strip()
 spec = importlib.util.spec_from_file_location("mu", str(IW/"validation/v2/mutation.py"))

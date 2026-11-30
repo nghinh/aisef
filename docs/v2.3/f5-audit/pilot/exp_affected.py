@@ -4,9 +4,9 @@ exact set the engine invalidates. Read-only classification (mutation.py --affect
 measurement machinery — verified). Each class = one synthetic commit on detached BASE in a throwaway
 shared clone, clearly labeled EXPERIMENT, never pushed; tree reset to BASE between classes."""
 import json, pathlib, re, subprocess, time
-SC = pathlib.Path("/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad")
+SC = pathlib.Path("<SCRATCH>")
 IW = SC/"wt/integ-pe8-batch1"; FS = SC/"fsreck"; BASE = "2682d1ba"
-MAIN = "/Users/nghinh/Downloads/projects/ai-sdlc"
+MAIN = "<REPO>"
 W = FS/"expwt"
 GP = (SC/"guarded_path.txt").read_text().strip()
 GITID = ["-c", "user.name=f5-exp", "-c", "user.email=f5@exp.local"]

@@ -2,13 +2,13 @@
 # Authorized RELEASES remeasurement (owner authorization 2026-11-30 §4): ONE target, the engine's own
 # --run-affected on the clean committed integ tree — the procedure of f5_remeasure_transitions.sh —
 # with a hard 4 worker-hour cap. PATH has no opencode. Nothing is committed here.
-IW=/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1
-LOG=/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/fsreck/impl/remeasure.log
+IW=<SCRATCH>/wt/integ-pe8-batch1
+LOG=<SCRATCH>/fsreck/impl/remeasure.log
 V23=closure-evidence/v2/v2.3/MUTATION.json
 TGT="aisef2/app/bundle_cli.py::RELEASES"
 CAP=14400
 cd "$IW" || exit 9
-GUARDED_PATH=$(cat /private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/guarded_path.txt)
+GUARDED_PATH=$(cat <SCRATCH>/guarded_path.txt)
 if PATH="$GUARDED_PATH" command -v opencode >/dev/null 2>&1; then echo "ABORT: opencode reachable on the guarded PATH"; exit 8; fi
 if [ -n "$(git status --porcelain)" ]; then echo "ABORT: working tree not clean"; git status --porcelain; exit 2; fi
 git checkout HEAD -- "$V23"

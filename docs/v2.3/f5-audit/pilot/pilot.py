@@ -5,9 +5,9 @@ cleanliness/record-currency legs judge a self-consistent tree instead of manufac
 the CI-exact hermetic suite (owned_run wrapper, `-s tests -q`, cryptography venv), verdict = failure-set
 diff vs the validated baseline3. Killers preserved verbatim for behavioral-vs-byte-pin classification."""
 import importlib.util, json, pathlib, re, shutil, subprocess, sys, tempfile, time, os
-SC = pathlib.Path("/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad")
+SC = pathlib.Path("<SCRATCH>")
 IW = SC/"wt/integ-pe8-batch1"; FS = SC/"fsreck"; BASE = "2682d1ba"
-MAIN = "/Users/nghinh/Downloads/projects/ai-sdlc"
+MAIN = "<REPO>"
 WORKER = sys.argv[1]
 QUEUE = json.loads((FS/f"pilot_queue_{WORKER}.json").read_text())
 spec = importlib.util.spec_from_file_location("mu", str(IW/"validation/v2/mutation.py"))

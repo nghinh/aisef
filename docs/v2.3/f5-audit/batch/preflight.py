@@ -13,7 +13,7 @@ Measures, before vs after the ONE-line V23_KILL_APPEND addition for bundle_cli.p
      pe8_cr8_compat, v21_migrate_semantics
 """
 import difflib, importlib.util, json, os, pathlib, re, shutil, subprocess, tempfile, time
-SC = pathlib.Path("/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad")
+SC = pathlib.Path("<SCRATCH>")
 IW = SC/"wt/integ-pe8-batch1"; FS = SC/"fsreck"
 HEADC = "d17a901f"
 W = FS/"prefwt"

@@ -9,7 +9,7 @@ Compares each P-A mutant against the GENERATOR'S OWN unmutated canonical render 
 6) killer-module extraction from the full pilot logs for the empirical null-rewrite run (phase D).
 Read-only everywhere; touches no running pilot tree."""
 import ast, difflib, hashlib, importlib.util, json, pathlib, re, subprocess
-SC = pathlib.Path("/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad")
+SC = pathlib.Path("<SCRATCH>")
 IW = SC/"wt/integ-pe8-batch1"; FS = SC/"fsreck"; BASE = "2682d1ba"
 spec = importlib.util.spec_from_file_location("mu", str(IW/"validation/v2/mutation.py"))
 mu = importlib.util.module_from_spec(spec); spec.loader.exec_module(mu)

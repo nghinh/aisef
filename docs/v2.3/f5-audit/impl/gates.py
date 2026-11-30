@@ -4,7 +4,7 @@
   gates.py compare A.json B.json -> the exact deltas
 Reads the integ worktree as it is; writes only OUT.json."""
 import hashlib, importlib.util, json, pathlib, subprocess, sys
-IW = pathlib.Path("/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1")
+IW = pathlib.Path("<SCRATCH>/wt/integ-pe8-batch1")
 
 def snapshot(out):
     spec = importlib.util.spec_from_file_location("mu_gate", str(IW/"validation/v2/mutation.py"))

@@ -6,7 +6,7 @@ throughput measured so far, and persists the partial results as a manifest. If t
 finish inside the ceiling, or the cumulative worker time reaches it, the runner is stopped BEFORE the ceiling and
 the additional budget needed is written down. Reads the runner's log only; never touches the worktree."""
 import json, os, pathlib, signal, subprocess, time
-SC = pathlib.Path("/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad")
+SC = pathlib.Path("<SCRATCH>")
 IW = SC/"wt/integ-pe8-batch1"; D = SC/"fsreck/impl"
 LOG, STATUS, MANIFEST, SAMPLES = D/"remeasure.log", D/"budget_status.json", D/"partial_manifest.json", D/"budget_samples.jsonl"
 T = "aisef2/app/bundle_cli.py::RELEASES"

@@ -4,9 +4,9 @@ same protocol as the mandatory RELEASES gate — regen-sha vs the pilot record, 
 generator's null render, then killer modules on null-only and mutant-only trees. Own clone (attrwt2);
 never touches running pilot trees."""
 import ast, difflib, hashlib, importlib.util, json, os, pathlib, re, shutil, subprocess, tempfile
-SC = pathlib.Path("/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad")
+SC = pathlib.Path("<SCRATCH>")
 IW = SC/"wt/integ-pe8-batch1"; FS = SC/"fsreck"; BASE = "2682d1ba"
-MAIN = "/Users/nghinh/Downloads/projects/ai-sdlc"
+MAIN = "<REPO>"
 W = FS/"attrwt2"
 GP = (SC/"guarded_path.txt").read_text().strip()
 spec = importlib.util.spec_from_file_location("mu", str(IW/"validation/v2/mutation.py"))

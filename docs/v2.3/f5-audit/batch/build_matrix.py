@@ -4,7 +4,7 @@ proposals. Every mutant is REGENERATED from the frozen generator at BASE to veri
 to an exact generator output; digests computed fresh. Joins: proposals + adversarial reviews + the 12
 pilot verdicts + null-render attribution. Read-only; writes the matrix JSON only."""
 import hashlib, importlib.util, json, pathlib, subprocess
-SC = pathlib.Path("/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad")
+SC = pathlib.Path("<SCRATCH>")
 IW = SC/"wt/integ-pe8-batch1"; FS = SC/"fsreck"
 BASE_FULL = "2682d1ba4c585a99723e9e8821f05b33ffaa31c2"; BASE = "2682d1ba"
 spec = importlib.util.spec_from_file_location("mu", str(IW/"validation/v2/mutation.py"))

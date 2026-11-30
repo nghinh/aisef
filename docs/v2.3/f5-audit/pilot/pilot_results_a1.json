@@ -39,7 +39,7 @@
    "replay v2.2 @ da3ea33f3b69: FAIL",
    "owned processes: before=0 at_exit=0 after=0 escaped=0 released_empty=True ladder=[] harness_orphans=0->0 (posix-session-and-group, 5416s)"
   ],
-  "log": "/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/fsreck/pilot_a1_0.log"
+  "log": "<SCRATCH>/fsreck/pilot_a1_0.log"
  },
  {
   "target": "aisef2/app/bundle.py::load",
@@ -68,6 +68,6 @@
    "replay v2.2 @ da3ea33f3b69: FAIL",
    "owned processes: before=0 at_exit=0 after=0 escaped=0 released_empty=True ladder=[] harness_orphans=0->0 (posix-session-and-group, 5612s)"
   ],
-  "log": "/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/fsreck/pilot_a1_1.log"
+  "log": "<SCRATCH>/fsreck/pilot_a1_1.log"
  }
 ]

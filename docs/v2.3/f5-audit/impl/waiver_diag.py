@@ -4,7 +4,7 @@
 Own shared clone of the measurement commit; null-render control around every failure (null PASS, mutant FAIL,
 null PASS, mutant FAIL) so a rewrite-sensitive failure is never counted. Its wall time is charged to the 4 wh cap."""
 import hashlib, importlib.util, json, os, pathlib, re, shutil, subprocess, tempfile, time
-SC = pathlib.Path("/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad")
+SC = pathlib.Path("<SCRATCH>")
 IW, FS = SC/"wt/integ-pe8-batch1", SC/"fsreck"
 W, D = FS/"diagwt", FS/"impl"
 REL, FUNC = "aisef2/app/bundle_cli.py", "RELEASES"
