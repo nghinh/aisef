@@ -785,6 +785,715 @@
    "exceptions_checked": [
     "tests/v2 verify kill files assert which stories are refused, not row order"
    ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::main",
+   "index": 57,
+   "mutant": "L1111 string \"The project bundle's own tools (no run, no provider).\" emptied",
+   "class": "AUDITED",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[AUDITED, round v2.3 audit recovery; verify_0 round 2 at 04706084, not refuted by skeptic_0] Emptying description= at aisef2/app/bundle_cli.py:1111 removes the paragraph \"The project bundle's own tools (no run, no provider).\" from `aisef bundle -h/--help` stdout only; subparsers do not inherit it and usage errors print the usage line, which omits it. The parser is local to main (aisef2/app/bundle_cli.py:1111-1142) and is read again only by parse_args (:1143) and p.error (:1166, the top-level parser, whose usage carries no description, help or subparser metavar); main is reached only from `aisef bundle` (aisef/cli/parser.py:426-428) and the module's own __main__ (:1198-1199), and no test, validation script, CI step or doc pins or parses this text (the bundle-help tests tests/v2/test_v21_kills3_A23.py:33-40,75-76 and T00a:100-111 assert exit status, `aisef bundle` and the flag name only). Measured at 04706084 on the engine's mutant bytes: exit status, stream, option inventory, argparse's error line and every value handed to init/seal/approve/lint/explain/continue_from/migrate are unchanged (10-test probe; the same probe kills 9/9 non-text control mutants of these statements), and an argparse replica shows 0 non-text differences on Python 3.11.15/3.12.14/3.13.12/3.14.7 at widths 1-1000. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::main, index 57, 'L1081 string \"The project bundle's own tools (no run, no provider).\" emptied', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class AUDITED, tagged MESSAGE_ONLY, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 5318ee40d726584c6ecb5bd57ab224b10e6bf2bb76f5015dfdcd7955097ebc8f (engine mutants() at 04706084, index 57; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:1111-1142 the argparse parser, local to main; read again only by parse_args (:1143) and p.error (:1166, the top-level parser: its usage carries no description, help or subparser metavar)",
+    "aisef/cli/parser.py:426-428 (`aisef bundle`) and aisef2/app/bundle_cli.py:1198-1199 (__main__): the only callers of main",
+    "tests/v2/test_v21_kills3_A23.py:33-40,75-76 and tests/v2/test_v21_kills3_T00a.py:100-111: assert exit status, `aisef bundle` and the flag name only",
+    "git grep of the literal over tests/ validation/ .github/ docs/ README.md aisef/ aisef2/ at 04706084: the definition and audit documents only"
+   ],
+   "exceptions_checked": [
+    "argparse usage errors (exit 2) and argparse's error line unchanged on the engine mutant: 10-test non-text probe SURVIVES; the same probe kills 9/9 non-text control mutants, each bracketed PASS,PASS,FAIL",
+    "stdout encoding: `approve -h` on an ASCII stdout via python -m aisef2.app.bundle_cli and via aisef.cli.main: SURVIVES",
+    "argparse replica on CPython 3.11.15/3.12.14/3.13.12/3.14.7, widths 1-1000: 0 non-text differences (status, exception, stream, parsed namespace)"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::main",
+   "index": 60,
+   "mutant": "L1113 string \"write an example (authoring document + its repository's files) to start from\" emptied",
+   "class": "AUDITED",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[AUDITED, round v2.3 audit recovery; verify_0 round 2 at 04706084, not refuted by skeptic_0] Emptying help= of the init subparser at aisef2/app/bundle_cli.py:1113 removes \"write an example (authoring document + its repository's files) to start from\" from the init row of the subcommand table in `aisef bundle -h` stdout; the row, `{init,...}` in usage and dispatch by name (:1145) are unchanged. The parser is local to main (aisef2/app/bundle_cli.py:1111-1142) and is read again only by parse_args (:1143) and p.error (:1166, the top-level parser, whose usage carries no description, help or subparser metavar); main is reached only from `aisef bundle` (aisef/cli/parser.py:426-428) and the module's own __main__ (:1198-1199), and no test, validation script, CI step or doc pins or parses this text (the bundle-help tests tests/v2/test_v21_kills3_A23.py:33-40,75-76 and T00a:100-111 assert exit status, `aisef bundle` and the flag name only). Measured at 04706084 on the engine's mutant bytes: exit status, stream, option inventory, argparse's error line and every value handed to init/seal/approve/lint/explain/continue_from/migrate are unchanged (10-test probe; the same probe kills 9/9 non-text control mutants of these statements), and an argparse replica shows 0 non-text differences on Python 3.11.15/3.12.14/3.13.12/3.14.7 at widths 1-1000. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::main, index 60, 'L1083 string \"write an example (authoring document + its repository's files) to start from\" emptied', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class AUDITED, tagged MESSAGE_ONLY, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 632241ddafd3383617685d50a91f64511a23282190298f58d6a2988faadc70c0 (engine mutants() at 04706084, index 60; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:1111-1142 the argparse parser, local to main; read again only by parse_args (:1143) and p.error (:1166, the top-level parser: its usage carries no description, help or subparser metavar)",
+    "aisef/cli/parser.py:426-428 (`aisef bundle`) and aisef2/app/bundle_cli.py:1198-1199 (__main__): the only callers of main",
+    "tests/v2/test_v21_kills3_A23.py:33-40,75-76 and tests/v2/test_v21_kills3_T00a.py:100-111: assert exit status, `aisef bundle` and the flag name only",
+    "git grep of the literal over tests/ validation/ .github/ docs/ README.md aisef/ aisef2/ at 04706084: the definition and audit documents only",
+    "aisef2/app/bundle_cli.py:1145 dispatch by subcommand name, not by its help text"
+   ],
+   "exceptions_checked": [
+    "argparse usage errors (exit 2) and argparse's error line unchanged on the engine mutant: 10-test non-text probe SURVIVES; the same probe kills 9/9 non-text control mutants, each bracketed PASS,PASS,FAIL",
+    "stdout encoding: `approve -h` on an ASCII stdout via python -m aisef2.app.bundle_cli and via aisef.cli.main: SURVIVES",
+    "argparse replica on CPython 3.11.15/3.12.14/3.13.12/3.14.7, widths 1-1000: 0 non-text differences (status, exception, stream, parsed namespace)"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::main",
+   "index": 62,
+   "mutant": "L1114 sorted() -> list()",
+   "class": "AUDITED",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[AUDITED, round v2.3 audit recovery; verify_0 round 2 at 04706084, not refuted by skeptic_0] `choices=list(...)` at aisef2/app/bundle_cli.py:1114 holds the same two stems (aisef2/app/examples/calc-1-story.json, calc-3-stories.json) in directory-enumeration order instead of sorted order; argparse tests membership only, and a.example reaches init (:1146) and _read (:1147), never the list. Only the ORDER inside `{calc-1-story,calc-3-stories}` in `init -h` stdout and init's usage-error line, and inside the \"invalid choice ... (choose from ...)\" message on stderr, can differ, and only where the filesystem does not enumerate alphabetically (this APFS clone enumerates them alphabetically, so nothing changed as-is; the difference was measured with the enumeration reversed). Exit status (0/2) and the accepted values are identical in every case. The parser is local to main (aisef2/app/bundle_cli.py:1111-1142) and is read again only by parse_args (:1143) and p.error (:1166, the top-level parser, whose usage carries no description, help or subparser metavar); main is reached only from `aisef bundle` (aisef/cli/parser.py:426-428) and the module's own __main__ (:1198-1199), and no test, validation script, CI step or doc pins or parses this text (the bundle-help tests tests/v2/test_v21_kills3_A23.py:33-40,75-76 and T00a:100-111 assert exit status, `aisef bundle` and the flag name only). Measured at 04706084 on the engine's mutant bytes: exit status, stream, option inventory, argparse's error line and every value handed to init/seal/approve/lint/explain/continue_from/migrate are unchanged (10-test probe; the same probe kills 9/9 non-text control mutants of these statements), and an argparse replica shows 0 non-text differences on Python 3.11.15/3.12.14/3.13.12/3.14.7 at widths 1-1000. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::main, index 62, 'L1084 sorted() -> list()', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class AUDITED, tagged MESSAGE_ONLY, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 381c34b565235660bb03239d4bd55050890a428cad2528325e743110f7dc5fcc (engine mutants() at 04706084, index 62; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:1111-1142 the argparse parser, local to main; read again only by parse_args (:1143) and p.error (:1166, the top-level parser: its usage carries no description, help or subparser metavar)",
+    "aisef/cli/parser.py:426-428 (`aisef bundle`) and aisef2/app/bundle_cli.py:1198-1199 (__main__): the only callers of main",
+    "tests/v2/test_v21_kills3_A23.py:33-40,75-76 and tests/v2/test_v21_kills3_T00a.py:100-111: assert exit status, `aisef bundle` and the flag name only",
+    "git grep of the literal over tests/ validation/ .github/ docs/ README.md aisef/ aisef2/ at 04706084: the definition and audit documents only",
+    "aisef2/app/bundle_cli.py:1146-1147 a.example reaches init and _read, never the choices list; argparse tests membership only"
+   ],
+   "exceptions_checked": [
+    "argparse usage errors (exit 2) and argparse's error line unchanged on the engine mutant: 10-test non-text probe SURVIVES; the same probe kills 9/9 non-text control mutants, each bracketed PASS,PASS,FAIL",
+    "stdout encoding: `approve -h` on an ASCII stdout via python -m aisef2.app.bundle_cli and via aisef.cli.main: SURVIVES",
+    "argparse replica on CPython 3.11.15/3.12.14/3.13.12/3.14.7, widths 1-1000: 0 non-text differences (status, exception, stream, parsed namespace)",
+    "invalid-choice error on stderr: only the order inside '(choose from ...)' can differ; exit 2 in both"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::main",
+   "index": 64,
+   "mutant": "L1115 string 'a new directory' emptied",
+   "class": "AUDITED",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[AUDITED, round v2.3 audit recovery; verify_0 round 2 at 04706084, not refuted by skeptic_0] Emptying help= of init's --out at aisef2/app/bundle_cli.py:1115 removes \"a new directory\" from the `--out OUT` row of `aisef bundle init -h` stdout; required=True and type are unchanged. The refusal \"exists: init writes a new directory and never into one\" (:859, pinned by tests/v2/test_v21_kills_bundle_cli.py:54) is a different string. The parser is local to main (aisef2/app/bundle_cli.py:1111-1142) and is read again only by parse_args (:1143) and p.error (:1166, the top-level parser, whose usage carries no description, help or subparser metavar); main is reached only from `aisef bundle` (aisef/cli/parser.py:426-428) and the module's own __main__ (:1198-1199), and no test, validation script, CI step or doc pins or parses this text (the bundle-help tests tests/v2/test_v21_kills3_A23.py:33-40,75-76 and T00a:100-111 assert exit status, `aisef bundle` and the flag name only). Measured at 04706084 on the engine's mutant bytes: exit status, stream, option inventory, argparse's error line and every value handed to init/seal/approve/lint/explain/continue_from/migrate are unchanged (10-test probe; the same probe kills 9/9 non-text control mutants of these statements), and an argparse replica shows 0 non-text differences on Python 3.11.15/3.12.14/3.13.12/3.14.7 at widths 1-1000. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::main, index 64, 'L1085 string 'a new directory' emptied', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class AUDITED, tagged MESSAGE_ONLY, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 30bab2126ef588d6dca30dd70f889ad6ae3aececf2057995a7eedb8d0863b2d8 (engine mutants() at 04706084, index 64; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:1111-1142 the argparse parser, local to main; read again only by parse_args (:1143) and p.error (:1166, the top-level parser: its usage carries no description, help or subparser metavar)",
+    "aisef/cli/parser.py:426-428 (`aisef bundle`) and aisef2/app/bundle_cli.py:1198-1199 (__main__): the only callers of main",
+    "tests/v2/test_v21_kills3_A23.py:33-40,75-76 and tests/v2/test_v21_kills3_T00a.py:100-111: assert exit status, `aisef bundle` and the flag name only",
+    "git grep of the literal over tests/ validation/ .github/ docs/ README.md aisef/ aisef2/ at 04706084: the definition and audit documents only",
+    "aisef2/app/bundle_cli.py:859 the refusal 'exists: init writes a new directory and never into one' is a different string (pinned by tests/v2/test_v21_kills_bundle_cli.py:54)"
+   ],
+   "exceptions_checked": [
+    "argparse usage errors (exit 2) and argparse's error line unchanged on the engine mutant: 10-test non-text probe SURVIVES; the same probe kills 9/9 non-text control mutants, each bracketed PASS,PASS,FAIL",
+    "stdout encoding: `approve -h` on an ASCII stdout via python -m aisef2.app.bundle_cli and via aisef.cli.main: SURVIVES",
+    "argparse replica on CPython 3.11.15/3.12.14/3.13.12/3.14.7, widths 1-1000: 0 non-text differences (status, exception, stream, parsed namespace)"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::main",
+   "index": 65,
+   "mutant": "L1116 string 'derive every hash and spec id: the bundle, unapproved' emptied",
+   "class": "AUDITED",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[AUDITED, round v2.3 audit recovery; verify_0 round 2 at 04706084, not refuted by skeptic_0] Emptying help= of the seal subparser at aisef2/app/bundle_cli.py:1116 removes \"derive every hash and spec id: the bundle, unapproved\" from the seal row of `aisef bundle -h` stdout only; `seal -h` and all usage lines are unchanged. The parser is local to main (aisef2/app/bundle_cli.py:1111-1142) and is read again only by parse_args (:1143) and p.error (:1166, the top-level parser, whose usage carries no description, help or subparser metavar); main is reached only from `aisef bundle` (aisef/cli/parser.py:426-428) and the module's own __main__ (:1198-1199), and no test, validation script, CI step or doc pins or parses this text (the bundle-help tests tests/v2/test_v21_kills3_A23.py:33-40,75-76 and T00a:100-111 assert exit status, `aisef bundle` and the flag name only). Measured at 04706084 on the engine's mutant bytes: exit status, stream, option inventory, argparse's error line and every value handed to init/seal/approve/lint/explain/continue_from/migrate are unchanged (10-test probe; the same probe kills 9/9 non-text control mutants of these statements), and an argparse replica shows 0 non-text differences on Python 3.11.15/3.12.14/3.13.12/3.14.7 at widths 1-1000. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::main, index 65, 'L1086 string 'derive every hash and spec id: the bundle, unapproved' emptied', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class AUDITED, tagged MESSAGE_ONLY, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 746493df84f152201da1ebc4b4aef6de94989fda55368a92edb5999ad4dfd0ff (engine mutants() at 04706084, index 65; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:1111-1142 the argparse parser, local to main; read again only by parse_args (:1143) and p.error (:1166, the top-level parser: its usage carries no description, help or subparser metavar)",
+    "aisef/cli/parser.py:426-428 (`aisef bundle`) and aisef2/app/bundle_cli.py:1198-1199 (__main__): the only callers of main",
+    "tests/v2/test_v21_kills3_A23.py:33-40,75-76 and tests/v2/test_v21_kills3_T00a.py:100-111: assert exit status, `aisef bundle` and the flag name only",
+    "git grep of the literal over tests/ validation/ .github/ docs/ README.md aisef/ aisef2/ at 04706084: the definition and audit documents only"
+   ],
+   "exceptions_checked": [
+    "argparse usage errors (exit 2) and argparse's error line unchanged on the engine mutant: 10-test non-text probe SURVIVES; the same probe kills 9/9 non-text control mutants, each bracketed PASS,PASS,FAIL",
+    "stdout encoding: `approve -h` on an ASCII stdout via python -m aisef2.app.bundle_cli and via aisef.cli.main: SURVIVES",
+    "argparse replica on CPython 3.11.15/3.12.14/3.13.12/3.14.7, widths 1-1000: 0 non-text differences (status, exception, stream, parsed namespace)"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::main",
+   "index": 66,
+   "mutant": "L1118 string \"the project's repository: HEAD and the requirements document\" emptied",
+   "class": "AUDITED",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[AUDITED, round v2.3 audit recovery; verify_0 round 2 at 04706084, not refuted by skeptic_0] Emptying help= of seal's --repo at aisef2/app/bundle_cli.py:1118 removes \"the project's repository: HEAD and the requirements document\" from the `--repo REPO` row of `aisef bundle seal -h` stdout; the option's value still reaches seal(repo=...) at :1152 unchanged. The parser is local to main (aisef2/app/bundle_cli.py:1111-1142) and is read again only by parse_args (:1143) and p.error (:1166, the top-level parser, whose usage carries no description, help or subparser metavar); main is reached only from `aisef bundle` (aisef/cli/parser.py:426-428) and the module's own __main__ (:1198-1199), and no test, validation script, CI step or doc pins or parses this text (the bundle-help tests tests/v2/test_v21_kills3_A23.py:33-40,75-76 and T00a:100-111 assert exit status, `aisef bundle` and the flag name only). Measured at 04706084 on the engine's mutant bytes: exit status, stream, option inventory, argparse's error line and every value handed to init/seal/approve/lint/explain/continue_from/migrate are unchanged (10-test probe; the same probe kills 9/9 non-text control mutants of these statements), and an argparse replica shows 0 non-text differences on Python 3.11.15/3.12.14/3.13.12/3.14.7 at widths 1-1000. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::main, index 66, 'L1088 string \"the project's repository: HEAD and the requirements document\" emptied', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class AUDITED, tagged MESSAGE_ONLY, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 9469c310cfb5b70545436829c48c092bf6c6f834c9b0b3f9ffc8567530830f64 (engine mutants() at 04706084, index 66; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:1111-1142 the argparse parser, local to main; read again only by parse_args (:1143) and p.error (:1166, the top-level parser: its usage carries no description, help or subparser metavar)",
+    "aisef/cli/parser.py:426-428 (`aisef bundle`) and aisef2/app/bundle_cli.py:1198-1199 (__main__): the only callers of main",
+    "tests/v2/test_v21_kills3_A23.py:33-40,75-76 and tests/v2/test_v21_kills3_T00a.py:100-111: assert exit status, `aisef bundle` and the flag name only",
+    "git grep of the literal over tests/ validation/ .github/ docs/ README.md aisef/ aisef2/ at 04706084: the definition and audit documents only",
+    "aisef2/app/bundle_cli.py:1152 seal(repo=...) reads the parsed value, not the help"
+   ],
+   "exceptions_checked": [
+    "argparse usage errors (exit 2) and argparse's error line unchanged on the engine mutant: 10-test non-text probe SURVIVES; the same probe kills 9/9 non-text control mutants, each bracketed PASS,PASS,FAIL",
+    "stdout encoding: `approve -h` on an ASCII stdout via python -m aisef2.app.bundle_cli and via aisef.cli.main: SURVIVES",
+    "argparse replica on CPython 3.11.15/3.12.14/3.13.12/3.14.7, widths 1-1000: 0 non-text differences (status, exception, stream, parsed namespace)"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::main",
+   "index": 67,
+   "mutant": "L1120 string 'an earlier bundle whose still-binding approvals stay, those of a contract a declared capability change evaluates differently excepted (named in the report)' emptied",
+   "class": "AUDITED",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[AUDITED, round v2.3 audit recovery; verify_0 round 2 at 04706084, not refuted by skeptic_0] Emptying help= of seal's --keep-approvals-from at aisef2/app/bundle_cli.py:1119-1121 removes \"an earlier bundle whose still-binding approvals stay, ... (named in the report)\" from that option's row in `aisef bundle seal -h` stdout; the behaviour it describes (:1150-1153, exposure_of/seal) reads the parsed path, not the text. The parser is local to main (aisef2/app/bundle_cli.py:1111-1142) and is read again only by parse_args (:1143) and p.error (:1166, the top-level parser, whose usage carries no description, help or subparser metavar); main is reached only from `aisef bundle` (aisef/cli/parser.py:426-428) and the module's own __main__ (:1198-1199), and no test, validation script, CI step or doc pins or parses this text (the bundle-help tests tests/v2/test_v21_kills3_A23.py:33-40,75-76 and T00a:100-111 assert exit status, `aisef bundle` and the flag name only). Measured at 04706084 on the engine's mutant bytes: exit status, stream, option inventory, argparse's error line and every value handed to init/seal/approve/lint/explain/continue_from/migrate are unchanged (10-test probe; the same probe kills 9/9 non-text control mutants of these statements), and an argparse replica shows 0 non-text differences on Python 3.11.15/3.12.14/3.13.12/3.14.7 at widths 1-1000. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::main, index 67, 'L1090 string 'an earlier bundle whose still-binding approvals stay, those of a contract a declared capability change evaluates differently excepted (named in the report)' emptied', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class AUDITED, tagged MESSAGE_ONLY, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 0a396f82e723194a32bf244af53396495d678c62023d21e9f99f0eae89eac4f1 (engine mutants() at 04706084, index 67; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:1111-1142 the argparse parser, local to main; read again only by parse_args (:1143) and p.error (:1166, the top-level parser: its usage carries no description, help or subparser metavar)",
+    "aisef/cli/parser.py:426-428 (`aisef bundle`) and aisef2/app/bundle_cli.py:1198-1199 (__main__): the only callers of main",
+    "tests/v2/test_v21_kills3_A23.py:33-40,75-76 and tests/v2/test_v21_kills3_T00a.py:100-111: assert exit status, `aisef bundle` and the flag name only",
+    "git grep of the literal over tests/ validation/ .github/ docs/ README.md aisef/ aisef2/ at 04706084: the definition and audit documents only",
+    "aisef2/app/bundle_cli.py:1150-1153 exposure_of/seal read the parsed path, not the help"
+   ],
+   "exceptions_checked": [
+    "argparse usage errors (exit 2) and argparse's error line unchanged on the engine mutant: 10-test non-text probe SURVIVES; the same probe kills 9/9 non-text control mutants, each bracketed PASS,PASS,FAIL",
+    "stdout encoding: `approve -h` on an ASCII stdout via python -m aisef2.app.bundle_cli and via aisef.cli.main: SURVIVES",
+    "argparse replica on CPython 3.11.15/3.12.14/3.13.12/3.14.7, widths 1-1000: 0 non-text differences (status, exception, stream, parsed namespace)"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::main",
+   "index": 69,
+   "mutant": "L1123 string 'approve one contract as a named human' emptied",
+   "class": "AUDITED",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[AUDITED, round v2.3 audit recovery; verify_0 round 2 at 04706084, not refuted by skeptic_0] Emptying help= of the approve subparser at aisef2/app/bundle_cli.py:1123 removes \"approve one contract as a named human\" from the approve row of `aisef bundle -h` stdout only. The parser is local to main (aisef2/app/bundle_cli.py:1111-1142) and is read again only by parse_args (:1143) and p.error (:1166, the top-level parser, whose usage carries no description, help or subparser metavar); main is reached only from `aisef bundle` (aisef/cli/parser.py:426-428) and the module's own __main__ (:1198-1199), and no test, validation script, CI step or doc pins or parses this text (the bundle-help tests tests/v2/test_v21_kills3_A23.py:33-40,75-76 and T00a:100-111 assert exit status, `aisef bundle` and the flag name only). Measured at 04706084 on the engine's mutant bytes: exit status, stream, option inventory, argparse's error line and every value handed to init/seal/approve/lint/explain/continue_from/migrate are unchanged (10-test probe; the same probe kills 9/9 non-text control mutants of these statements), and an argparse replica shows 0 non-text differences on Python 3.11.15/3.12.14/3.13.12/3.14.7 at widths 1-1000. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::main, index 69, 'L1093 string 'approve one contract as a named human' emptied', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class AUDITED, tagged MESSAGE_ONLY, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 460831bc439c72c8d6078947c95ca22fe251afad6e99bf48ad53d2a0cb2f9ae1 (engine mutants() at 04706084, index 69; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:1111-1142 the argparse parser, local to main; read again only by parse_args (:1143) and p.error (:1166, the top-level parser: its usage carries no description, help or subparser metavar)",
+    "aisef/cli/parser.py:426-428 (`aisef bundle`) and aisef2/app/bundle_cli.py:1198-1199 (__main__): the only callers of main",
+    "tests/v2/test_v21_kills3_A23.py:33-40,75-76 and tests/v2/test_v21_kills3_T00a.py:100-111: assert exit status, `aisef bundle` and the flag name only",
+    "git grep of the literal over tests/ validation/ .github/ docs/ README.md aisef/ aisef2/ at 04706084: the definition and audit documents only"
+   ],
+   "exceptions_checked": [
+    "argparse usage errors (exit 2) and argparse's error line unchanged on the engine mutant: 10-test non-text probe SURVIVES; the same probe kills 9/9 non-text control mutants, each bracketed PASS,PASS,FAIL",
+    "stdout encoding: `approve -h` on an ASCII stdout via python -m aisef2.app.bundle_cli and via aisef.cli.main: SURVIVES",
+    "argparse replica on CPython 3.11.15/3.12.14/3.13.12/3.14.7, widths 1-1000: 0 non-text differences (status, exception, stream, parsed namespace)"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::main",
+   "index": 75,
+   "mutant": "L1128 string 'approvals, admission, calibration, clause coverage' emptied",
+   "class": "AUDITED",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[AUDITED, round v2.3 audit recovery; verify_0 round 2 at 04706084, not refuted by skeptic_0] Emptying the lint text at aisef2/app/bundle_cli.py:1128 (used only as help= at :1129; dispatch is by `name`, :1172) removes \"approvals, admission, calibration, clause coverage\" from the lint row of `aisef bundle -h` stdout only. The parser is local to main (aisef2/app/bundle_cli.py:1111-1142) and is read again only by parse_args (:1143) and p.error (:1166, the top-level parser, whose usage carries no description, help or subparser metavar); main is reached only from `aisef bundle` (aisef/cli/parser.py:426-428) and the module's own __main__ (:1198-1199), and no test, validation script, CI step or doc pins or parses this text (the bundle-help tests tests/v2/test_v21_kills3_A23.py:33-40,75-76 and T00a:100-111 assert exit status, `aisef bundle` and the flag name only). Measured at 04706084 on the engine's mutant bytes: exit status, stream, option inventory, argparse's error line and every value handed to init/seal/approve/lint/explain/continue_from/migrate are unchanged (10-test probe; the same probe kills 9/9 non-text control mutants of these statements), and an argparse replica shows 0 non-text differences on Python 3.11.15/3.12.14/3.13.12/3.14.7 at widths 1-1000. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::main, index 75, 'L1098 string 'approvals, admission, calibration, clause coverage' emptied', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class AUDITED, tagged MESSAGE_ONLY, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 32a804c174a6b9bcf020b9aea5cd359c5adcb53460d97948c01b69805869022b (engine mutants() at 04706084, index 75; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:1111-1142 the argparse parser, local to main; read again only by parse_args (:1143) and p.error (:1166, the top-level parser: its usage carries no description, help or subparser metavar)",
+    "aisef/cli/parser.py:426-428 (`aisef bundle`) and aisef2/app/bundle_cli.py:1198-1199 (__main__): the only callers of main",
+    "tests/v2/test_v21_kills3_A23.py:33-40,75-76 and tests/v2/test_v21_kills3_T00a.py:100-111: assert exit status, `aisef bundle` and the flag name only",
+    "git grep of the literal over tests/ validation/ .github/ docs/ README.md aisef/ aisef2/ at 04706084: the definition and audit documents only",
+    "aisef2/app/bundle_cli.py:1129 the text's only use (help=); dispatch is by name (:1172)"
+   ],
+   "exceptions_checked": [
+    "argparse usage errors (exit 2) and argparse's error line unchanged on the engine mutant: 10-test non-text probe SURVIVES; the same probe kills 9/9 non-text control mutants, each bracketed PASS,PASS,FAIL",
+    "stdout encoding: `approve -h` on an ASCII stdout via python -m aisef2.app.bundle_cli and via aisef.cli.main: SURVIVES",
+    "argparse replica on CPython 3.11.15/3.12.14/3.13.12/3.14.7, widths 1-1000: 0 non-text differences (status, exception, stream, parsed namespace)"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::main",
+   "index": 77,
+   "mutant": "L1128 string 'each criterion, plainly' emptied",
+   "class": "AUDITED",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[AUDITED, round v2.3 audit recovery; verify_0 round 2 at 04706084, not refuted by skeptic_0] Emptying the explain text at aisef2/app/bundle_cli.py:1128 (used only as help= at :1129; dispatch is by `name`, :1172) removes \"each criterion, plainly\" from the explain row of `aisef bundle -h` stdout only. The parser is local to main (aisef2/app/bundle_cli.py:1111-1142) and is read again only by parse_args (:1143) and p.error (:1166, the top-level parser, whose usage carries no description, help or subparser metavar); main is reached only from `aisef bundle` (aisef/cli/parser.py:426-428) and the module's own __main__ (:1198-1199), and no test, validation script, CI step or doc pins or parses this text (the bundle-help tests tests/v2/test_v21_kills3_A23.py:33-40,75-76 and T00a:100-111 assert exit status, `aisef bundle` and the flag name only). Measured at 04706084 on the engine's mutant bytes: exit status, stream, option inventory, argparse's error line and every value handed to init/seal/approve/lint/explain/continue_from/migrate are unchanged (10-test probe; the same probe kills 9/9 non-text control mutants of these statements), and an argparse replica shows 0 non-text differences on Python 3.11.15/3.12.14/3.13.12/3.14.7 at widths 1-1000. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::main, index 77, 'L1098 string 'each criterion, plainly' emptied', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class AUDITED, tagged MESSAGE_ONLY, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 848ec61818adc7d8b8191c40b60c506ede666a5bc644fbf9301e418f8961e562 (engine mutants() at 04706084, index 77; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:1111-1142 the argparse parser, local to main; read again only by parse_args (:1143) and p.error (:1166, the top-level parser: its usage carries no description, help or subparser metavar)",
+    "aisef/cli/parser.py:426-428 (`aisef bundle`) and aisef2/app/bundle_cli.py:1198-1199 (__main__): the only callers of main",
+    "tests/v2/test_v21_kills3_A23.py:33-40,75-76 and tests/v2/test_v21_kills3_T00a.py:100-111: assert exit status, `aisef bundle` and the flag name only",
+    "git grep of the literal over tests/ validation/ .github/ docs/ README.md aisef/ aisef2/ at 04706084: the definition and audit documents only",
+    "aisef2/app/bundle_cli.py:1129 the text's only use (help=); dispatch is by name (:1172)"
+   ],
+   "exceptions_checked": [
+    "argparse usage errors (exit 2) and argparse's error line unchanged on the engine mutant: 10-test non-text probe SURVIVES; the same probe kills 9/9 non-text control mutants, each bracketed PASS,PASS,FAIL",
+    "stdout encoding: `approve -h` on an ASCII stdout via python -m aisef2.app.bundle_cli and via aisef.cli.main: SURVIVES",
+    "argparse replica on CPython 3.11.15/3.12.14/3.13.12/3.14.7, widths 1-1000: 0 non-text differences (status, exception, stream, parsed namespace)"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::main",
+   "index": 79,
+   "mutant": "L1130 string 'the stories a run did not commit, from what it did commit' emptied",
+   "class": "AUDITED",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[AUDITED, round v2.3 audit recovery; verify_0 round 2 at 04706084, not refuted by skeptic_0] Emptying help= of the continue subparser at aisef2/app/bundle_cli.py:1130 removes \"the stories a run did not commit, from what it did commit\" from the continue row of `aisef bundle -h` stdout only. The parser is local to main (aisef2/app/bundle_cli.py:1111-1142) and is read again only by parse_args (:1143) and p.error (:1166, the top-level parser, whose usage carries no description, help or subparser metavar); main is reached only from `aisef bundle` (aisef/cli/parser.py:426-428) and the module's own __main__ (:1198-1199), and no test, validation script, CI step or doc pins or parses this text (the bundle-help tests tests/v2/test_v21_kills3_A23.py:33-40,75-76 and T00a:100-111 assert exit status, `aisef bundle` and the flag name only). Measured at 04706084 on the engine's mutant bytes: exit status, stream, option inventory, argparse's error line and every value handed to init/seal/approve/lint/explain/continue_from/migrate are unchanged (10-test probe; the same probe kills 9/9 non-text control mutants of these statements), and an argparse replica shows 0 non-text differences on Python 3.11.15/3.12.14/3.13.12/3.14.7 at widths 1-1000. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::main, index 79, 'L1100 string 'the stories a run did not commit, from what it did commit' emptied', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class AUDITED, tagged MESSAGE_ONLY, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 6b720b726f7f524fe90365a2e6be7008e2f3d24959490f13f17c1cf5b6f65573 (engine mutants() at 04706084, index 79; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:1111-1142 the argparse parser, local to main; read again only by parse_args (:1143) and p.error (:1166, the top-level parser: its usage carries no description, help or subparser metavar)",
+    "aisef/cli/parser.py:426-428 (`aisef bundle`) and aisef2/app/bundle_cli.py:1198-1199 (__main__): the only callers of main",
+    "tests/v2/test_v21_kills3_A23.py:33-40,75-76 and tests/v2/test_v21_kills3_T00a.py:100-111: assert exit status, `aisef bundle` and the flag name only",
+    "git grep of the literal over tests/ validation/ .github/ docs/ README.md aisef/ aisef2/ at 04706084: the definition and audit documents only"
+   ],
+   "exceptions_checked": [
+    "argparse usage errors (exit 2) and argparse's error line unchanged on the engine mutant: 10-test non-text probe SURVIVES; the same probe kills 9/9 non-text control mutants, each bracketed PASS,PASS,FAIL",
+    "stdout encoding: `approve -h` on an ASCII stdout via python -m aisef2.app.bundle_cli and via aisef.cli.main: SURVIVES",
+    "argparse replica on CPython 3.11.15/3.12.14/3.13.12/3.14.7, widths 1-1000: 0 non-text differences (status, exception, stream, parsed namespace)"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::main",
+   "index": 83,
+   "mutant": "L1135 string 'continue although main holds commits no journaled operation identifies (they are left out)' emptied",
+   "class": "AUDITED",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[AUDITED, round v2.3 audit recovery; verify_0 round 2 at 04706084, not refuted by skeptic_0] Emptying help= of continue's --leave-out-unidentified at aisef2/app/bundle_cli.py:1134-1135 removes \"continue although main holds commits no journaled operation identifies (they are left out)\" from that row of `aisef bundle continue -h` stdout; action='store_true' and dest (read at :1167) are unchanged. The parser is local to main (aisef2/app/bundle_cli.py:1111-1142) and is read again only by parse_args (:1143) and p.error (:1166, the top-level parser, whose usage carries no description, help or subparser metavar); main is reached only from `aisef bundle` (aisef/cli/parser.py:426-428) and the module's own __main__ (:1198-1199), and no test, validation script, CI step or doc pins or parses this text (the bundle-help tests tests/v2/test_v21_kills3_A23.py:33-40,75-76 and T00a:100-111 assert exit status, `aisef bundle` and the flag name only). Measured at 04706084 on the engine's mutant bytes: exit status, stream, option inventory, argparse's error line and every value handed to init/seal/approve/lint/explain/continue_from/migrate are unchanged (10-test probe; the same probe kills 9/9 non-text control mutants of these statements), and an argparse replica shows 0 non-text differences on Python 3.11.15/3.12.14/3.13.12/3.14.7 at widths 1-1000. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::main, index 83, 'L1105 string 'continue although main holds commits no journaled operation identifies (they are left out)' emptied', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class AUDITED, tagged MESSAGE_ONLY, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 b44e804591bb7218e036ce7ac9335aadec41fd61471dfe1d4032124d9625b3d7 (engine mutants() at 04706084, index 83; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:1111-1142 the argparse parser, local to main; read again only by parse_args (:1143) and p.error (:1166, the top-level parser: its usage carries no description, help or subparser metavar)",
+    "aisef/cli/parser.py:426-428 (`aisef bundle`) and aisef2/app/bundle_cli.py:1198-1199 (__main__): the only callers of main",
+    "tests/v2/test_v21_kills3_A23.py:33-40,75-76 and tests/v2/test_v21_kills3_T00a.py:100-111: assert exit status, `aisef bundle` and the flag name only",
+    "git grep of the literal over tests/ validation/ .github/ docs/ README.md aisef/ aisef2/ at 04706084: the definition and audit documents only",
+    "aisef2/app/bundle_cli.py:1167 reads dest; action='store_true' unchanged"
+   ],
+   "exceptions_checked": [
+    "argparse usage errors (exit 2) and argparse's error line unchanged on the engine mutant: 10-test non-text probe SURVIVES; the same probe kills 9/9 non-text control mutants, each bracketed PASS,PASS,FAIL",
+    "stdout encoding: `approve -h` on an ASCII stdout via python -m aisef2.app.bundle_cli and via aisef.cli.main: SURVIVES",
+    "argparse replica on CPython 3.11.15/3.12.14/3.13.12/3.14.7, widths 1-1000: 0 non-text differences (status, exception, stream, parsed namespace)"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::main",
+   "index": 84,
+   "mutant": "L1136 string 'SHA256' emptied",
+   "class": "AUDITED",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[AUDITED, round v2.3 audit recovery; verify_0 round 2 at 04706084, not refuted by skeptic_0] Emptying metavar= of continue's --expect-anchor at aisef2/app/bundle_cli.py:1136 changes `[--expect-anchor SHA256]` to `[--expect-anchor ]` (3.13/3.14; `[--expect-anchor]` on 3.11/3.12) and the row label `--expect-anchor SHA256` to `--expect-anchor` in `aisef bundle continue -h` stdout and in the usage line argparse prints on stderr for a continue usage error. dest comes from the option string (expect_anchor, read at :1165/:1168), argparse names the option string in its errors (\"argument --expect-anchor: expected one argument\"), and the non-hex refusal (:1165-1166) is raised on the top-level parser; no usage-wrapping failure at any width on 3.11-3.14. The parser is local to main (aisef2/app/bundle_cli.py:1111-1142) and is read again only by parse_args (:1143) and p.error (:1166, the top-level parser, whose usage carries no description, help or subparser metavar); main is reached only from `aisef bundle` (aisef/cli/parser.py:426-428) and the module's own __main__ (:1198-1199), and no test, validation script, CI step or doc pins or parses this text (the bundle-help tests tests/v2/test_v21_kills3_A23.py:33-40,75-76 and T00a:100-111 assert exit status, `aisef bundle` and the flag name only). Measured at 04706084 on the engine's mutant bytes: exit status, stream, option inventory, argparse's error line and every value handed to init/seal/approve/lint/explain/continue_from/migrate are unchanged (10-test probe; the same probe kills 9/9 non-text control mutants of these statements), and an argparse replica shows 0 non-text differences on Python 3.11.15/3.12.14/3.13.12/3.14.7 at widths 1-1000. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::main, index 84, 'L1106 string 'SHA256' emptied', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class AUDITED, tagged MESSAGE_ONLY, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 b09230976b90577e502fe6f601fd6da93091fcad8bfac9d951ef4ab0856b326e (engine mutants() at 04706084, index 84; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:1111-1142 the argparse parser, local to main; read again only by parse_args (:1143) and p.error (:1166, the top-level parser: its usage carries no description, help or subparser metavar)",
+    "aisef/cli/parser.py:426-428 (`aisef bundle`) and aisef2/app/bundle_cli.py:1198-1199 (__main__): the only callers of main",
+    "tests/v2/test_v21_kills3_A23.py:33-40,75-76 and tests/v2/test_v21_kills3_T00a.py:100-111: assert exit status, `aisef bundle` and the flag name only",
+    "git grep of the literal over tests/ validation/ .github/ docs/ README.md aisef/ aisef2/ at 04706084: the definition and audit documents only",
+    "aisef2/app/bundle_cli.py:1165-1168 dest expect_anchor comes from the option string; argparse names the option string in its errors; the non-hex refusal is raised on the top-level parser"
+   ],
+   "exceptions_checked": [
+    "argparse usage errors (exit 2) and argparse's error line unchanged on the engine mutant: 10-test non-text probe SURVIVES; the same probe kills 9/9 non-text control mutants, each bracketed PASS,PASS,FAIL",
+    "stdout encoding: `approve -h` on an ASCII stdout via python -m aisef2.app.bundle_cli and via aisef.cli.main: SURVIVES",
+    "argparse replica on CPython 3.11.15/3.12.14/3.13.12/3.14.7, widths 1-1000: 0 non-text differences (status, exception, stream, parsed namespace)",
+    "no usage-wrapping failure at any width on 3.11-3.14; `[--expect-anchor ]` (3.13/3.14) vs `[--expect-anchor]` (3.11/3.12) is text only"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::main",
+   "index": 85,
+   "mutant": "L1137 string 'the evidence anchor the run printed, kept outside the run directory: refused when the run cannot show it (without it a continuation proves consistency, not authenticity)' emptied",
+   "class": "AUDITED",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[AUDITED, round v2.3 audit recovery; verify_0 round 2 at 04706084, not refuted by skeptic_0] Emptying help= of continue's --expect-anchor at aisef2/app/bundle_cli.py:1137-1138 removes \"the evidence anchor the run printed, kept outside the run directory: refused when ... not authenticity)\" from that row of `aisef bundle continue -h` stdout; the 64-hex check (:1165-1166) and expect_anchor= (:1168) do not read it. The parser is local to main (aisef2/app/bundle_cli.py:1111-1142) and is read again only by parse_args (:1143) and p.error (:1166, the top-level parser, whose usage carries no description, help or subparser metavar); main is reached only from `aisef bundle` (aisef/cli/parser.py:426-428) and the module's own __main__ (:1198-1199), and no test, validation script, CI step or doc pins or parses this text (the bundle-help tests tests/v2/test_v21_kills3_A23.py:33-40,75-76 and T00a:100-111 assert exit status, `aisef bundle` and the flag name only). Measured at 04706084 on the engine's mutant bytes: exit status, stream, option inventory, argparse's error line and every value handed to init/seal/approve/lint/explain/continue_from/migrate are unchanged (10-test probe; the same probe kills 9/9 non-text control mutants of these statements), and an argparse replica shows 0 non-text differences on Python 3.11.15/3.12.14/3.13.12/3.14.7 at widths 1-1000. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::main, index 85, 'L1107 string 'the evidence anchor the run printed, kept outside the run directory: refused when the run cannot show it (without it a continuation proves consistency, not authenticity)' emptied', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class AUDITED, tagged MESSAGE_ONLY, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 6c35cace64fa561e950ca23275f8099778c1773ee795ec6d9982aa3fc7871520 (engine mutants() at 04706084, index 85; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:1111-1142 the argparse parser, local to main; read again only by parse_args (:1143) and p.error (:1166, the top-level parser: its usage carries no description, help or subparser metavar)",
+    "aisef/cli/parser.py:426-428 (`aisef bundle`) and aisef2/app/bundle_cli.py:1198-1199 (__main__): the only callers of main",
+    "tests/v2/test_v21_kills3_A23.py:33-40,75-76 and tests/v2/test_v21_kills3_T00a.py:100-111: assert exit status, `aisef bundle` and the flag name only",
+    "git grep of the literal over tests/ validation/ .github/ docs/ README.md aisef/ aisef2/ at 04706084: the definition and audit documents only",
+    "aisef2/app/bundle_cli.py:1165-1166 the 64-hex check and :1168 expect_anchor= do not read the help"
+   ],
+   "exceptions_checked": [
+    "argparse usage errors (exit 2) and argparse's error line unchanged on the engine mutant: 10-test non-text probe SURVIVES; the same probe kills 9/9 non-text control mutants, each bracketed PASS,PASS,FAIL",
+    "stdout encoding: `approve -h` on an ASCII stdout via python -m aisef2.app.bundle_cli and via aisef.cli.main: SURVIVES",
+    "argparse replica on CPython 3.11.15/3.12.14/3.13.12/3.14.7, widths 1-1000: 0 non-text differences (status, exception, stream, parsed namespace)"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::main",
+   "index": 86,
+   "mutant": "L1139 string \"re-bind an earlier release's bundle to this release's spec ids; the approvals of a contract a declared capability change evaluates differently are withheld\" emptied",
+   "class": "AUDITED",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[AUDITED, round v2.3 audit recovery; verify_0 round 2 at 04706084, not refuted by skeptic_0] Emptying help= of the migrate subparser at aisef2/app/bundle_cli.py:1139-1140 removes \"re-bind an earlier release's bundle to this release's spec ids; ... are withheld\" from the migrate row of `aisef bundle -h` stdout only; migrate is reached by exclusion (:1179-1181), not by this text. The parser is local to main (aisef2/app/bundle_cli.py:1111-1142) and is read again only by parse_args (:1143) and p.error (:1166, the top-level parser, whose usage carries no description, help or subparser metavar); main is reached only from `aisef bundle` (aisef/cli/parser.py:426-428) and the module's own __main__ (:1198-1199), and no test, validation script, CI step or doc pins or parses this text (the bundle-help tests tests/v2/test_v21_kills3_A23.py:33-40,75-76 and T00a:100-111 assert exit status, `aisef bundle` and the flag name only). Measured at 04706084 on the engine's mutant bytes: exit status, stream, option inventory, argparse's error line and every value handed to init/seal/approve/lint/explain/continue_from/migrate are unchanged (10-test probe; the same probe kills 9/9 non-text control mutants of these statements), and an argparse replica shows 0 non-text differences on Python 3.11.15/3.12.14/3.13.12/3.14.7 at widths 1-1000. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::main, index 86, 'L1109 string \"re-bind an earlier release's bundle to this release's spec ids; the approvals of a contract a declared capability change evaluates differently are withheld\" emptied', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class AUDITED, tagged MESSAGE_ONLY, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 b75a4ff1e87f0726a7053cdae160b597321fb54ab36f49e1b7115dbd410e4bd8 (engine mutants() at 04706084, index 86; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:1111-1142 the argparse parser, local to main; read again only by parse_args (:1143) and p.error (:1166, the top-level parser: its usage carries no description, help or subparser metavar)",
+    "aisef/cli/parser.py:426-428 (`aisef bundle`) and aisef2/app/bundle_cli.py:1198-1199 (__main__): the only callers of main",
+    "tests/v2/test_v21_kills3_A23.py:33-40,75-76 and tests/v2/test_v21_kills3_T00a.py:100-111: assert exit status, `aisef bundle` and the flag name only",
+    "git grep of the literal over tests/ validation/ .github/ docs/ README.md aisef/ aisef2/ at 04706084: the definition and audit documents only",
+    "aisef2/app/bundle_cli.py:1179-1181 migrate is reached by exclusion, not by this text"
+   ],
+   "exceptions_checked": [
+    "argparse usage errors (exit 2) and argparse's error line unchanged on the engine mutant: 10-test non-text probe SURVIVES; the same probe kills 9/9 non-text control mutants, each bracketed PASS,PASS,FAIL",
+    "stdout encoding: `approve -h` on an ASCII stdout via python -m aisef2.app.bundle_cli and via aisef.cli.main: SURVIVES",
+    "argparse replica on CPython 3.11.15/3.12.14/3.13.12/3.14.7, widths 1-1000: 0 non-text differences (status, exception, stream, parsed namespace)"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::main",
+   "index": 88,
+   "mutant": "L1142 string 'the migrated bundle (a new file; never the input)' emptied",
+   "class": "AUDITED",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[AUDITED, round v2.3 audit recovery; verify_0 round 2 at 04706084, not refuted by skeptic_0] Emptying help= of migrate's --out at aisef2/app/bundle_cli.py:1142 removes \"the migrated bundle (a new file; never the input)\" from the `--out OUT` row of `aisef bundle migrate -h` stdout; required=True and type are unchanged, and the refusal \"exists: migrate writes a new file and never overwrites one\" (:1180) is a different string. The parser is local to main (aisef2/app/bundle_cli.py:1111-1142) and is read again only by parse_args (:1143) and p.error (:1166, the top-level parser, whose usage carries no description, help or subparser metavar); main is reached only from `aisef bundle` (aisef/cli/parser.py:426-428) and the module's own __main__ (:1198-1199), and no test, validation script, CI step or doc pins or parses this text (the bundle-help tests tests/v2/test_v21_kills3_A23.py:33-40,75-76 and T00a:100-111 assert exit status, `aisef bundle` and the flag name only). Measured at 04706084 on the engine's mutant bytes: exit status, stream, option inventory, argparse's error line and every value handed to init/seal/approve/lint/explain/continue_from/migrate are unchanged (10-test probe; the same probe kills 9/9 non-text control mutants of these statements), and an argparse replica shows 0 non-text differences on Python 3.11.15/3.12.14/3.13.12/3.14.7 at widths 1-1000. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::main, index 88, 'L1112 string 'the migrated bundle (a new file; never the input)' emptied', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class AUDITED, tagged MESSAGE_ONLY, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 42d553c018f0640f97d8488615fcd91ef4837444b49c5fd7c65e22d40906f931 (engine mutants() at 04706084, index 88; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:1111-1142 the argparse parser, local to main; read again only by parse_args (:1143) and p.error (:1166, the top-level parser: its usage carries no description, help or subparser metavar)",
+    "aisef/cli/parser.py:426-428 (`aisef bundle`) and aisef2/app/bundle_cli.py:1198-1199 (__main__): the only callers of main",
+    "tests/v2/test_v21_kills3_A23.py:33-40,75-76 and tests/v2/test_v21_kills3_T00a.py:100-111: assert exit status, `aisef bundle` and the flag name only",
+    "git grep of the literal over tests/ validation/ .github/ docs/ README.md aisef/ aisef2/ at 04706084: the definition and audit documents only",
+    "aisef2/app/bundle_cli.py:1180 the refusal 'exists: migrate writes a new file and never overwrites one' is a different string"
+   ],
+   "exceptions_checked": [
+    "argparse usage errors (exit 2) and argparse's error line unchanged on the engine mutant: 10-test non-text probe SURVIVES; the same probe kills 9/9 non-text control mutants, each bracketed PASS,PASS,FAIL",
+    "stdout encoding: `approve -h` on an ASCII stdout via python -m aisef2.app.bundle_cli and via aisef.cli.main: SURVIVES",
+    "argparse replica on CPython 3.11.15/3.12.14/3.13.12/3.14.7, widths 1-1000: 0 non-text differences (status, exception, stream, parsed namespace)"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::_declared",
+   "index": 18,
+   "mutant": "L240 returns None",
+   "class": "EQUIVALENT",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[EQUIVALENT, round v2.3 audit recovery; verify_1 round 2 at 04706084, not refuted by skeptic_1] bundle_cli.py:240 is the first `return False` of `well_formed` (def :237), a closure local to `_declared` (:224) that is never returned or stored; its only use is :246 `all(well_formed(sel) for sel in rec[\"affects\"])`. all() reads truthiness only, so None and False give the same result and the same short-circuit for every selector of every input on every interpreter (`all` is the builtin: bundle_cli.py binds no `all` and has no star import). The single caller `_assess` (:279) therefore sees the same rec-or-None; no input of any kind tells the mutant apart. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::_declared, index 18, 'L210 returns None', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class EQUIVALENT, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 9cb2c7ecad722aee72cbe848bccee0f22116ba145dccdff99dd78fcdd6a01b8f (engine mutants() at 04706084, index 18; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:246 all(well_formed(sel) for sel in rec['affects']): the only use of well_formed (def :237, a closure local to _declared :224, never returned or stored)",
+    "aisef2/app/bundle_cli.py:279 _assess, the single caller of _declared (tests `rec is None`)",
+    "git grep well_formed over aisef2/ aisef/ tests/ validation/: def :237 and the all() at :246 only",
+    "aisef2/app/bundle_cli.py imports :86-107 and module body: no rebinding of all/None/False"
+   ],
+   "exceptions_checked": [
+    "all() reads truthiness only: None and False give the same result and the same short-circuit; no exception path reads the value",
+    "64 JSON-domain _declared variants (verifier's temporary test_av1r2_domain.py): mutdiag SURVIVES, null green twice"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::_declared",
+   "index": 20,
+   "mutant": "L242 returns None",
+   "class": "EQUIVALENT",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[EQUIVALENT, round v2.3 audit recovery; verify_1 round 2 at 04706084, not refuted by skeptic_1] bundle_cli.py:242 is the second `return False` of the same closure `well_formed` (:237-244: a selector whose when/before/after/ref is not a non-empty string). As for :240, the value is consumed only by all() at :246, which treats None exactly as False (same result, same short-circuit); the closure never escapes `_declared` (:224), whose one caller `_assess` (:279) tests `rec is None`. No input of any kind distinguishes it. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::_declared, index 20, 'L212 returns None', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class EQUIVALENT, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 45a463cb4ac83c4dcc6efd0e44dead928493557ab0177e3b3fd0d504e1347586 (engine mutants() at 04706084, index 20; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:246 all(...): the only use of well_formed (:237-244, closure local to _declared :224)",
+    "aisef2/app/bundle_cli.py:279 _assess, the single caller of _declared (tests `rec is None`)",
+    "git grep well_formed over aisef2/ aisef/ tests/ validation/: def :237 and the all() at :246 only"
+   ],
+   "exceptions_checked": [
+    "all() treats None exactly as False (same result, same short-circuit); no exception path reads the value",
+    "golden variants dict(ok, when=''), dict(ok, when=5), dict(ok, ref='') reach :242: mutdiag SURVIVES"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::_read",
+   "index": 2,
+   "mutant": "L1092 element 1 dropped",
+   "class": "EQUIVALENT",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[EQUIVALENT, round v2.3 audit recovery; verify_1 round 2 at 04706084, not refuted by skeptic_1] bundle_cli.py:1092 drops UnicodeDecodeError from `except (OSError, UnicodeDecodeError, ValueError)` in `_read` (:1089-1093). UnicodeDecodeError subclasses UnicodeError and so ValueError in every CPython, and none of the three names is rebound in bundle_cli.py, so `(OSError, ValueError)` catches exactly the same exception instances; the handler (:1093) reads only type(e).__name__ and chains `from e`, so the BundleError's text, type and cause are identical. Holds for any path object and any exception raised, through every caller (:855, :1147, :1150, :1152, :1159, :1167, :1173, :1181). | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::_read, index 2, 'L1062 element 1 dropped', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class EQUIVALENT, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 d0028ee9bb34ba3d53087c326a9dcf65203e9a7c2b9e7f5e0cccc0bccde3a439 (engine mutants() at 04706084, index 2; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:1089-1093 _read; the handler (:1093) reads only type(e).__name__ and chains `from e`",
+    "callers of _read: aisef2/app/bundle_cli.py:855, :1147, :1150, :1152, :1159, :1167, :1173, :1181"
+   ],
+   "exceptions_checked": [
+    "UnicodeDecodeError -> UnicodeError -> ValueError (builtin MRO): (OSError, ValueError) catches exactly the same instances; none of the three names is rebound in bundle_cli.py",
+    "golden: _read on valid, invalid-UTF-8, invalid JSON, empty, NaN, 100k-deep, BOM, missing, directory; `aisef bundle lint` on invalid UTF-8 / invalid JSON / non-bundle: mutdiag SURVIVES"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::coverage",
+   "index": 11,
+   "mutant": "L745 string 'clause -> criteria. Every clause of a bundle that loads is a string; one that is not (a missing one beside\\n        \"1.1\", a number, a list: `load` refuses it and lint says so) must not make this report unprintable, so it is\\n        keyed as it is while the keys hash and order (json.dumps(sort_keys=True) orders them), else by its JSON text.' emptied",
+   "class": "EQUIVALENT",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[EQUIVALENT, round v2.3 audit recovery; verify_1 round 2 at 04706084, not refuted by skeptic_1] The emptied string (bundle_cli.py:745-747) is the docstring of `by_clause` (:744), a closure local to `coverage` (:727) whose only use is the call at :761; the function object is never returned, stored or introspected, and no code in aisef2/, aisef/, tests/ or validation/ reads its __doc__ or code constants (the __doc__/co_consts readers, diagnostics.py:249, quality/relevance.py:151, tests/v2/test_p6_orchestration.py:205, read other code). The only other effect is that the engine's whole-module render puts every later line 2 lines earlier, the same effect as the target docstrings the engine itself excludes as unable to change behaviour (validation/v2/mutation.py:1797-1800), visible only in the traceback of an exception `main` does not catch (:1188-1193). Return value, exceptions, exit codes and outputs are identical for every input. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::coverage, index 11, 'L715 string 'clause -> criteria. Every clause of a bundle that loads is a string; one that is not (a missing one beside\\n        \"1.1\", a number, a list: `load` refuses it and lint says so) must not make this report unprintable, so it is\\n        keyed as it is while the keys hash and order (json.dumps(sort_keys=True) orders them), else by its JSON text.' emptied', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class EQUIVALENT, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 0d6573281805107779d9a2f7ee432d8e108c136a43a9915eb9749450b6d6752d (engine mutants() at 04706084, index 11; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:744-747 by_clause's docstring; by_clause is a closure local to coverage (:727) called only at :761, never returned, stored or introspected",
+    "grep of __doc__ / get_docstring / co_consts / getdoc / doctest over aisef2/ aisef/ tests/ validation/: no reader of by_clause or of bundle_cli's code constants (diagnostics.py:249, quality/relevance.py:151, tests/v2/test_p6_orchestration.py:205 read other code)"
+   ],
+   "exceptions_checked": [
+    "the 2-line shift shows only in a traceback main does not catch (:1188-1193): 14 `aisef bundle lint|explain` runs on malformed bundles all refuse with rc 2 (verifier's tb_probe.json)",
+    "validation/v2/mutation.py:1797-1800: the engine itself excludes target docstrings as unable to change behaviour"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::seal",
+   "index": 127,
+   "mutant": "L634 tuple() -> list()",
+   "class": "EQUIVALENT",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[EQUIVALENT, round v2.3 audit recovery; verify_1 round 2 at 04706084, not refuted by skeptic_1] bundle_cli.py:634 passes `list(obligations)` instead of `tuple(obligations)` to Plan.create; `obligations` is seal's own list (:601) to which only :626 appends PlanObligation instances, so no caller-supplied object reaches the conversion. Plan.__post_init__ (plan/obligation.py:89-102) first reads it at :93, normalising list or tuple to the same tuple; :90-91 do not read it and every message (:92, :95, :98, :102) is fixed text, so plan, plan_hash, the BundleError of :636-637 and the report (`specs` at :658 reads the local list) are identical. Holds for every input on every interpreter. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::seal, index 127, 'L604 tuple() -> list()', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class EQUIVALENT, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 62e331c79fa7f42eb894ed8b6a5a8b2fbd96693fdfa31d0d8fe2e7098e74b0eb (engine mutants() at 04706084, index 127; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:601/:626 `obligations` is seal's own list; only PlanObligation instances are appended",
+    "aisef2/plan/obligation.py:89-102 Plan.__post_init__ reads it first at :93 and normalises list or tuple to the same tuple",
+    "aisef2/app/bundle_cli.py:658 the report's `specs` reads the local list"
+   ],
+   "exceptions_checked": [
+    "BundleError at aisef2/app/bundle_cli.py:636-637 and Plan messages (obligation.py:92, :95, :98, :102) are fixed text: identical",
+    "out-of-domain probe (5 hostile-object tests) and the JSON-domain golden incl. calc-1 and calc-3 seals: mutdiag SURVIVES both, null green twice"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::_group",
+   "index": 3,
+   "mutant": "L312 returns None",
+   "class": "EQUIVALENT",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[EQUIVALENT, round v2.3 audit recovery; verify_2 round 2 at 04706084, not refuted by skeptic_2] `_group` (aisef2/app/bundle_cli.py:307-314) returns the sentinel at :312 only when `assessed.get(name) is None`; its one caller is `_grounds` (:336), called only by `migrate` (:468), which uses each key solely for equality/hash partitioning (:337 `keys[n] == key`, :338 `dict.fromkeys`) and as `_ground`'s `key` argument. None, like (\"current\",), is hashable, equal to itself and never equal to the 6-tuples of :313-314, so the groups, their first-occurrence order and every row's `contracts` list are unchanged; the sentinel group's representative has `assessed.get(...) is None`, so `_ground` returns its :319-322 literal row, which never reads `key` (key[2] only at :324/:327). No key is returned, serialised or digested, so `approvals_kept_grounds` and the JSON `main` prints (:1194) are identical for every bundle; the only difference is the private helper's own return value (None instead of (\"current\",)), consumed only as an opaque grouping key. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::_group, index 3, 'L282 returns None', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class EQUIVALENT, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 86146d1a119931cc329f844a0436cce977d34588dcb4e1c16a6bb23bfc8e98d7 (engine mutants() at 04706084, index 3; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:336-338 _grounds, the one caller of _group: keys used only for ==, dict.fromkeys and as _ground's `key`",
+    "aisef2/app/bundle_cli.py:468 migrate, the only caller of _grounds; :1194 main prints the report",
+    "aisef2/app/bundle_cli.py:319-322 _ground's `how is None` literal row never reads `key`; key[2] is read only at :324/:327",
+    "git grep -w _group over aisef2/ tests/ validation/ .github: the call at :336, a docstring (tests/v2/test_v21_migrate_semantics.py:502) and registry strings (validation/v2/mutation.py:1197,1728) only"
+   ],
+   "exceptions_checked": [
+    "a key equal to the sentinel: impossible — None == tuple is False both ways and compares no element (the original 1-tuple vs a 6-tuple compares element 0, the catalog probe_id, a validated str: bundle_cli.py:290,313, aisef2/probe/catalog.py:50,70-71 — cannot raise, False; skeptic_2 correction of the verifier's length remark)",
+    "an unhashable or raising key: None and 1-tuples hash; an unhashable 6-tuple raises the same TypeError in both versions"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::_group",
+   "index": 10,
+   "mutant": "L312 string 'current' emptied",
+   "class": "EQUIVALENT",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[EQUIVALENT, round v2.3 audit recovery; verify_2 round 2 at 04706084, not refuted by skeptic_2] The mutant returns (\"\",) instead of (\"current\",) at aisef2/app/bundle_cli.py:312, still a 1-tuple and still only when `assessed.get(name) is None`. Its one consumer `_grounds` (:336-338, called only by `migrate` :468) compares keys with `==`, orders them with `dict.fromkeys` and hands them to `_ground`; a 1-tuple equals itself and never a 6-tuple of :313-314, so groups, order and `contracts` are unchanged, and for this group `_ground` takes its `how is None` branch (:319-322), which does not read `key`. The string inside the tuple is read nowhere: the 'current' the report shows is `_ground`'s own literal (:320) and the comparison at :261 reads `origins`. `approvals_kept_grounds` and the printed report (:1194) are identical for every bundle; only the private helper's own return value differs. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::_group, index 10, 'L282 string 'current' emptied', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class EQUIVALENT, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 b9c1a2959a4a5bad995aa190e5d37687743cae09bbc585ff18010007b36dddb9 (engine mutants() at 04706084, index 10; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:336-338 _grounds, the one caller of _group: keys used only for ==, dict.fromkeys and as _ground's `key`",
+    "aisef2/app/bundle_cli.py:468 migrate, the only caller of _grounds; :1194 main prints the report",
+    "aisef2/app/bundle_cli.py:319-322 _ground's `how is None` literal row never reads `key`; the report's 'current' is _ground's own literal (:320); :261 compares `origins`, not this key",
+    "git grep -w _group over aisef2/ tests/ validation/ .github: the call at :336, a docstring and registry strings only"
+   ],
+   "exceptions_checked": [
+    "a 6-field key equal to (\"\",): impossible — CPython compares element 0 ('' vs the catalog probe_id, a validated str `probe.<name>`: bundle_cli.py:290,313, aisef2/probe/catalog.py:50,70-71 — cannot raise, no side effect, False) and the lengths differ (skeptic_2 correction of the verifier's length remark)",
+    "an unhashable or raising key: 1-tuples hash; an unhashable 6-tuple raises the same TypeError in both versions",
+    "nearest collision with (\"\",): an assessed contract whose six fields are all \"\" stays a 6-tuple, kept apart (measured, verifier's test_zz_av2_group.py)"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::approve",
+   "index": 18,
+   "mutant": "L690 string ' in the bundle' emptied",
+   "class": "AUDITED",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[AUDITED, round v2.3 audit recovery; verify_2 round 2 at 04706084, not refuted by skeptic_2] Wording only: the mutant shortens the `B.BundleError` raised at aisef2/app/bundle_cli.py:690 for a contract id the bundle does not hold from `no contract '<id>' in the bundle` to `no contract '<id>'`; exception type, its single argument, the raise and all control flow are unchanged. Its only handler is `main` (:1188-1190: `refused: {e}` on stderr, exit 2) — measured on the engine mutant: exit 2, empty stdout, no file written, and the stderr line differs only by the 14 characters ` in the bundle` before the newline. Nothing parses or pins that tail: outside closure-evidence and docs/v2.3/f5-audit, `git grep 'in the bundle'` finds only the raise itself, docstrings and unrelated messages; no aisef2/, validation/ or .github code reads this stderr text; the kill-set test that reaches :690 asserts exit 2, the `refused: ` prefix, the id and `no contract` and says the tail is unpinned on purpose (tests/v2/test_v21_kills3_A04.py:110-115, 129-134), and the out-of-kill-set test tests/v2/test_v21_kills3_T00a.py:191-197 asserts prefix and id only — no registration gap. The other in-repo callers of `approve` (aisef2/app/demo.py:113, validation/v21/cli_integration/e2e_guest.py:347, validation/experiments/test_campaign_offline.py:87) pass ids of the bundle they sealed, so they never reach :690. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::approve, index 18, 'L660 string ' in the bundle' emptied', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class AUDITED, tagged MESSAGE_ONLY, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 1e3526dbc7c476c80b4095746426146313885cc57c92c3aa69e99be2977ebeae (engine mutants() at 04706084, index 18; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:1188-1190 main, the only handler: `refused: {e}` on stderr, exit 2",
+    "tests/v2/test_v21_kills3_A04.py:110-115,129-134 (kill set) and tests/v2/test_v21_kills3_T00a.py:191-197: assert exit 2, the `refused: ` prefix, the id and `no contract`; the tail is unpinned on purpose",
+    "other approve callers aisef2/app/demo.py:113, validation/v21/cli_integration/e2e_guest.py:347 (branches on returncode, :340-341), validation/experiments/test_campaign_offline.py:87: ids of their own bundle, never :690",
+    "aisef/cli/parser.py:426-428 returns main's status unchanged"
+   ],
+   "exceptions_checked": [
+    "B.BundleError type, single argument, no __cause__, raise and control flow unchanged (measured: verifier's test_zz_av2_approve_shape.py SURVIVES; exit 2, empty stdout, no file written)",
+    "the only difference is the 14 characters ' in the bundle' of the stderr line (measured bracketed kill of a wording pin, verifier's test_zz_av2_approve_tail.py)"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::with_commands",
+   "index": 15,
+   "mutant": "L388 dict entry 0 dropped",
+   "class": "EQUIVALENT",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[EQUIVALENT, round v2.3 audit recovery; verify_2 round 2 at 04706084, not refuted by skeptic_2] `with_commands` (aisef2/app/bundle_cli.py:371-393) reaches the mutated return only when `report[\"needs_owner_reapproval\"]` is not None (:377-379); the only producer of that field is `migrate` (:470), which writes exactly {\"contracts\": reapprove} or None, and the only program caller is `main` (:1181-1183), which passes migrate's report unmodified (tests call it the same way: T00a:243, T03b:120, test_v21_migrate_semantics.py:442/460/521/531/809). Dropping `**todo` from the inner dict (:388-389) therefore drops only `contracts`, which the same display sets to `rows` at once; an overwritten key keeps its first insertion slot, so value and key order (contracts, then, how) are identical, and `main` prints with sort_keys (:1194). Boundary, disclosed: a direct call with a hand-built report whose `needs_owner_reapproval` holds a key migrate never writes keeps it on the original and drops it on the mutant (measured bracketed kill, test_zz_av2_withcmd_offdomain.py); no code path produces that input, it is outside the documented domain (\"`report` (from `migrate`)\", :372), and any edit of :470 changes the file digest this audit is bound to. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::with_commands, index 15, 'L358 dict entry 0 dropped', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class EQUIVALENT, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 0c154281b4194a2cbcdbb4f6292bc6b61d9e9df893ccdb30c2ced3485f0351dc (engine mutants() at 04706084, index 15; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:470 migrate, the only producer of needs_owner_reapproval: {'contracts': reapprove} or None",
+    "aisef2/app/bundle_cli.py:1181-1183 main, the only program caller, passes migrate's report unmodified; :1194 prints with sort_keys",
+    "test callers tests/v2/test_v21_kills3_T00a.py:243, tests/v2/test_v21_kills3_T03b.py:120, tests/v2/test_v21_migrate_semantics.py:442/460/521/531/809 (migrate reports); tests/v2/test_b1gap2_bundle_cli_main.py:115 stubs None (returns at :379)"
+   ],
+   "exceptions_checked": [
+    "`**todo` on migrate's plain dict cannot raise; an empty or non-dict todo fails at :382 in both versions",
+    "disclosed boundary: a hand-built report holding a key migrate never writes is told apart (verifier's bracketed kill, test_zz_av2_withcmd_offdomain.py); no code path produces that input (`report` (from `migrate`), :372)"
+   ]
+  },
+  {
+   "target": "aisef2/probe/process_effect.py::HARNESS/main",
+   "index": 27,
+   "mutant": "HARNESS L285 dict entry 0 dropped",
+   "class": "EQUIVALENT",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8",
+   "grounds": "[EQUIVALENT, round v2.3 audit recovery; verify_2 round 2 at 04706084, not refuted by skeptic_2] In the HARNESS child script the dict literal at aisef2/probe/process_effect.py:771-772 (script L285-286) is the only place the key `instance` occurs and the only use of `MISSING` (defined :501). An AST scan of the script at HEAD finds `state` subscripted only with the constant keys fault, last, raised, trace, before, bound, i and fired; its other uses pass it as an argument (:647, :659, :731, :774, :778) or truth-test it in `ended` (:745-746), and nothing iterates, copies, measures or serialises it. Without the entry `state` still holds eight entries and stays truthy, so no statement reads a different value: trace, facts, protocol lines and exit status are identical for every scenario. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/probe/process_effect.py::HARNESS/main, index 27, 'HARNESS L285 dict entry 0 dropped', source_sha256 741019925621fcffbb0e7b60288da4e401b7a52f24da3bf012f59e0e2d6bdc7e) class EQUIVALENT, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 d5deaef04910c5c8d7cdd1a6304d88d665062723c0fe7bab30b36a39e596799e (engine mutants() at 04706084, index 27; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "HARNESS script AST at HEAD: `state` subscripted only with the constant keys fault, last, raised, trace, before, bound, i, fired; MISSING only at aisef2/probe/process_effect.py:501 and :771",
+    "other uses of `state`: parameters, the calls aisef2/probe/process_effect.py:647 :659 :731 :774 :778, the truth tests in `ended` :745-746; no iteration, copy, len, ** or json of it"
+   ],
+   "exceptions_checked": [
+    "`if state` in `ended` with eight entries: still truthy",
+    "EXECUTION_DIGEST (aisef2/probe/process_effect.py:213 over PROBE_SOURCES :129-130) moves for every mutant incl. the null render; :208 states a matching digest is not evidence of equal behaviour"
+   ]
+  },
+  {
+   "target": "aisef2/probe/process_effect.py::HARNESS/main",
+   "index": 34,
+   "mutant": "HARNESS L285 dict entry 7 dropped",
+   "class": "EQUIVALENT",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8",
+   "grounds": "[EQUIVALENT, round v2.3 audit recovery; verify_2 round 2 at 04706084, not refuted by skeptic_2] `run` stores `state[\"i\"]` and `state[\"fired\"]` at aisef2/probe/process_effect.py:729 in every iteration, before it calls the step's handler at :731. `state[\"i\"]` is read only in subject_call's Leak text (:626) and do_subprocess (:708), both reached only from handlers called at :731, and in `ended` (:746), which receives a non-None `state` only via `except Ended` (:777-778); Ended is raised only by `answered` (:550), called only inside handlers (:624, :636), while `ended(got, None)` (:759, :765) never subscripts. Every read is thus dominated by the store at :729, the missing initial entry can raise no KeyError, and nothing else names the key or enumerates `state`: identical output for every scenario. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/probe/process_effect.py::HARNESS/main, index 34, 'HARNESS L285 dict entry 7 dropped', source_sha256 741019925621fcffbb0e7b60288da4e401b7a52f24da3bf012f59e0e2d6bdc7e) class EQUIVALENT, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 9eef8d075dfb6b45b46bf69687415d4aa106e06ccd4076953f0ed5f738a8f383 (engine mutants() at 04706084, index 34; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/probe/process_effect.py:729 `run` stores state['i'] in every iteration before the handler call at :731",
+    "reads of state['i']: subject_call's Leak text (aisef2/probe/process_effect.py:626), do_subprocess (:708), `ended` (:746, via `except Ended` :777-778): all dominated by the store at :729",
+    "tests/v2/test_probe_process_effect.py:713-723 (kill set) pins the Leak text; PASS on this mutant"
+   ],
+   "exceptions_checked": [
+    "Ended (raised only by `answered` aisef2/probe/process_effect.py:550, called only in handlers :624/:636) before the first store: impossible; ended(got, None) (:759, :765) never subscripts",
+    "an unknown step kind: KeyError from HANDLERS at :731, after :729, the same in both",
+    "an empty scenario: the loop never runs; main reads only before/bound/raised/last (:779-791)"
+   ]
+  },
+  {
+   "target": "aisef2/probe/process_effect.py::HARNESS/main",
+   "index": 35,
+   "mutant": "HARNESS L285 dict entry 8 dropped",
+   "class": "EQUIVALENT",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8",
+   "grounds": "[EQUIVALENT, round v2.3 audit recovery; verify_2 round 2 at 04706084, not refuted by skeptic_2] `run` rebinds `state[\"fired\"]` to a fresh list at aisef2/probe/process_effect.py:729 in every iteration, before it calls the step's handler at :731. The only reads of the key are the append in subject_call (:628, reached only from do_call/do_expect, :647/:659, i.e. from :731) and `bool(state[\"fired\"])` in `run` itself at :733, after that handler returned in the same iteration; `ended` reads only trace and i (:745-746) and `main` only before, bound, raised and last (:779-791). Every read therefore sees the list stored at :729 whether or not the literal held one, `state` is never enumerated, and the trace's `fired` facts and everything else are identical for every scenario. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/probe/process_effect.py::HARNESS/main, index 35, 'HARNESS L285 dict entry 8 dropped', source_sha256 741019925621fcffbb0e7b60288da4e401b7a52f24da3bf012f59e0e2d6bdc7e) class EQUIVALENT, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 80b1d037d6e6f7a579ab5dae349aa2b399a049f8dba591aa6a098068f98acb44 (engine mutants() at 04706084, index 35; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/probe/process_effect.py:729 `run` rebinds state['fired'] to a fresh list in every iteration before :731",
+    "reads: the append in subject_call (aisef2/probe/process_effect.py:628, via :647/:659 from :731) and bool(state['fired']) at :733; `ended` reads trace and i (:745-746); main reads before, bound, raised, last (:779-791)"
+   ],
+   "exceptions_checked": [
+    "no read of state['fired'] before :729 or outside the loop (AST: loads :628, :733; one store :729): no KeyError possible",
+    "a fired value carried across steps through the initial list: no, :729 rebinds a new list each iteration"
+   ]
+  },
+  {
+   "target": "aisef2/probe/process_effect.py::HARNESS/main",
+   "index": 74,
+   "mutant": "HARNESS L285 string 'instance' emptied",
+   "class": "EQUIVALENT",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8",
+   "grounds": "[EQUIVALENT, round v2.3 audit recovery; verify_2 round 2 at 04706084, not refuted by skeptic_2] The mutant renames the key `instance` of the literal at aisef2/probe/process_effect.py:771 to \"\". Neither key is ever read: an AST scan of the HARNESS script at HEAD finds `state` subscripted only with the constant keys fault, last, raised, trace, before, bound, i and fired — never `instance`, \"\" or a computed key — and never iterated, copied, serialised or measured; the value MISSING (:501) has no other use. The dict still holds nine entries, so the truth test in `ended` (:745-746) is unchanged, and no statement can observe the rename: identical output for every scenario. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/probe/process_effect.py::HARNESS/main, index 74, 'HARNESS L285 string 'instance' emptied', source_sha256 741019925621fcffbb0e7b60288da4e401b7a52f24da3bf012f59e0e2d6bdc7e) class EQUIVALENT, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 b2d327f3d73473a0b9575da85ab8df279477106e96646111ca0b32d693a18e27 (engine mutants() at 04706084, index 74; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "HARNESS script AST at HEAD: every subscript of `state` is a string constant among fault, last, raised, trace, before, bound, i, fired — never 'instance', '' or a computed key",
+    "MISSING (aisef2/probe/process_effect.py:501) has no other use; `state` is never iterated, copied, serialised or measured"
+   ],
+   "exceptions_checked": [
+    "the truth test in `ended` (aisef2/probe/process_effect.py:745-746): the dict still holds nine entries",
+    "EXECUTION_DIGEST (aisef2/probe/process_effect.py:213) moves for every mutant incl. the null render (:208)"
+   ]
+  },
+  {
+   "target": "aisef2/probe/process_effect.py::HARNESS/main",
+   "index": 81,
+   "mutant": "HARNESS L286 string 'i' emptied",
+   "class": "EQUIVALENT",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8",
+   "grounds": "[EQUIVALENT, round v2.3 audit recovery; verify_2 round 2 at 04706084, not refuted by skeptic_2] The mutant renames the key `i` of the literal at aisef2/probe/process_effect.py:772 to \"\", so `state` starts without `i` and with an unread \"\" entry. `run` stores `state[\"i\"]` at :729 in every iteration before the handler call at :731; the reads (subject_call :626, do_subprocess :708, `ended` :746 via `except Ended` :777-778, Ended raised only by `answered` :550 inside handlers :624/:636) are all dominated by that store, and `ended(got, None)` (:759, :765) never subscripts. `state[\"\"]` is never subscripted, `state` is never enumerated and stays truthy: identical output for every scenario. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/probe/process_effect.py::HARNESS/main, index 81, 'HARNESS L286 string 'i' emptied', source_sha256 741019925621fcffbb0e7b60288da4e401b7a52f24da3bf012f59e0e2d6bdc7e) class EQUIVALENT, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 c0dd76314563cee5d2d27064204ae4b3fcbfb404f8fd064c0691e43ab73e9996 (engine mutants() at 04706084, index 81; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/probe/process_effect.py:729 stores state['i'] before the handler call at :731; the reads :626, :708, :746 are dominated by it",
+    "state[''] is never subscripted (AST); `state` is never enumerated and stays truthy"
+   ],
+   "exceptions_checked": [
+    "Ended, Leak or a subprocess step before the first store: impossible (as S099; Ended only from `answered` aisef2/probe/process_effect.py:550 inside handlers)",
+    "ended(got, None) at :759/:765 never subscripts"
+   ]
+  },
+  {
+   "target": "aisef2/probe/process_effect.py::HARNESS/main",
+   "index": 82,
+   "mutant": "HARNESS L286 string 'fired' emptied",
+   "class": "EQUIVALENT",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8",
+   "grounds": "[EQUIVALENT, round v2.3 audit recovery; verify_2 round 2 at 04706084, not refuted by skeptic_2] The mutant renames the key `fired` of the literal at aisef2/probe/process_effect.py:772 to \"\", so `state` starts without `fired` and with an unread \"\" entry. `run` rebinds `state[\"fired\"]` at :729 in every iteration before the handler call at :731; the only reads are the append in subject_call (:628, reached only from handlers via :731) and `bool(state[\"fired\"])` at :733 after the handler returned, both seeing the list stored at :729. `state[\"\"]` is never subscripted and `state` is never enumerated: identical trace and facts for every scenario. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/probe/process_effect.py::HARNESS/main, index 82, 'HARNESS L286 string 'fired' emptied', source_sha256 741019925621fcffbb0e7b60288da4e401b7a52f24da3bf012f59e0e2d6bdc7e) class EQUIVALENT, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 13a1de45901b75ef1169fd36cb7825f918c6859c7e21cd19ddd4708738fb10d3 (engine mutants() at 04706084, index 82; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/probe/process_effect.py:729 rebinds state['fired'] before :731; the reads :628 and :733 both see that list",
+    "state[''] is never subscripted (AST); `state` is never enumerated"
+   ],
+   "exceptions_checked": [
+    "no read of state['fired'] before :729: no KeyError possible",
+    "a fired value carried across steps: no, :729 rebinds a new list each iteration"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::_closed",
+   "index": 7,
+   "mutant": "L511 sorted() -> list()",
+   "class": "AUDITED",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[AUDITED, round v2.3 audit recovery; verify_3 round 2 at 04706084, not refuted by skeptic_3] aisef2/app/bundle_cli.py:511 `held` is read only by the f-string at L512; the raise decision is L510, which for a Mapping has already evaluated sorted(obj), so list(obj) raises nothing new and the mutant changes only the ORDER in which the held keys are listed in the BundleError text (json.loads keeps document order: e.g. \"(it holds ['subject', 'id'])\" for \"(it holds ['id', 'subject'])\"), never the key set, the path prefix, the exception type, the `refused: ` stderr line with exit 2 (main L1188-1190) or the absence of an output file. The text reaches only seal's caller: raised at L557 or collected via str(e) at L594-595/607-608/621-622, newline-joined by _refuse (L515-520) and printed by main; demo.py:111 seals only shipped examples. Nothing parses or pins the order: a tree grep for 'it holds' / 'an object of exactly' finds only the producers and docs/v2.3/f5-audit notes, tests/v2/test_v21_kills3_A04.py:56-61 (kill set) states [7] is unpinned on purpose, and the three files outside the kill set where _closed refuses (A02, T02a, test_v22_authoring_lint) survive the engine mutant - no registration gap. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::_closed, index 7, 'L481 sorted() -> list()', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class AUDITED, tagged MESSAGE_ONLY, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 36c42f35a2cb8223ea7def08f663655dc246741e1825df0b497af07ca8c69779 (engine mutants() at 04706084, index 7; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:509-512 _closed (whole symbol)",
+    "aisef2/app/bundle_cli.py:545-664 seal (calls L557, 588, 606, 614)",
+    "aisef2/app/bundle_cli.py:515-520 _refuse",
+    "aisef2/app/bundle_cli.py:1149-1155, 1188-1190 main seal path",
+    "aisef2/app/demo.py:111",
+    "tests/v2/test_v21_kills3_A04.py:56-104",
+    "tests/v2/test_v21_kills3_A02.py:55-65",
+    "tests/v2/test_v21_kills3_T02a.py",
+    "tests/v2/test_v22_authoring_lint.py",
+    "docs/v2.3/PLAN-F5-WEAKASSERT-REMEDIATION-001.md:42 (its `_closed` WA item is [9], not [7])"
+   ],
+   "exceptions_checked": [
+    "BundleError raised exactly as before (L510 decides; held is evaluated only after it)",
+    "list(obj) cannot raise where sorted(obj) at L510 did not"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::_closed",
+   "index": 10,
+   "mutant": "L512 string ')' emptied",
+   "class": "AUDITED",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[AUDITED, round v2.3 audit recovery; verify_3 round 2 at 04706084, not refuted by skeptic_3] aisef2/app/bundle_cli.py:512 loses the final ')' of the one message _closed raises: every refusal reads '... (it holds [...]' (or '(it holds list' for a non-object) instead of closing the parenthesis; the path prefix, both key lists, the exception type, the line structure of a multi-problem refusal (the character is line-final, _refuse L515-520 joins on newlines), `refused: ` + exit 2 (main L1188-1190) and the absence of an output file are unchanged. The text reaches only seal's caller (raised at L557 or collected at L594-595/607-608/621-622, printed to stderr by main; demo.py:111 seals only valid examples) and nothing parses it: no code, record or CI step reads it (tree grep), tests/v2/test_v21_kills3_A04.py:56-61 (kill set) states the closing parenthesis [10] is unpinned on purpose, and the three files outside the kill set where _closed refuses 13 times (A02, T02a, test_v22_authoring_lint) survive the engine mutant - no registration gap. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::_closed, index 10, 'L482 string ')' emptied', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class AUDITED, tagged MESSAGE_ONLY, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 7bdfd000b8c4cbd9895fe7e281e990d1456440bb4bc1e3d047a548d2509afd0c (engine mutants() at 04706084, index 10; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:509-512 _closed",
+    "aisef2/app/bundle_cli.py:545-664 seal",
+    "aisef2/app/bundle_cli.py:515-520 _refuse",
+    "aisef2/app/bundle_cli.py:1188-1190 main",
+    "aisef2/app/demo.py:111",
+    "tests/v2/test_v21_kills3_A04.py:56-104",
+    "tests/v2/test_v21_kills3_A02.py",
+    "tests/v2/test_v21_kills3_T02a.py",
+    "tests/v2/test_v22_authoring_lint.py"
+   ],
+   "exceptions_checked": [
+    "BundleError type and raise decision unchanged (L510)",
+    "no new exception: a constant literal emptied"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::continue_from",
+   "index": 116,
+   "mutant": "L1047 tuple() -> list()",
+   "class": "EQUIVALENT",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[EQUIVALENT, round v2.3 audit recovery; verify_3 round 2 at 04706084, not refuted by skeptic_3] aisef2/app/bundle_cli.py:1047 passes `list(obligations)` instead of `tuple(obligations)` to Plan.create; `obligations` is a local built at L1038-1046 and read nowhere else. Plan.__post_init__ (aisef2/plan/obligation.py:93-96) replaces a list or a tuple by tuple(...) before it validates and before plan_hash is computed (L99-100), and require_str_fields (contract.py:172-176) reads only str-annotated fields, so new_plan, its plan_hash, plain(new_plan) in `out` (L1054), the trial B.load(out) (L1056), the report and any refusal ('a plan holds at least one PlanObligation', obligation.py:95) are identical. The one difference is the identity of a tuple referenced only by the Plan, which nothing observes. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::continue_from, index 116, 'L1017 tuple() -> list()', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class EQUIVALENT, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 ed8ff21207efb84634f30507b1f6735e65f164e9f509278a14074fed0cf05f22 (engine mutants() at 04706084, index 116; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:985-1086 continue_from (whole symbol)",
+    "aisef2/plan/obligation.py:81-110 Plan, create, plan_hash",
+    "aisef2/product/contract.py:172-176",
+    "aisef2/app/bundle.py:143-148 _plan, 162-227 load (trial at L1056)"
+   ],
+   "exceptions_checked": [
+    "PlanError for empty / non-obligation sequences: same type and text",
+    "no other exception depends on the sequence type"
+   ]
+  },
+  {
+   "target": "aisef2/app/bundle_cli.py::migrate",
+   "index": 96,
+   "mutant": "L432 tuple() -> list()",
+   "class": "EQUIVALENT",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+   "grounds": "[EQUIVALENT, round v2.3 audit recovery; verify_3 round 2 at 04706084, not refuted by skeptic_3] aisef2/app/bundle_cli.py:432 passes `list(obligations)` instead of `tuple(obligations)` to Plan.create; `obligations` (built at L420-428) is afterwards read only as len(obligations) at L463, on the local, not the copy. Plan.__post_init__ (aisef2/plan/obligation.py:93-96) normalises a list or a tuple to tuple(...) before validation and before plan_hash (L99-100), so new_plan, plain(new_plan) in `out` (L434), the trial B.load(out) (L435), the report's plan_hash / plan_id (L464, L475) and the candidate are identical, as is any PlanError text. The one difference is the identity of a tuple referenced only by the Plan. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/app/bundle_cli.py::migrate, index 96, 'L402 tuple() -> list()', source_sha256 c15d5b10a76381b3a1562a6fe89b2a58640d4ba62aa0668b32956aa6a019e23e) class EQUIVALENT, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 8910b22f1df567b588fb0efbad559b2d0b3fdb94c7ee9e88718a3ef6ecdb3129 (engine mutants() at 04706084, index 96; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/app/bundle_cli.py:396-479 migrate (whole symbol)",
+    "aisef2/plan/obligation.py:81-110",
+    "aisef2/app/bundle_cli.py:1179-1194 main migrate path",
+    "validation/qualification/authority_limits.py check"
+   ],
+   "exceptions_checked": [
+    "PlanError: same type and text",
+    "no other exception depends on the sequence type"
+   ]
+  },
+  {
+   "target": "aisef2/probe/process_effect.py::HARNESS/inside",
+   "index": 2,
+   "mutant": "HARNESS L67 And swapped",
+   "class": "EQUIVALENT",
+   "group": "round v2.3 audit recovery — owner ruling 2026-11-30 (v2.3.0 release completion sprint, workstream A)",
+   "source_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8",
+   "grounds": "[EQUIVALENT, round v2.3 audit recovery; verify_3 round 2 at 04706084, not refuted by skeptic_3] aisef2/probe/process_effect.py:553 (HARNESS L67): `and` -> `or` differs only for a spec whose bool(origin) differs from has_location. inside() is called once, at HARNESS main (process_effect.py:755), on a spec from resolve() (L555-567), i.e. PathFinder.find_spec over the revision's root/src or the harness's own sys.path, in a child started with -I -S -B (process_effect.py:828: no site, default path hooks, nothing of the subject imported before the call). For those finders origin and has_location agree by construction: spec_from_file_location (FileFinder, zipimporter) sets a non-empty origin with has_location True, and PathFinder gives a namespace spec origin None with has_location False. Measured under -I -S on CPython 3.11.15, 3.12.14, 3.13.12 and 3.14.7: 0 of 202-287 specs disagree, including constructed regular, namespace, nested namespace, extension-suffixed, sourceless, symlinked, src-layout and zip shapes. | v2.2 precedent: closure-evidence/v2/v2.1/mutation/SURVIVOR-AUDITS.json row (aisef2/probe/process_effect.py::HARNESS/inside, index 2, 'HARNESS L67 And swapped', source_sha256 741019925621fcffbb0e7b60288da4e401b7a52f24da3bf012f59e0e2d6bdc7e) class EQUIVALENT, bound to the SURVIVED result of closure-evidence/v2/v2.1/MUTATION.json at v2.2.0 da3ea33f; same one-line operation regenerated at v2.2.0 and at 04706084 (INDEX_AND_DESCRIPTION). | regenerated mutant sha256 dda633b9f109a06e441682e6c27c8fb0e852bee92a74152cf2914814eb662323 (engine mutants() at 04706084, index 2; equal to the verifier's regeneration and to the F5 adjudication matrix).",
+   "consumers_checked": [
+    "aisef2/probe/process_effect.py:552-567 HARNESS inside, resolve",
+    "aisef2/probe/process_effect.py:748-757 HARNESS main",
+    "aisef2/probe/process_effect.py:826-828 harness command",
+    "CPython importlib PathFinder.find_spec / FileFinder / spec_from_file_location / zipimport (3.11-3.14)"
+   ],
+   "exceptions_checked": [
+    "os.path.realpath(None) TypeError would need origin falsy with has_location True: never produced",
+    "no other exception path in inside()"
+   ]
   }
  ]
 }
