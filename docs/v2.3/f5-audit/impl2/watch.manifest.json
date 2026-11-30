@@ -1,0 +1,8 @@
+{
+ "state": "RUNNER_EXITED",
+ "note": "partial evidence only: a round-v2.3 entry exists only when the runner finishes a target",
+ "finished_targets": [
+  "aisef2/probe/process_effect.py::_watch"
+ ],
+ "in_progress": []
+}
