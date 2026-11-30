@@ -1,20 +1,20 @@
 """PE8-DEADLINE-INTEGRITY kill tests (owner ruling 2026-11-29 §4; FINDING-PE8-DEADLINE-INTEGRITY-001, Ruling D).
 
-Red-before/green-after over the five round-v2.3 F5 survivors of `aisef2/probe/process_effect.py::_watch`
-(BASE 2682d1ba): the controller-clock deadline on a PRESENT RESULT (the L995 `_overran` gate) and the §9.4
-read-to-end (L978). Every test drives the real `_watch` through `ProcessEffectProbe.observe` over the owned-range
+Red-before/green-after over the seven round-v2.3 F5 survivors of `aisef2/probe/process_effect.py::_watch`
+(BASE 2682d1ba): the controller-clock deadline on a PRESENT RESULT (the L995 `_overran` gate), the §9.4
+read-to-end (L978) and the protocol read after a decided RESULT (L975/L976). Every test drives the real `_watch` through `ProcessEffectProbe.observe` over the owned-range
 double with EXPLICIT authenticated DISPATCHED/COMPLETED stamps — the deadline is the controller's own elapsed,
 never the times the parent happened to observe a marker.
 
-The five survivors and the test that kills each:
+The seven survivors and the test that kills each:
 - L995 `OBSERVED->UNSUPPORTED` / `->SUBJECT_DEADLINE`     -> PresentResultDeadline (overrun skipped: OBSERVED leaks)
 - L995 `OBSERVED->HARNESS_FAILED` / `->NON_CONTROLLER_SIGNAL` -> PresentResultDeadline AND OutrankingResultsAreNeverMasked
   (either the overrun is skipped for OBSERVED, or it is newly applied to the outranking kind and masks it)
 - L978 `'RESULT'` emptied                                  -> ResultLandsAtTheBound (the found RESULT is discarded)
+- L975 / L976 `'RESULT'` emptied                          -> ProtocolReadFailsClosed (a decided RESULT is read again)
 
-This file is NOT yet in any declared kill set: registering it is a mutation-registry change whose impact analysis
-is owner-ruled separately (any edit of validation/v2/mutation.py fails every runner-2 observation's
-`impact.admissible` "it was not run by head's runner" and forces a full re-measurement wave).
+Declared for `aisef2/probe/process_effect.py::_watch` only, through `V23_KILL_APPEND` in validation/v2/mutation.py
+(owner ruling 2026-11-30, v2.3.0 release sprint workstream B: a narrow registration under Ruling D, which stays open).
 """
 
 import pathlib

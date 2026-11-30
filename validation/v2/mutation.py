@@ -1504,6 +1504,7 @@ V23_KILL_APPEND: dict[str, list[str]] = {
     "aisef2/orchestrate/story_runner.py::_attempt": ["tests/v2/test_v23_story_lifecycle.py"],
     "aisef2/app/run.py::execute": ["tests/v2/test_v23_story_lifecycle.py"],
     "aisef2/app/bundle_cli.py::RELEASES": ["tests/v2/test_pe8_cr8_compat.py"],
+    "aisef2/probe/process_effect.py::_watch": ["tests/v2/test_pe8_deadline_integrity_kills.py"],
 }
 
 
