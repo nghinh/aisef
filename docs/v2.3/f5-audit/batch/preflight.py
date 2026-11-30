@@ -12,7 +12,7 @@ Measures, before vs after the ONE-line V23_KILL_APPEND addition for bundle_cli.p
   5. Targeted regression probes on the edited tree: execution_order_rule2, no_dual_authority,
      pe8_cr8_compat, v21_migrate_semantics
 """
-import difflib, hashlib, importlib.util, json, os, pathlib, re, shutil, subprocess, tempfile, time
+import difflib, importlib.util, json, os, pathlib, re, shutil, subprocess, tempfile, time
 SC = pathlib.Path("/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad")
 IW = SC/"wt/integ-pe8-batch1"; FS = SC/"fsreck"
 HEADC = "d17a901f"

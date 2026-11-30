@@ -3,7 +3,7 @@
 same protocol as the mandatory RELEASES gate — regen-sha vs the pilot record, AST/unified diff vs the
 generator's null render, then killer modules on null-only and mutant-only trees. Own clone (attrwt2);
 never touches running pilot trees."""
-import ast, difflib, hashlib, importlib.util, json, os, pathlib, re, shutil, subprocess, tempfile, time
+import ast, difflib, hashlib, importlib.util, json, os, pathlib, re, shutil, subprocess, tempfile
 SC = pathlib.Path("/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad")
 IW = SC/"wt/integ-pe8-batch1"; FS = SC/"fsreck"; BASE = "2682d1ba"
 MAIN = "/Users/nghinh/Downloads/projects/ai-sdlc"
@@ -22,7 +22,7 @@ def ast_const_diff(a_src, b_src):
     if len(na) != len(nb):
         return [{"shape": f"node-count {len(na)} vs {len(nb)} (structural mutation, see unified diff)"}]
     out = []
-    for x, y in zip(na, nb):
+    for x, y in zip(na, nb, strict=False):
         if type(x) is not type(y):
             out.append({"type": f"{type(x).__name__} vs {type(y).__name__}", "line": getattr(x, "lineno", None)})
         elif isinstance(x, ast.Constant) and x.value != y.value:

@@ -27,7 +27,7 @@ def ast_const_diff(a_src, b_src):
     if len(na) != len(nb):
         return [{"shape": f"node-count {len(na)} vs {len(nb)}"}]
     out = []
-    for x, y in zip(na, nb):
+    for x, y in zip(na, nb, strict=False):
         if type(x) is not type(y):
             out.append({"type": f"{type(x).__name__} vs {type(y).__name__}", "line": getattr(x, "lineno", None)})
         elif isinstance(x, ast.Constant) and x.value != y.value:
