@@ -1,0 +1,16 @@
+test_fresh_v23_bundle_uses_the_new_identity (v2.test_pe8_cr8_compat.Cr8Identity.test_fresh_v23_bundle_uses_the_new_identity) ... ok
+test_historical_v22_bundle_is_refused_under_the_active_probes_no_silent_rebind (v2.test_pe8_cr8_compat.Cr8Identity.test_historical_v22_bundle_is_refused_under_the_active_probes_no_silent_rebind) ... ok
+test_load_for_release_is_fail_closed (v2.test_pe8_cr8_compat.Cr8Identity.test_load_for_release_is_fail_closed) ... ok
+test_load_for_release_verifies_the_historical_v22_bundle_for_identity (v2.test_pe8_cr8_compat.Cr8Identity.test_load_for_release_verifies_the_historical_v22_bundle_for_identity)
+CR-8: the 2.2.0 bundle loads under its own release's probes and reproduces its own bundle_digest (the bytes), ... ok
+test_mixing_the_two_identities_for_one_criterion_is_a_probe_mismatch (v2.test_pe8_cr8_compat.Cr8Identity.test_mixing_the_two_identities_for_one_criterion_is_a_probe_mismatch)
+A record under the historical identity and one under the new identity have different comparability digests, ... ok
+test_the_bump_moved_the_capability_identity (v2.test_pe8_cr8_compat.Cr8Identity.test_the_bump_moved_the_capability_identity)
+process_effect is at version 2 and its active digest is the version-2 digest; the version-1 digest (what a ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.003s
+
+OK
+owned processes: before=0 at_exit=0 after=0 escaped=0 released_empty=True ladder=[] harness_orphans=0->0 (posix-session-and-group, 1s)
+rc=0

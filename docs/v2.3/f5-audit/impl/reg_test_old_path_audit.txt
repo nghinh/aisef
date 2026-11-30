@@ -1,0 +1,57 @@
+test_a_synthetic_journal_gives_the_exact_table (v2.test_old_path_audit.DecisionTable.test_a_synthetic_journal_gives_the_exact_table) ... ok
+test_the_table_maps_every_decision_to_journal_facts_that_precede_it (v2.test_old_path_audit.DecisionTable.test_the_table_maps_every_decision_to_journal_facts_that_precede_it) ... /private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/claude-501/-Users-nghinh-Downloads-projects-ai-sdlc/845c9f11-719f-4f92-a0ed-4f4a07d6e27b/scratchpad/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+  tests_held.release()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_a_module_not_imported_by_run_story_is_v2_but_says_so (v2.test_old_path_audit.Dispositions.test_a_module_not_imported_by_run_story_is_v2_but_says_so) ... ok
+test_a_named_v1_symbol_that_is_gone_is_REMOVED_and_a_missing_module_row_is_unclassifiable (v2.test_old_path_audit.Dispositions.test_a_named_v1_symbol_that_is_gone_is_REMOVED_and_a_missing_module_row_is_unclassifiable) ... ok
+test_a_projection_step_is_inventoried_by_its_module_and_a_validation_checker_is_unreachable (v2.test_old_path_audit.Dispositions.test_a_projection_step_is_inventoried_by_its_module_and_a_validation_checker_is_unreachable) ... ok
+test_a_seam_that_runs_after_the_first_event_or_names_quality_or_forgets_the_refusal_is_unclassifiable (v2.test_old_path_audit.Dispositions.test_a_seam_that_runs_after_the_first_event_or_names_quality_or_forgets_the_refusal_is_unclassifiable) ... ok
+test_adapter_conditions_are_measured_one_by_one (v2.test_old_path_audit.Dispositions.test_adapter_conditions_are_measured_one_by_one) ... ok
+test_entrypoints_read_the_scripts_table_only (v2.test_old_path_audit.Dispositions.test_entrypoints_read_the_scripts_table_only) ... ok
+test_every_evidence_string_is_exact (v2.test_old_path_audit.Dispositions.test_every_evidence_string_is_exact) ... ok
+test_render_is_indented_utf8_json_ending_in_a_newline (v2.test_old_path_audit.Dispositions.test_render_is_indented_utf8_json_ending_in_a_newline) ... ok
+test_the_adapters_are_compatibility_nonauthoritative_under_their_measured_conditions (v2.test_old_path_audit.Dispositions.test_the_adapters_are_compatibility_nonauthoritative_under_their_measured_conditions) ... ok
+test_the_inventory_digest_is_a_sha256_over_the_rows (v2.test_old_path_audit.Dispositions.test_the_inventory_digest_is_a_sha256_over_the_rows) ... ok
+test_the_seam_ordering_is_measured_against_every_kind_of_first_write (v2.test_old_path_audit.Dispositions.test_the_seam_ordering_is_measured_against_every_kind_of_first_write) ... ok
+test_the_synthetic_tree_is_fully_classified_and_the_committed_inventory_matches (v2.test_old_path_audit.Dispositions.test_the_synthetic_tree_is_fully_classified_and_the_committed_inventory_matches) ... ok
+test_v1_rows_are_unreachable_with_their_digest_replacement_and_entry (v2.test_old_path_audit.Dispositions.test_v1_rows_are_unreachable_with_their_digest_replacement_and_entry) ... ok
+test_v1_rows_carry_sorted_vocabulary_and_nothing_else (v2.test_old_path_audit.Dispositions.test_v1_rows_carry_sorted_vocabulary_and_nothing_else) ... ok
+test_v2_rows_carry_their_capabilities_and_reachability (v2.test_old_path_audit.Dispositions.test_v2_rows_carry_their_capabilities_and_reachability) ... ok
+test_the_digest_is_ordinal_and_lf_normalised (v2.test_old_path_audit.EvidenceTreeDigest.test_the_digest_is_ordinal_and_lf_normalised) ... ok
+test_a_legacy_fallback_fails (v2.test_old_path_audit.FailsClosed.test_a_legacy_fallback_fails) ... ok
+test_a_missing_inventory_fails (v2.test_old_path_audit.FailsClosed.test_a_missing_inventory_fails) ... ok
+test_a_moved_disposition_a_changed_kind_and_a_changed_shape_fail_the_audit (v2.test_old_path_audit.FailsClosed.test_a_moved_disposition_a_changed_kind_and_a_changed_shape_fail_the_audit) ... ok
+test_a_plain_legacy_reference_and_an_adapter_touching_v1_fail (v2.test_old_path_audit.FailsClosed.test_a_plain_legacy_reference_and_an_adapter_touching_v1_fail) ... ok
+test_a_stale_inventory_row_fails_the_audit (v2.test_old_path_audit.FailsClosed.test_a_stale_inventory_row_fails_the_audit) ... ok
+test_a_test_module_importing_v1_is_historical_only_and_must_be_enumerated (v2.test_old_path_audit.FailsClosed.test_a_test_module_importing_v1_is_historical_only_and_must_be_enumerated) ... ok
+test_a_v2_console_script_or_a_moved_v1_script_is_unclassifiable (v2.test_old_path_audit.FailsClosed.test_a_v2_console_script_or_a_moved_v1_script_is_unclassifiable) ... ok
+test_an_unenumerated_authority_fails_the_audit (v2.test_old_path_audit.FailsClosed.test_an_unenumerated_authority_fails_the_audit) ... ok
+test_dual_authority_fails_even_when_both_paths_agree (v2.test_old_path_audit.FailsClosed.test_dual_authority_fails_even_when_both_paths_agree) ... ok
+test_legacy_reference_kinds_are_exact (v2.test_old_path_audit.FailsClosed.test_legacy_reference_kinds_are_exact) ... ok
+test_problems_come_in_id_order_within_each_kind (v2.test_old_path_audit.FailsClosed.test_problems_come_in_id_order_within_each_kind) ... ok
+test_capabilities_see_both_spellings_of_the_event_enum (v2.test_old_path_audit.Helpers.test_capabilities_see_both_spellings_of_the_event_enum) ... ok
+test_legacy_imports_name_the_bare_package_and_its_modules (v2.test_old_path_audit.Helpers.test_legacy_imports_name_the_bare_package_and_its_modules) ... ok
+test_module_names_and_import_resolution (v2.test_old_path_audit.Helpers.test_module_names_and_import_resolution) ... ok
+test_py_files_are_sorted_unique_without_pycache_and_accept_a_file (v2.test_old_path_audit.Helpers.test_py_files_are_sorted_unique_without_pycache_and_accept_a_file) ... ok
+test_qualification_definitions_and_digests (v2.test_old_path_audit.Helpers.test_qualification_definitions_and_digests) ... ok
+test_R1_and_R5_rely_on_the_kernel_rules_and_the_legacy_scan (v2.test_old_path_audit.StaticProofs.test_R1_and_R5_rely_on_the_kernel_rules_and_the_legacy_scan) ... ok
+test_R2_a_quality_result_flowing_into_a_product_call_is_a_flow (v2.test_old_path_audit.StaticProofs.test_R2_a_quality_result_flowing_into_a_product_call_is_a_flow) ... ok
+test_R3_assess_before_the_move_or_admission_with_tests_or_a_seam_naming_quality_is_a_site (v2.test_old_path_audit.StaticProofs.test_R3_assess_before_the_move_or_admission_with_tests_or_a_seam_naming_quality_is_a_site) ... ok
+test_R4_time_file_order_recency_keys_and_HEAD_are_sites_and_the_writers_may_stamp_time (v2.test_old_path_audit.StaticProofs.test_R4_time_file_order_recency_keys_and_HEAD_are_sites_and_the_writers_may_stamp_time) ... ok
+test_R6_a_row_before_its_stage_a_second_decision_an_uncited_row_or_a_retry_before_the_charge_is_a_site (v2.test_old_path_audit.StaticProofs.test_R6_a_row_before_its_stage_a_second_decision_an_uncited_row_or_a_retry_before_the_charge_is_a_site) ... ok
+test_all_six_hold_on_the_synthetic_tree (v2.test_old_path_audit.StaticProofs.test_all_six_hold_on_the_synthetic_tree) ... ok
+test_every_kernel_rule_the_audit_relies_on_is_run (v2.test_old_path_audit.StaticProofs.test_every_kernel_rule_the_audit_relies_on_is_run) ... ok
+
+----------------------------------------------------------------------
+Ran 41 tests in 3.676s
+
+OK
+owned processes: before=0 at_exit=0 after=0 escaped=0 released_empty=True ladder=[] harness_orphans=0->0 (posix-session-and-group, 4s)
+rc=0

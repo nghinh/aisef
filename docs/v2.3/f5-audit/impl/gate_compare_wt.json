@@ -1,0 +1,48 @@
+{
+ "a": {
+  "head": "c0d69d4cdc252ba26678bf206955a0f1b6473793",
+  "mutation_py_sha256": "bccf5b7820bc8ea1d5c69b36fc350e334bcdb2739e43190834e8ef3e0ae68772",
+  "targets": 996,
+  "entries": 180
+ },
+ "b": {
+  "head": "c0d69d4cdc252ba26678bf206955a0f1b6473793",
+  "mutation_py_sha256": "9c17bc121cdedf1273764639c393b87155b2a6ae74715503c8f2c3aa7322a691",
+  "targets": 996,
+  "entries": 180
+ },
+ "targets_swept": 996,
+ "kill_set_changed_targets": [
+  "aisef2/app/bundle_cli.py::RELEASES"
+ ],
+ "kill_set_delta": {
+  "aisef2/app/bundle_cli.py::RELEASES": {
+   "before": [
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_review.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_migrate_semantics.py"
+   ],
+   "after": [
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_review.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_migrate_semantics.py",
+    "tests/v2/test_pe8_cr8_compat.py"
+   ],
+   "added": [
+    "tests/v2/test_pe8_cr8_compat.py"
+   ],
+   "removed": []
+  }
+ },
+ "entries_compared": 180,
+ "admissibility_changed": [],
+ "target_problems_changed": [],
+ "entries_only_in_b": [],
+ "newest_identical": true
+}

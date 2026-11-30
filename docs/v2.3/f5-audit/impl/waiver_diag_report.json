@@ -1,0 +1,642 @@
+{
+ "what": "diagnostic only — not record evidence, no registry change",
+ "head": "3d5f380ebbf0a09cf663b9834d3afcf97c677e8f",
+ "files": [
+  "tests/v2/test_v21_kills3_A03.py",
+  "tests/v2/test_v21_kills3_T03b.py"
+ ],
+ "t0_null": {
+  "tests/v2/test_v21_kills3_A03.py": {
+   "rc": 0,
+   "outcome": "PASS",
+   "ran": 2,
+   "first": null,
+   "seconds": 0.99
+  },
+  "tests/v2/test_v21_kills3_T03b.py": {
+   "rc": 0,
+   "outcome": "PASS",
+   "ran": 11,
+   "first": null,
+   "seconds": 1.65
+  }
+ },
+ "subjects": 26,
+ "kills_among_18_still_surviving": {
+  "tests/v2/test_v21_kills3_A03.py": [],
+  "tests/v2/test_v21_kills3_T03b.py": []
+ },
+ "kills_among_8_now_killed_by_pe8_cr8": {
+  "tests/v2/test_v21_kills3_A03.py": [],
+  "tests/v2/test_v21_kills3_T03b.py": [
+   "L132 string '2.2.0' emptied"
+  ]
+ },
+ "not_attributed": [],
+ "wall_s": 85.3,
+ "rows": [
+  {
+   "mutant": "L132 string '2.2.0' emptied",
+   "sha256": "dd2da75ec6cb07338d79480280ec5c4253a98dad69c12c4ac2078ce3ef186330",
+   "class_in_new_entry": "KILLED",
+   "files": {
+    "tests/v2/test_v21_kills3_A03.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 2,
+     "first": null,
+     "seconds": 0.97,
+     "verdict": "SURVIVES"
+    },
+    "tests/v2/test_v21_kills3_T03b.py": {
+     "rc": 1,
+     "outcome": "FAIL",
+     "ran": 11,
+     "first": "FAIL: test_an_id_two_releases_both_compile_stays_attributed_to_the_first (v2.test_v21_kills3_T03b.MoreThanOneRelease.test_an_id_two_releases_both_compile_stays_attributed_to_the_first)",
+     "seconds": 1.56,
+     "bracket": [
+      "PASS",
+      "PASS",
+      "FAIL"
+     ],
+     "verdict": "MUTATION_ATTRIBUTED_KILL"
+    }
+   }
+  },
+  {
+   "mutant": "L132 string 'f31a4602a61d412d834890f46dcc9ca4d0ce240a106a4772dc9a1e8e7fb8ea76' emptied",
+   "sha256": "2a6365289204e56fc837dcc33831ac713a2ba972540a4a5e59f398437589f085",
+   "class_in_new_entry": "KILLED",
+   "files": {
+    "tests/v2/test_v21_kills3_A03.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 2,
+     "first": null,
+     "seconds": 0.97,
+     "verdict": "SURVIVES"
+    },
+    "tests/v2/test_v21_kills3_T03b.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 11,
+     "first": null,
+     "seconds": 1.66,
+     "verdict": "SURVIVES"
+    }
+   }
+  },
+  {
+   "mutant": "L133 dict entry 0 dropped",
+   "sha256": "327d1516f2b85792f45b5d098766658940de5226b0c5e23bac338ba25764ca17",
+   "class_in_new_entry": "SURVIVED",
+   "files": {
+    "tests/v2/test_v21_kills3_A03.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 2,
+     "first": null,
+     "seconds": 0.97,
+     "verdict": "SURVIVES"
+    },
+    "tests/v2/test_v21_kills3_T03b.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 11,
+     "first": null,
+     "seconds": 1.64,
+     "verdict": "SURVIVES"
+    }
+   }
+  },
+  {
+   "mutant": "L133 dict entry 1 dropped",
+   "sha256": "adaf402903d1139adb38bccf7b1844949606a85da403f8480b5843b875b39e57",
+   "class_in_new_entry": "SURVIVED",
+   "files": {
+    "tests/v2/test_v21_kills3_A03.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 2,
+     "first": null,
+     "seconds": 0.96,
+     "verdict": "SURVIVES"
+    },
+    "tests/v2/test_v21_kills3_T03b.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 11,
+     "first": null,
+     "seconds": 1.64,
+     "verdict": "SURVIVES"
+    }
+   }
+  },
+  {
+   "mutant": "L133 dict entry 2 dropped",
+   "sha256": "b444973340066cdd081ae2da838edcf8aa88de2289253c449e3ba86cfd86a7af",
+   "class_in_new_entry": "SURVIVED",
+   "files": {
+    "tests/v2/test_v21_kills3_A03.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 2,
+     "first": null,
+     "seconds": 0.97,
+     "verdict": "SURVIVES"
+    },
+    "tests/v2/test_v21_kills3_T03b.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 11,
+     "first": null,
+     "seconds": 1.62,
+     "verdict": "SURVIVES"
+    }
+   }
+  },
+  {
+   "mutant": "L133 dict entry 3 dropped",
+   "sha256": "f082a28b6753d5a8e23e8c1111d8565af9ea3ea195b5810562a9db039878fa8f",
+   "class_in_new_entry": "KILLED",
+   "files": {
+    "tests/v2/test_v21_kills3_A03.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 2,
+     "first": null,
+     "seconds": 0.97,
+     "verdict": "SURVIVES"
+    },
+    "tests/v2/test_v21_kills3_T03b.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 11,
+     "first": null,
+     "seconds": 1.57,
+     "verdict": "SURVIVES"
+    }
+   }
+  },
+  {
+   "mutant": "L133 SubjectKind.FILE_ARTIFACT->PYTHON_CALLABLE",
+   "sha256": "f871fd9638a05184efb076e4ef7988f148914ed5a466526d47be004d5aaf978c",
+   "class_in_new_entry": "SURVIVED",
+   "files": {
+    "tests/v2/test_v21_kills3_A03.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 2,
+     "first": null,
+     "seconds": 0.96,
+     "verdict": "SURVIVES"
+    },
+    "tests/v2/test_v21_kills3_T03b.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 11,
+     "first": null,
+     "seconds": 1.64,
+     "verdict": "SURVIVES"
+    }
+   }
+  },
+  {
+   "mutant": "L133 SubjectKind.FILE_ARTIFACT->CLI_INVOCATION",
+   "sha256": "1159ba5dcd612b0fac1dbabef3aebee86eb676e9712440222453ff5b250d2a90",
+   "class_in_new_entry": "SURVIVED",
+   "files": {
+    "tests/v2/test_v21_kills3_A03.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 2,
+     "first": null,
+     "seconds": 0.97,
+     "verdict": "SURVIVES"
+    },
+    "tests/v2/test_v21_kills3_T03b.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 11,
+     "first": null,
+     "seconds": 1.63,
+     "verdict": "SURVIVES"
+    }
+   }
+  },
+  {
+   "mutant": "L133 SubjectKind.FILE_ARTIFACT->HTTP_ROUTE",
+   "sha256": "2a605ab980035dfc20cc4ec24c98333ba18f79c2bbc7f83f77c3f631d82a0c09",
+   "class_in_new_entry": "SURVIVED",
+   "files": {
+    "tests/v2/test_v21_kills3_A03.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 2,
+     "first": null,
+     "seconds": 0.98,
+     "verdict": "SURVIVES"
+    },
+    "tests/v2/test_v21_kills3_T03b.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 11,
+     "first": null,
+     "seconds": 1.64,
+     "verdict": "SURVIVES"
+    }
+   }
+  },
+  {
+   "mutant": "L133 SubjectKind.FILE_ARTIFACT->PROCESS_EFFECT",
+   "sha256": "d8acb2bbe80dd5a3b00d58676be326df0ae1dfff5832efb2e59bf67ca0686c40",
+   "class_in_new_entry": "SURVIVED",
+   "files": {
+    "tests/v2/test_v21_kills3_A03.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 2,
+     "first": null,
+     "seconds": 0.99,
+     "verdict": "SURVIVES"
+    },
+    "tests/v2/test_v21_kills3_T03b.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 11,
+     "first": null,
+     "seconds": 1.63,
+     "verdict": "SURVIVES"
+    }
+   }
+  },
+  {
+   "mutant": "L134 SubjectKind.PYTHON_CALLABLE->CLI_INVOCATION",
+   "sha256": "800773a5526df43d7b20f34d3c96d72e903b0c84a03bcc5c1f7f88c9b69bffd9",
+   "class_in_new_entry": "SURVIVED",
+   "files": {
+    "tests/v2/test_v21_kills3_A03.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 2,
+     "first": null,
+     "seconds": 0.97,
+     "verdict": "SURVIVES"
+    },
+    "tests/v2/test_v21_kills3_T03b.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 11,
+     "first": null,
+     "seconds": 1.63,
+     "verdict": "SURVIVES"
+    }
+   }
+  },
+  {
+   "mutant": "L134 SubjectKind.PYTHON_CALLABLE->HTTP_ROUTE",
+   "sha256": "e4209c2b95ea9e862c557d6da4e16323795c4b65569792b31cb01cba09effac3",
+   "class_in_new_entry": "SURVIVED",
+   "files": {
+    "tests/v2/test_v21_kills3_A03.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 2,
+     "first": null,
+     "seconds": 0.97,
+     "verdict": "SURVIVES"
+    },
+    "tests/v2/test_v21_kills3_T03b.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 11,
+     "first": null,
+     "seconds": 1.64,
+     "verdict": "SURVIVES"
+    }
+   }
+  },
+  {
+   "mutant": "L134 SubjectKind.PYTHON_CALLABLE->FILE_ARTIFACT",
+   "sha256": "7c0ef48540c9c6eb9117d4505bd88b78df5afd6ad89a75bfe4418fde121e1555",
+   "class_in_new_entry": "SURVIVED",
+   "files": {
+    "tests/v2/test_v21_kills3_A03.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 2,
+     "first": null,
+     "seconds": 0.97,
+     "verdict": "SURVIVES"
+    },
+    "tests/v2/test_v21_kills3_T03b.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 11,
+     "first": null,
+     "seconds": 1.63,
+     "verdict": "SURVIVES"
+    }
+   }
+  },
+  {
+   "mutant": "L134 SubjectKind.PYTHON_CALLABLE->PROCESS_EFFECT",
+   "sha256": "f7fca90a1a9a519961e401f67e4663c2a45180832b4993d4a0deb85e72c0f728",
+   "class_in_new_entry": "SURVIVED",
+   "files": {
+    "tests/v2/test_v21_kills3_A03.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 2,
+     "first": null,
+     "seconds": 0.99,
+     "verdict": "SURVIVES"
+    },
+    "tests/v2/test_v21_kills3_T03b.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 11,
+     "first": null,
+     "seconds": 1.64,
+     "verdict": "SURVIVES"
+    }
+   }
+  },
+  {
+   "mutant": "L135 SubjectKind.CLI_INVOCATION->PYTHON_CALLABLE",
+   "sha256": "60595e8a76710b5ded1ff34b8e0f77d4a9893f09fa0d84974f3d355b42b24579",
+   "class_in_new_entry": "SURVIVED",
+   "files": {
+    "tests/v2/test_v21_kills3_A03.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 2,
+     "first": null,
+     "seconds": 0.97,
+     "verdict": "SURVIVES"
+    },
+    "tests/v2/test_v21_kills3_T03b.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 11,
+     "first": null,
+     "seconds": 1.62,
+     "verdict": "SURVIVES"
+    }
+   }
+  },
+  {
+   "mutant": "L135 SubjectKind.CLI_INVOCATION->HTTP_ROUTE",
+   "sha256": "7ff212f5a5c950ee8c863e4cf1f8614c555f6676500ffd2b4df420c935e2e246",
+   "class_in_new_entry": "SURVIVED",
+   "files": {
+    "tests/v2/test_v21_kills3_A03.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 2,
+     "first": null,
+     "seconds": 0.97,
+     "verdict": "SURVIVES"
+    },
+    "tests/v2/test_v21_kills3_T03b.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 11,
+     "first": null,
+     "seconds": 1.63,
+     "verdict": "SURVIVES"
+    }
+   }
+  },
+  {
+   "mutant": "L135 SubjectKind.CLI_INVOCATION->FILE_ARTIFACT",
+   "sha256": "b177acd7e659491cdef0590ea021b96d0c8efb00cb9c37d7b5301548c0399dbc",
+   "class_in_new_entry": "SURVIVED",
+   "files": {
+    "tests/v2/test_v21_kills3_A03.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 2,
+     "first": null,
+     "seconds": 0.97,
+     "verdict": "SURVIVES"
+    },
+    "tests/v2/test_v21_kills3_T03b.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 11,
+     "first": null,
+     "seconds": 1.63,
+     "verdict": "SURVIVES"
+    }
+   }
+  },
+  {
+   "mutant": "L135 SubjectKind.CLI_INVOCATION->PROCESS_EFFECT",
+   "sha256": "b12db6947bccd38c42b9348be1485a6c0324225fc35922b0b3f19b4e1ec7f2e5",
+   "class_in_new_entry": "SURVIVED",
+   "files": {
+    "tests/v2/test_v21_kills3_A03.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 2,
+     "first": null,
+     "seconds": 0.97,
+     "verdict": "SURVIVES"
+    },
+    "tests/v2/test_v21_kills3_T03b.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 11,
+     "first": null,
+     "seconds": 1.63,
+     "verdict": "SURVIVES"
+    }
+   }
+  },
+  {
+   "mutant": "L136 SubjectKind.PROCESS_EFFECT->PYTHON_CALLABLE",
+   "sha256": "e39692d545d822c7b6485d5232c5982a154517907ccc8f574066661070e62618",
+   "class_in_new_entry": "KILLED",
+   "files": {
+    "tests/v2/test_v21_kills3_A03.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 2,
+     "first": null,
+     "seconds": 0.98,
+     "verdict": "SURVIVES"
+    },
+    "tests/v2/test_v21_kills3_T03b.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 11,
+     "first": null,
+     "seconds": 1.58,
+     "verdict": "SURVIVES"
+    }
+   }
+  },
+  {
+   "mutant": "L136 SubjectKind.PROCESS_EFFECT->CLI_INVOCATION",
+   "sha256": "4b8e8ad2530cd06551b101400a0f4676dd282f9865f6c3e04cf0fef4f282aa75",
+   "class_in_new_entry": "KILLED",
+   "files": {
+    "tests/v2/test_v21_kills3_A03.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 2,
+     "first": null,
+     "seconds": 0.98,
+     "verdict": "SURVIVES"
+    },
+    "tests/v2/test_v21_kills3_T03b.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 11,
+     "first": null,
+     "seconds": 1.58,
+     "verdict": "SURVIVES"
+    }
+   }
+  },
+  {
+   "mutant": "L136 SubjectKind.PROCESS_EFFECT->HTTP_ROUTE",
+   "sha256": "4c71eaa57b75ad7c2dd3245641f7a67dcb3b033cc93baffec0f4d89d32218ffe",
+   "class_in_new_entry": "KILLED",
+   "files": {
+    "tests/v2/test_v21_kills3_A03.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 2,
+     "first": null,
+     "seconds": 0.97,
+     "verdict": "SURVIVES"
+    },
+    "tests/v2/test_v21_kills3_T03b.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 11,
+     "first": null,
+     "seconds": 1.58,
+     "verdict": "SURVIVES"
+    }
+   }
+  },
+  {
+   "mutant": "L136 SubjectKind.PROCESS_EFFECT->FILE_ARTIFACT",
+   "sha256": "9aecb87693e622268649f6a24e84b7c6d941287fefba0ad0919253b914b93c46",
+   "class_in_new_entry": "KILLED",
+   "files": {
+    "tests/v2/test_v21_kills3_A03.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 2,
+     "first": null,
+     "seconds": 0.97,
+     "verdict": "SURVIVES"
+    },
+    "tests/v2/test_v21_kills3_T03b.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 11,
+     "first": null,
+     "seconds": 1.58,
+     "verdict": "SURVIVES"
+    }
+   }
+  },
+  {
+   "mutant": "L133 string 'probe.file_artifact' emptied",
+   "sha256": "d9e56cca3acad9b5094a567175a02836cfb3a5e3a1dc7ee55c2b4dc5e0a818b4",
+   "class_in_new_entry": "SURVIVED",
+   "files": {
+    "tests/v2/test_v21_kills3_A03.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 2,
+     "first": null,
+     "seconds": 0.97,
+     "verdict": "SURVIVES"
+    },
+    "tests/v2/test_v21_kills3_T03b.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 11,
+     "first": null,
+     "seconds": 1.64,
+     "verdict": "SURVIVES"
+    }
+   }
+  },
+  {
+   "mutant": "L134 string 'probe.python_callable_v2' emptied",
+   "sha256": "4109c20eb02a2836f2b52b29ab965b9adf5e6010c2d59497d122b0eec7537341",
+   "class_in_new_entry": "SURVIVED",
+   "files": {
+    "tests/v2/test_v21_kills3_A03.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 2,
+     "first": null,
+     "seconds": 0.98,
+     "verdict": "SURVIVES"
+    },
+    "tests/v2/test_v21_kills3_T03b.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 11,
+     "first": null,
+     "seconds": 1.64,
+     "verdict": "SURVIVES"
+    }
+   }
+  },
+  {
+   "mutant": "L135 string 'probe.cli_invocation' emptied",
+   "sha256": "9fbbacb89e1b72b69627b944fc2f7a05cd9be34220f1ee2f1709f141cbf46811",
+   "class_in_new_entry": "SURVIVED",
+   "files": {
+    "tests/v2/test_v21_kills3_A03.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 2,
+     "first": null,
+     "seconds": 0.97,
+     "verdict": "SURVIVES"
+    },
+    "tests/v2/test_v21_kills3_T03b.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 11,
+     "first": null,
+     "seconds": 1.66,
+     "verdict": "SURVIVES"
+    }
+   }
+  },
+  {
+   "mutant": "L136 string 'probe.process_effect' emptied",
+   "sha256": "1b57ca9374b986407b55ed94cce3fb5cf1a94bff83c87f6f02f86022c85d11c4",
+   "class_in_new_entry": "KILLED",
+   "files": {
+    "tests/v2/test_v21_kills3_A03.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 2,
+     "first": null,
+     "seconds": 0.97,
+     "verdict": "SURVIVES"
+    },
+    "tests/v2/test_v21_kills3_T03b.py": {
+     "rc": 0,
+     "outcome": "PASS",
+     "ran": 11,
+     "first": null,
+     "seconds": 1.65,
+     "verdict": "SURVIVES"
+    }
+   }
+  }
+ ]
+}

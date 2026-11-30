@@ -1,0 +1,20 @@
+test_a_contract_problem_line_is_locator_then_cause_then_detail (v2.test_v21_bundle_tools.B1SurvivorKills.test_a_contract_problem_line_is_locator_then_cause_then_detail) ... ok
+test_a_requirement_problem_line_is_locator_then_cause_then_detail (v2.test_v21_bundle_tools.B1SurvivorKills.test_a_requirement_problem_line_is_locator_then_cause_then_detail) ... ok
+test_a_requirement_the_kernel_refuses_is_still_a_bundle_error (v2.test_v21_bundle_tools.B1SurvivorKills.test_a_requirement_the_kernel_refuses_is_still_a_bundle_error) ... ok
+test_an_approval_problem_line_closes_its_locator_before_the_detail (v2.test_v21_bundle_tools.B1SurvivorKills.test_an_approval_problem_line_closes_its_locator_before_the_detail) ... ok
+test_each_example_from_init_to_a_ready_check (v2.test_v21_bundle_tools.Outsider.test_each_example_from_init_to_a_ready_check) ... ok
+test_seal_derives_what_the_kernel_compiles (v2.test_v21_bundle_tools.Outsider.test_seal_derives_what_the_kernel_compiles) ... ok
+test_a_criterion_naming_an_absent_contract_or_a_closed_key_is_refused_with_its_path (v2.test_v21_bundle_tools.Refusals.test_a_criterion_naming_an_absent_contract_or_a_closed_key_is_refused_with_its_path) ... ok
+test_an_approver_that_is_not_a_human_identity_is_refused (v2.test_v21_bundle_tools.Refusals.test_an_approver_that_is_not_a_human_identity_is_refused) ... ok
+test_an_edited_contract_loses_its_approval_on_reseal (v2.test_v21_bundle_tools.Refusals.test_an_edited_contract_loses_its_approval_on_reseal) ... ok
+test_an_uncovered_requirement_is_named_where_admission_refuses_it (v2.test_v21_bundle_tools.Refusals.test_an_uncovered_requirement_is_named_where_admission_refuses_it) ... ok
+test_no_tool_overwrites_a_file (v2.test_v21_bundle_tools.Refusals.test_no_tool_overwrites_a_file) ... ok
+test_without_a_repository_head_cannot_be_resolved (v2.test_v21_bundle_tools.Refusals.test_without_a_repository_head_cannot_be_resolved) ... ok
+test_the_schema_and_the_tool_agree_on_every_closed_key_set (v2.test_v21_bundle_tools.Schema.test_the_schema_and_the_tool_agree_on_every_closed_key_set) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 1.378s
+
+OK
+owned processes: before=0 at_exit=0 after=0 escaped=0 released_empty=True ladder=[] harness_orphans=0->0 (posix-session-and-group, 2s)
+rc=0

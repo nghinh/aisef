@@ -1,0 +1,22 @@
+test_a_spec_no_release_compiles_is_refused_not_guessed (v2.test_v21_identity.Migrate.test_a_spec_no_release_compiles_is_refused_not_guessed) ... ok
+test_migration_rebinds_the_plan_and_withholds_only_what_a_declared_change_selects (v2.test_v21_identity.Migrate.test_migration_rebinds_the_plan_and_withholds_only_what_a_declared_change_selects) ... ok
+test_the_2_0_0_bundle_is_refused_naming_the_command (v2.test_v21_identity.Migrate.test_the_2_0_0_bundle_is_refused_naming_the_command) ... ok
+test_the_command_writes_a_new_file_and_never_the_input (v2.test_v21_identity.Migrate.test_the_command_writes_a_new_file_and_never_the_input) ... ok
+test_the_write_is_exclusive_so_a_file_that_appears_after_the_check_is_never_replaced (v2.test_v21_identity.Migrate.test_the_write_is_exclusive_so_a_file_that_appears_after_the_check_is_never_replaced) ... ok
+test_the_written_file_keeps_the_2_0_bytes_non_ascii_escaped (v2.test_v21_identity.Migrate.test_the_written_file_keeps_the_2_0_bytes_non_ascii_escaped) ... ok
+test_a_probe_on_an_interpreter_holding_a_pth_never_runs_it (v2.test_v21_identity.PthChannel.test_a_probe_on_an_interpreter_holding_a_pth_never_runs_it) ... ok
+test_the_mechanism_minus_I_runs_it_minus_S_does_not (v2.test_v21_identity.PthChannel.test_the_mechanism_minus_I_runs_it_minus_S_does_not) ... ok
+test_a_spec_binds_the_capability_and_the_bytes_are_their_own_digest (v2.test_v21_identity.ThreeIdentities.test_a_spec_binds_the_capability_and_the_bytes_are_their_own_digest) ... ok
+test_calibrations_bound_to_the_bytes_that_run_admit_and_other_bytes_admit_nothing (v2.test_v21_identity.ThreeIdentities.test_calibrations_bound_to_the_bytes_that_run_admit_and_other_bytes_admit_nothing)
+The semantic half of test_v21_identity_bytes.ThreeIdentities.test_calibrations_of_other_bytes_admit_nothing ... ok
+test_every_active_probe_launch_starts_minus_I_minus_S_minus_B (v2.test_v21_identity.ThreeIdentities.test_every_active_probe_launch_starts_minus_I_minus_S_minus_B)
+The semantic half of test_v21_identity_bytes.PthChannel.test_every_active_probe_launch_carries_minus_S ... ok
+test_the_cycle1_probe_keeps_its_one_frozen_digest (v2.test_v21_identity.ThreeIdentities.test_the_cycle1_probe_keeps_its_one_frozen_digest) ... ok
+test_the_runspec_binds_each_probe_s_bytes (v2.test_v21_identity.ThreeIdentities.test_the_runspec_binds_each_probe_s_bytes) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 5.065s
+
+OK
+owned processes: before=0 at_exit=0 after=0 escaped=0 released_empty=True ladder=[] harness_orphans=0->0 (posix-session-and-group, 6s)
+rc=0

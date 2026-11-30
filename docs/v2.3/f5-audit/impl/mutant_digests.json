@@ -1,0 +1,375 @@
+{
+ "head": "3d5f380ebbf0a09cf663b9834d3afcf97c677e8f",
+ "base": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+ "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297",
+ "mutants": [
+  {
+   "desc": "L127 string '2.0.0' emptied",
+   "sha256": "3142cd1d1bc655b155fd2877185065fa4a33eeece7769bfd87ac4d4215ba12ce"
+  },
+  {
+   "desc": "L132 string '2.2.0' emptied",
+   "sha256": "dd2da75ec6cb07338d79480280ec5c4253a98dad69c12c4ac2078ce3ef186330"
+  },
+  {
+   "desc": "L127 dict entry 0 dropped",
+   "sha256": "06f7c41957f1f2837bd286a6d45b5394bebabab2ad88909cb9054316feacb0b0"
+  },
+  {
+   "desc": "L127 dict entry 1 dropped",
+   "sha256": "b35752ac68194153ce903800d0420b814dca31ed61331fdf44ec03c8cbceca9e"
+  },
+  {
+   "desc": "L132 dict entry 0 dropped",
+   "sha256": "0668ed41b1a777cd7d6a4e93ee7b300aacc83c2578c1925538a4e25b00641cc7"
+  },
+  {
+   "desc": "L132 dict entry 1 dropped",
+   "sha256": "859fe7af267cf90c5dc721db4a21d3dac247b8cecc9f6cd99c87d3d92d745508"
+  },
+  {
+   "desc": "L127 string 'compiler_digest' emptied",
+   "sha256": "1a365d8932abbcc25a7e1eff6dbb970c206fd06debc05989787c79de6004fc02"
+  },
+  {
+   "desc": "L128 string 'probes' emptied",
+   "sha256": "40ca522de6c1355b761396e84e17d8977669d5e29d025e4503d366c1a3228c77"
+  },
+  {
+   "desc": "L127 string 'f31a4602a61d412d834890f46dcc9ca4d0ce240a106a4772dc9a1e8e7fb8ea76' emptied",
+   "sha256": "3e669273b3a13df57c1f69bf85b02e931a89a64f3dc6c663c34626ba4ed0dc98"
+  },
+  {
+   "desc": "L128 dict entry 0 dropped",
+   "sha256": "7cede0c7836a665ac1215e6a10d15cc457eb799b04c6d24d026168f769923c70"
+  },
+  {
+   "desc": "L128 dict entry 1 dropped",
+   "sha256": "27b632a62f50715d2986670c94d2ab8bcde7d7b01e270b1a25e60986c5b1358e"
+  },
+  {
+   "desc": "L128 dict entry 2 dropped",
+   "sha256": "5a533c0b92af1d24b07361a91f89ec7a3af0b641043a9c9e5817382a35bebbf3"
+  },
+  {
+   "desc": "L128 dict entry 3 dropped",
+   "sha256": "b7264432e89b707d3f1ca354750a080e08e5fd0eebb38f1661a629c78e3f17ee"
+  },
+  {
+   "desc": "L132 string 'compiler_digest' emptied",
+   "sha256": "56d0d55016f02d6aea1fe58b43ad568bdcfa0b15e6224f20e7142287cc3ab18c"
+  },
+  {
+   "desc": "L133 string 'probes' emptied",
+   "sha256": "814510aecef5537775e0f7fed8b6ce48d37b2ad82cd4264faa748c3cfefa2497"
+  },
+  {
+   "desc": "L132 string 'f31a4602a61d412d834890f46dcc9ca4d0ce240a106a4772dc9a1e8e7fb8ea76' emptied",
+   "sha256": "2a6365289204e56fc837dcc33831ac713a2ba972540a4a5e59f398437589f085"
+  },
+  {
+   "desc": "L133 dict entry 0 dropped",
+   "sha256": "327d1516f2b85792f45b5d098766658940de5226b0c5e23bac338ba25764ca17"
+  },
+  {
+   "desc": "L133 dict entry 1 dropped",
+   "sha256": "adaf402903d1139adb38bccf7b1844949606a85da403f8480b5843b875b39e57"
+  },
+  {
+   "desc": "L133 dict entry 2 dropped",
+   "sha256": "b444973340066cdd081ae2da838edcf8aa88de2289253c449e3ba86cfd86a7af"
+  },
+  {
+   "desc": "L133 dict entry 3 dropped",
+   "sha256": "f082a28b6753d5a8e23e8c1111d8565af9ea3ea195b5810562a9db039878fa8f"
+  },
+  {
+   "desc": "L128 SubjectKind.FILE_ARTIFACT->PYTHON_CALLABLE",
+   "sha256": "13ae4b849971785d3ade3cbc763963b38acf4784a177401fdb1b962ebc4d5c3b"
+  },
+  {
+   "desc": "L128 SubjectKind.FILE_ARTIFACT->CLI_INVOCATION",
+   "sha256": "6038bab5c49bceaafe498a9cdf1dcbaf520a63952b97a781d33517c89bff8ace"
+  },
+  {
+   "desc": "L128 SubjectKind.FILE_ARTIFACT->HTTP_ROUTE",
+   "sha256": "7a9ca6618fa7aca7c57c8f9616d47c42197f64aa5f7c540850281ea61939030b"
+  },
+  {
+   "desc": "L128 SubjectKind.FILE_ARTIFACT->PROCESS_EFFECT",
+   "sha256": "66aef9c680413c8a3dc9cd4f1f9b05318d1a40807590007c91608747e325c6f6"
+  },
+  {
+   "desc": "L129 SubjectKind.PYTHON_CALLABLE->CLI_INVOCATION",
+   "sha256": "dcd64964e0fca33ea2ac3a50249915656264b04b353bb2aa51db7722fb1ba436"
+  },
+  {
+   "desc": "L129 SubjectKind.PYTHON_CALLABLE->HTTP_ROUTE",
+   "sha256": "a6be6d46a0fac68520d0ad1bfe3c7851dd8dc34efea89e7495dec2aef966f019"
+  },
+  {
+   "desc": "L129 SubjectKind.PYTHON_CALLABLE->FILE_ARTIFACT",
+   "sha256": "d81fc2d38795f569d0947419eaf324a144b3d8eedcc65cad4797db146f7ccdc5"
+  },
+  {
+   "desc": "L129 SubjectKind.PYTHON_CALLABLE->PROCESS_EFFECT",
+   "sha256": "e82e3fcf760472437ccb9398f3fe5bb2c0e4579dfa348ae94dd735c25bae6308"
+  },
+  {
+   "desc": "L130 SubjectKind.CLI_INVOCATION->PYTHON_CALLABLE",
+   "sha256": "b5526cac777002e999bca95d25927014570dbc32cc0be617c0c8c783d42d4ba6"
+  },
+  {
+   "desc": "L130 SubjectKind.CLI_INVOCATION->HTTP_ROUTE",
+   "sha256": "1adfd90888228c823db6c7cfb4128112a74b3e5f63e5a3df494d3cec5ccf11ed"
+  },
+  {
+   "desc": "L130 SubjectKind.CLI_INVOCATION->FILE_ARTIFACT",
+   "sha256": "de4adb0205522de85b460e6fa5953caa7917bac95914d47c3276a7ce8daffdd6"
+  },
+  {
+   "desc": "L130 SubjectKind.CLI_INVOCATION->PROCESS_EFFECT",
+   "sha256": "cdb2d9be600639f842cb1e81cd4d914134fe0556d403309a96dbebd8ad1a445e"
+  },
+  {
+   "desc": "L131 SubjectKind.PROCESS_EFFECT->PYTHON_CALLABLE",
+   "sha256": "ed789b1c76961d78ba5cbfd85af7adf8b444f9c2954baf63e6667c831ae794cd"
+  },
+  {
+   "desc": "L131 SubjectKind.PROCESS_EFFECT->CLI_INVOCATION",
+   "sha256": "8b9b55acb5def58e5cf01aba7cd5af7de3fc50e08219a7f068d7ad25dab2170d"
+  },
+  {
+   "desc": "L131 SubjectKind.PROCESS_EFFECT->HTTP_ROUTE",
+   "sha256": "56bdf72d35d1ffd5c4aa4c9354f238618bd62d2dfff43157518bef4d0c3a0c48"
+  },
+  {
+   "desc": "L131 SubjectKind.PROCESS_EFFECT->FILE_ARTIFACT",
+   "sha256": "0c58cc5fc118007454f6c24c41432e398ce51123370adddc062e0cd2e6b1869e"
+  },
+  {
+   "desc": "L128 element 0 dropped",
+   "sha256": "88a741d6982d81f4a60a22bef30c90292bf91ed87318ff666399421c900786c0"
+  },
+  {
+   "desc": "L128 element 1 dropped",
+   "sha256": "43d1ca1eac6211d5730bb8cc70e269b8e04f383c3ac12b5e2e23413f431a7542"
+  },
+  {
+   "desc": "L128 element 2 dropped",
+   "sha256": "fc78ea86126f25342a763639a28102e588fbff01babb2fd78a8e9e90bc3d30d0"
+  },
+  {
+   "desc": "L129 element 0 dropped",
+   "sha256": "ea2e554a4774495f473a9c4375d26a46bcb2f4ad8e1fe4e0ccfa5035fb998718"
+  },
+  {
+   "desc": "L129 element 1 dropped",
+   "sha256": "12495e19b4df8ea187cabf96f86676cb3e7720b1df56a011a943f6558cd4e9d6"
+  },
+  {
+   "desc": "L129 element 2 dropped",
+   "sha256": "3807409613e37c12a0cd635c319ef7291a8f3ddc75229b71934c0665102a1cf1"
+  },
+  {
+   "desc": "L130 element 0 dropped",
+   "sha256": "d1722d8c5d739ad3452d9f0ff57ec09e8cec773e98b017abe7e7bd9b1ac485a9"
+  },
+  {
+   "desc": "L130 element 1 dropped",
+   "sha256": "f8b96531328d07b739270f2c37e6779454c06741a3992ddbc4a691cddd99e77f"
+  },
+  {
+   "desc": "L130 element 2 dropped",
+   "sha256": "6b4e238ff7f5f321537f34b04a6a1780ecff1ce1d49fd1ba86bc616002d89e21"
+  },
+  {
+   "desc": "L131 element 0 dropped",
+   "sha256": "5bf76be8b508de3d39076776d861c2ac1558dc3e038f178ed19f395b916c8c7e"
+  },
+  {
+   "desc": "L131 element 1 dropped",
+   "sha256": "c8985482a91403d4e78699990ab50c547672c6391d9de13bbfafd6f7e0e4a3a9"
+  },
+  {
+   "desc": "L131 element 2 dropped",
+   "sha256": "7d873d3074661072420a3e51b7f28a105fc2c0071942f3c054ee01ab643aa0ec"
+  },
+  {
+   "desc": "L133 SubjectKind.FILE_ARTIFACT->PYTHON_CALLABLE",
+   "sha256": "f871fd9638a05184efb076e4ef7988f148914ed5a466526d47be004d5aaf978c"
+  },
+  {
+   "desc": "L133 SubjectKind.FILE_ARTIFACT->CLI_INVOCATION",
+   "sha256": "1159ba5dcd612b0fac1dbabef3aebee86eb676e9712440222453ff5b250d2a90"
+  },
+  {
+   "desc": "L133 SubjectKind.FILE_ARTIFACT->HTTP_ROUTE",
+   "sha256": "2a605ab980035dfc20cc4ec24c98333ba18f79c2bbc7f83f77c3f631d82a0c09"
+  },
+  {
+   "desc": "L133 SubjectKind.FILE_ARTIFACT->PROCESS_EFFECT",
+   "sha256": "d8acb2bbe80dd5a3b00d58676be326df0ae1dfff5832efb2e59bf67ca0686c40"
+  },
+  {
+   "desc": "L134 SubjectKind.PYTHON_CALLABLE->CLI_INVOCATION",
+   "sha256": "800773a5526df43d7b20f34d3c96d72e903b0c84a03bcc5c1f7f88c9b69bffd9"
+  },
+  {
+   "desc": "L134 SubjectKind.PYTHON_CALLABLE->HTTP_ROUTE",
+   "sha256": "e4209c2b95ea9e862c557d6da4e16323795c4b65569792b31cb01cba09effac3"
+  },
+  {
+   "desc": "L134 SubjectKind.PYTHON_CALLABLE->FILE_ARTIFACT",
+   "sha256": "7c0ef48540c9c6eb9117d4505bd88b78df5afd6ad89a75bfe4418fde121e1555"
+  },
+  {
+   "desc": "L134 SubjectKind.PYTHON_CALLABLE->PROCESS_EFFECT",
+   "sha256": "f7fca90a1a9a519961e401f67e4663c2a45180832b4993d4a0deb85e72c0f728"
+  },
+  {
+   "desc": "L135 SubjectKind.CLI_INVOCATION->PYTHON_CALLABLE",
+   "sha256": "60595e8a76710b5ded1ff34b8e0f77d4a9893f09fa0d84974f3d355b42b24579"
+  },
+  {
+   "desc": "L135 SubjectKind.CLI_INVOCATION->HTTP_ROUTE",
+   "sha256": "7ff212f5a5c950ee8c863e4cf1f8614c555f6676500ffd2b4df420c935e2e246"
+  },
+  {
+   "desc": "L135 SubjectKind.CLI_INVOCATION->FILE_ARTIFACT",
+   "sha256": "b177acd7e659491cdef0590ea021b96d0c8efb00cb9c37d7b5301548c0399dbc"
+  },
+  {
+   "desc": "L135 SubjectKind.CLI_INVOCATION->PROCESS_EFFECT",
+   "sha256": "b12db6947bccd38c42b9348be1485a6c0324225fc35922b0b3f19b4e1ec7f2e5"
+  },
+  {
+   "desc": "L136 SubjectKind.PROCESS_EFFECT->PYTHON_CALLABLE",
+   "sha256": "e39692d545d822c7b6485d5232c5982a154517907ccc8f574066661070e62618"
+  },
+  {
+   "desc": "L136 SubjectKind.PROCESS_EFFECT->CLI_INVOCATION",
+   "sha256": "4b8e8ad2530cd06551b101400a0f4676dd282f9865f6c3e04cf0fef4f282aa75"
+  },
+  {
+   "desc": "L136 SubjectKind.PROCESS_EFFECT->HTTP_ROUTE",
+   "sha256": "4c71eaa57b75ad7c2dd3245641f7a67dcb3b033cc93baffec0f4d89d32218ffe"
+  },
+  {
+   "desc": "L136 SubjectKind.PROCESS_EFFECT->FILE_ARTIFACT",
+   "sha256": "9aecb87693e622268649f6a24e84b7c6d941287fefba0ad0919253b914b93c46"
+  },
+  {
+   "desc": "L133 element 0 dropped",
+   "sha256": "a51807e6c8ef95e0bc7754204396fb123cf0b2f3f0efbd9a67fe7d71eb9eca54"
+  },
+  {
+   "desc": "L133 element 1 dropped",
+   "sha256": "8534638f7f07b7db92a86511d327fed33fc7d4b0310f98d947c59bcde2b0782b"
+  },
+  {
+   "desc": "L133 element 2 dropped",
+   "sha256": "6da5dfeb1a7aad7a24d73ae121633c18e37341868305ef0dd6511cd338b4a74f"
+  },
+  {
+   "desc": "L134 element 0 dropped",
+   "sha256": "8e570943073b498a85b3ecedc5dbe06d0b53612191507382a2be0516b89089f5"
+  },
+  {
+   "desc": "L134 element 1 dropped",
+   "sha256": "7e003e1fd7aaa13b7d8cc7f2519b30db2a766c8e86000aacb6e020851bf17df4"
+  },
+  {
+   "desc": "L134 element 2 dropped",
+   "sha256": "08e72c132f5eaf3d33211c971d983c6206418fce0571af6a8ade093d48af47bf"
+  },
+  {
+   "desc": "L135 element 0 dropped",
+   "sha256": "b2cb3bdd2c3d06a93bf99c2847d74f9c7e618564fc4d395b735cf392a1bdc0f3"
+  },
+  {
+   "desc": "L135 element 1 dropped",
+   "sha256": "a299e63071966346960def0dddacd054e0790adfba5544d2c726b80f3164c0cb"
+  },
+  {
+   "desc": "L135 element 2 dropped",
+   "sha256": "056516cab1e3d4b97d07f781988d704b30513bc330e91b193ede6deb50c3cbba"
+  },
+  {
+   "desc": "L136 element 0 dropped",
+   "sha256": "ef7923c21981cef45fcc743ea8b1585fed4529ad8bd035776b205a9059027ae9"
+  },
+  {
+   "desc": "L136 element 1 dropped",
+   "sha256": "434703613ed19572d237f34ea639b566683c7bb37eccaa08dc5a3fa39626ee7f"
+  },
+  {
+   "desc": "L136 element 2 dropped",
+   "sha256": "423eb72ab97c4a10ae0253e81bd936189ddbef6038b8366db2a88ac09fa347c6"
+  },
+  {
+   "desc": "L128 string 'probe.file_artifact' emptied",
+   "sha256": "923b0900efd14efb5faa75f21b09cf9dfab5be4eeb00eef6c01bd65e4ae21a10"
+  },
+  {
+   "desc": "L128 string '31465b73cbe2440e0e9f6b418665b6f4b1682ee7da2b8968357709daea5e5901' emptied",
+   "sha256": "c663a1fe1f958ec4727fe0dba5503e1dd2b94da5611e38f4bba5bf202f2b136e"
+  },
+  {
+   "desc": "L129 string 'probe.python_callable_v2' emptied",
+   "sha256": "c4d774d0c7b78d3c5d76bbb68a69e950fc6915d1b55914e5d96534dad9dc4dab"
+  },
+  {
+   "desc": "L129 string 'b1f25878d350b7848caddd8be01f09da63066876d5b3adb71af61ed9d874b3ae' emptied",
+   "sha256": "2bd347c88580ca71dae337b8d14414bcf35ddcd72aad2da318fe6294155bbd46"
+  },
+  {
+   "desc": "L130 string 'probe.cli_invocation' emptied",
+   "sha256": "41ff51f7cbd2587989182064431bfba25957ad8ccb11a7207d263b17bc2c9fd5"
+  },
+  {
+   "desc": "L130 string 'd42449fd8e3ac428758b78d2136e3f2280c2c97223385cdd4d87ec5885572f3f' emptied",
+   "sha256": "2246125039579a6f63f028463fd6b9d2895433fd30fde709558b69e8430ab293"
+  },
+  {
+   "desc": "L131 string 'probe.process_effect' emptied",
+   "sha256": "7a3439483aed99bb97e095ec91356061b7a14c94f19be19ab8f3d0c740e0f897"
+  },
+  {
+   "desc": "L131 string '815e4c865274d43a7c0467e3af3fbceb67f9086a84eb8f3d2074e43ac16f9273' emptied",
+   "sha256": "cce489becba35b9345560fbc8eb9b03fcff69f0ba1e99b47e2a1a5acccef6faf"
+  },
+  {
+   "desc": "L133 string 'probe.file_artifact' emptied",
+   "sha256": "d9e56cca3acad9b5094a567175a02836cfb3a5e3a1dc7ee55c2b4dc5e0a818b4"
+  },
+  {
+   "desc": "L133 string 'ba12a5d244632ccbe0dcd97ae6c218c637b5cf661e9a5f8005c1bec17b273f8c' emptied",
+   "sha256": "776f689a96fd61d851e8fd562c1d9cbb01ffae332e0ac7f76af3f3abca75000f"
+  },
+  {
+   "desc": "L134 string 'probe.python_callable_v2' emptied",
+   "sha256": "4109c20eb02a2836f2b52b29ab965b9adf5e6010c2d59497d122b0eec7537341"
+  },
+  {
+   "desc": "L134 string '0821c14651a95494b2352ea0447e467595388fc713fd531ced6f75c7bcfa8aae' emptied",
+   "sha256": "9a860a87aefc979c04f7d4410ba5edbf506725de1fe967a3a39af26aa9345249"
+  },
+  {
+   "desc": "L135 string 'probe.cli_invocation' emptied",
+   "sha256": "9fbbacb89e1b72b69627b944fc2f7a05cd9be34220f1ee2f1709f141cbf46811"
+  },
+  {
+   "desc": "L135 string '330ae4a88cc8ca58e66b462b9dc6ad9b4023e4b1dfebc8373c584eaa95e8de31' emptied",
+   "sha256": "35df79b0f41e14ffa5ee69ff928cd400c03c0a896a3681ed70d880e03852cf95"
+  },
+  {
+   "desc": "L136 string 'probe.process_effect' emptied",
+   "sha256": "1b57ca9374b986407b55ed94cce3fb5cf1a94bff83c87f6f02f86022c85d11c4"
+  },
+  {
+   "desc": "L136 string '409c41aea16f8ab2c83406e429fdaed565eaa8dadd945a78bd93ad617b8814f7' emptied",
+   "sha256": "7316760dd7df62e8735c5db9ae7c8f3a489c9236a4556043a61975d4365a5ab2"
+  }
+ ]
+}
