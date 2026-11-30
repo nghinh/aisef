@@ -45,7 +45,7 @@ for t, e in newest.items():
             by.setdefault((x["file"], key), []).append(row_s(x))
     seq = orders[t]["files"]
     worst = {f: max([v for (g, _), vs in by.items() if g == f for v in vs] or [TARGETS[t]]) for f in seq}
-    mean = lambda f, key: (lambda v: sum(v) / len(v) if v else worst[f])(by.get((f, key), []))
+    mean = lambda f, key: (lambda v: sum(v) / len(v) if v else worst[f])(by.get((f, key), []))  # noqa: B023 (called in this iteration only)
     # recorded survivors that a null-controlled diagnostic of the new kill file already killed (EXPECT: its report)
     expect = {}
     if __import__("os").environ.get("EXPECT"):
