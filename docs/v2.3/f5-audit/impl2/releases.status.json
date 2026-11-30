@@ -1,0 +1,18 @@
+{
+ "state": "RUNNER_EXITED",
+ "at": "2026-12-01 03:06:15",
+ "cap_worker_s": 16200.0,
+ "spent_before_run_s": 8572.6,
+ "cumulative_worker_s": 12447.2,
+ "cumulative_worker_h": 3.458,
+ "runners_now": 0,
+ "max_runners_seen": 1,
+ "done": 92,
+ "of": 92,
+ "finished_targets": [
+  "aisef2/app/bundle_cli.py::RELEASES"
+ ],
+ "remaining_s": 0.0,
+ "projected_total_worker_s": 12567.2,
+ "headroom_s": 3632.8
+}

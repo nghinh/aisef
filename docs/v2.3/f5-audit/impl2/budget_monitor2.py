@@ -24,10 +24,44 @@ if len(sys.argv) > 7:   # the measurement clone of this run
     IW = pathlib.Path(sys.argv[7])
 sh = lambda *a: subprocess.run(a, capture_output=True, encoding="utf-8").stdout
 row_s = lambda x: (x.get("seconds") or 0) + (x.get("overhead_s") or 0)
-prior = {}
+prior, newest = {}, {}
 for e in json.loads(sh("git", "-C", str(IW), "show", "HEAD:closure-evidence/v2/v2.3/MUTATION.json"))["entries"]:
     if e.get("target") in TARGETS:
-        prior[e["target"]] = [(sum(row_s(x) for x in r["files"]), r["class"]) for r in e["results"]]   # in run order
+        newest[e["target"]] = e
+ORDER_REL = __import__("os").environ.get("ORDER", "")
+orders = json.loads((IW / ORDER_REL).read_text())["orders"] if ORDER_REL else {}
+for t, e in newest.items():
+    if t not in orders:   # declared order: the recorded rows are the estimate
+        prior[t] = [(sum(row_s(x) for x in r["files"]), r["class"]) for r in e["results"]]   # in run order
+        continue
+    # an execution-order run: each mutant runs the ordered files up to its recorded killer: every file before it
+    # PASSes (that file's mean recorded PASS row), the killer FAILs and is bracketed (control, control, rerun: its mean
+    # FAIL / control rows); a recorded survivor PASSes every file (conservative). A file never seen passing: its slowest
+    # recorded row. Means are by outcome: a fast FAIL row must never stand in for a PASS of the whole file.
+    by = {}
+    for r in e["results"]:
+        for x in r["files"]:
+            key = "control" if x.get("role") == "control" else x["outcome"]
+            by.setdefault((x["file"], key), []).append(row_s(x))
+    seq = orders[t]["files"]
+    worst = {f: max([v for (g, _), vs in by.items() if g == f for v in vs] or [TARGETS[t]]) for f in seq}
+    mean = lambda f, key: (lambda v: sum(v) / len(v) if v else worst[f])(by.get((f, key), []))
+    # recorded survivors that a null-controlled diagnostic of the new kill file already killed (EXPECT: its report)
+    expect = {}
+    if __import__("os").environ.get("EXPECT"):
+        rep = json.loads(pathlib.Path(__import__("os").environ["EXPECT"]).read_text())
+        expect = {r["mutant"]: next(iter(rep["tests"])) for r in rep["rows"] if r["verdict"] == "KILLED"}
+    rows = []
+    for r in e["results"]:
+        k = (r.get("killed_by") or {}).get("file") if r["class"] == "KILLED" else expect.get(r["mutant"])
+        c = 0.0
+        for f in seq:
+            if f == k:
+                c += 2 * mean(f, "FAIL") + 2 * mean(f, "control")
+                break
+            c += mean(f, "PASS")
+        rows.append((c, r["class"]))
+    prior[t] = rows
 
 
 def alive(pid):
@@ -83,7 +117,7 @@ anchor = {"wall": START, "worker_s": SPENT, "done": -1, "done0": 0}
 max_runners, verdict = 1, {}
 while True:
     now = time.time(); dt = now - last; last = now
-    runners = sh("pgrep", "-f", "mutation.py --run-affected").split()
+    runners = sh("pgrep", "-f", r"^\S*[Pp]ython\S* -P validation/v2/mutation\.py --run-affected").split()   # a runner, not a command line that mentions one
     if alive(RUNNER):
         worker_s += max(1, len(runners)) * dt
     max_runners = max(max_runners, len(runners))
