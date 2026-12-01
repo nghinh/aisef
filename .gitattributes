@@ -15,3 +15,7 @@ tests/v2/fixtures/calibration/file_artifact/** text eol=lf
 # The P5 falsifiability corpus declares exact source lines of the reference and the digests of the modules they
 # produce; a CRLF checkout would change the declared lines.
 tests/v2/fixtures/workloads/ledgerlock-p5-mutants/** text eol=lf
+
+# The historical 2.2.0 run (CR-8) is bound by its own EVIDENCE.json digests and the journal by its hash chain; a CRLF
+# checkout would refute the run the test verifies.
+tests/v2/fixtures/historical_v22/process_effect/** text eol=lf

@@ -1,0 +1,12 @@
+{
+ "files": {
+  "RUN.json": "1460db8f478be5eebf1db7b255a1bb6db25cdc2cb006d917e6be4b8bd1f9f8c7",
+  "RUN.started.json": "f54224a935a94c6e19653a05e92c99a6b1f77cd36cdeaa6cd4cedfaa453cbff7",
+  "preflight/LEDGER.jsonl": "521c4209ef5a200c49c631fa7db4f79edfbd31deefb3178fe1d5844c59ac42ae",
+  "preflight/PREFLIGHT.json": "dcdf466fc3ebc19eff2b330c1bb526825d39b4917f91138eba61e92e4f79b5a3",
+  "run/journals/aisef-run.jsonl": "b28c08e61d394fdcbdc9434fc2d7e7aa53a803da0a24b1e3a5f39f6d0908cae1",
+  "sessions/S1.developer.1.jsonl": "d35aacb3f0f34ceab43c6f7be038513baa6a1659393333262daba76302884004",
+  "sessions/S1.reviewer.1.jsonl": "2916374ef853d0560b97f1acf462257ed93c0f0c2c6fb083ba98ea46b112d4ee"
+ },
+ "format": "aisef-v2-evidence/1"
+}

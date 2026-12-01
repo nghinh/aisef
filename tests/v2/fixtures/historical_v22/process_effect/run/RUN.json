@@ -1,0 +1,302 @@
+{
+ "admission": {
+  "admitted": true,
+  "engine_digest": "7668fc35709829d8324e914e0300b2b85221d9e83dedd32cd2c3996f761690c7",
+  "failed": [],
+  "result_digest": "fadb3615d42e962f43529bd99b09b3c2fa2702056f989f6bb40b51e2c347481f"
+ },
+ "aggregate_min_grade": "OPAQUE",
+ "budget": {
+  "limitation": "spend is what the client reports per finished step: an HTTP request that finishes no step (a client retry, a failed request, the one in flight when a stop is issued) is not in the telemetry, and a stop is issued at the first reading that shows a ceiling reached, so totals can pass a ceiling by the steps finished since the reading before",
+  "limits": {
+   "input_tokens": 100000,
+   "output_tokens": 10000,
+   "provider_requests": 20,
+   "turns": 50
+  },
+  "preflight": {
+   "input_tokens": 18,
+   "output_tokens": 2,
+   "provider_requests": 3,
+   "turns": 0
+  },
+  "reached": null,
+  "spent": {
+   "input_tokens": 278,
+   "output_tokens": 22,
+   "provider_requests": 5,
+   "requests_recorded": 2,
+   "sessions_started": 2,
+   "turns": 2,
+   "unaccounted": []
+  }
+ },
+ "budget_stop": null,
+ "bundle_digest": "a716967a1360f985eb88a2c94dd9ab76a7913c30d50dee3ce029f7527622b6b0",
+ "delivery_blocked_by": [],
+ "delivery_verdict": "PASS",
+ "diagnostics": {
+  "access": "same-user, not enforced",
+  "audience": "operator",
+  "authority": "none: no delivery verdict, retry, budget, merge or route reads these files; `aisef run --verify` checks them against the journal, and a file it finds changed or unbound refutes the verification, never the delivery",
+  "dir": "probe-observations",
+  "dropped": 0,
+  "failures": [],
+  "limits": {
+   "detail_chars": 8192,
+   "files": 500
+  },
+  "not_written": 0,
+  "permissions": "directory 0700, files 0600",
+  "written": 0
+ },
+ "failure": null,
+ "final_main": "6cd7bd49eb799259ca09901aa2b50ec395984141",
+ "finished": 1796076897.790998,
+ "format": "aisef-v2-run-record/1",
+ "generalization_claim": "NONE",
+ "invariants": {
+  "armed": [
+   "I",
+   "II",
+   "III",
+   "IV",
+   "IX",
+   "V",
+   "VI",
+   "VII",
+   "VIII"
+  ],
+  "code_mechanism_digest": "b765e82b389491446c3ce21fb24965c158cc3d2890c91a34aa169fa05aea9efe",
+  "registry_digest": "a5ef12d7009538d5e7d3b3ae98ea70934d2aede284a0b118b1be4bcc4162d7f3",
+  "statement": "the nine invariants were registered and armed in the running process: every CODE enforcement mechanism resolved from the installed kernel and its module bytes digested (code_mechanism_digest). The static-rule, checker, test-tier and rendered-document checks are the development tier's enforcement and are not re-resolved at runtime: an installed distribution does not carry them."
+ },
+ "journal": {
+  "closed": "SHUTDOWN",
+  "lines": 68,
+  "path": "run/journals/aisef-run.jsonl",
+  "sha256": "b28c08e61d394fdcbdc9434fc2d7e7aa53a803da0a24b1e3a5f39f6d0908cae1"
+ },
+ "kernel_digest": "c2d356b1cb1ed66652a6c1c88a4e7bd0fe962223430f131575de9432d9e334a0",
+ "no_progress": [],
+ "plan_hash": "bfcc904663fa3ca247bd519d52003faa42d83eae4a107498cbc96eed216597a8",
+ "plan_quality_verdict": "NOT_CLAIMED",
+ "platform": {
+  "python": "3.14.7",
+  "system": "darwin"
+ },
+ "preflight": {
+  "accounting": {
+   "input_tokens": 18,
+   "output_tokens": 2,
+   "provider_requests": 3,
+   "turns": 0,
+   "unaccounted": []
+  },
+  "observation": {
+   "declared_model": "model-1",
+   "expected_listed_owner": "fake",
+   "expected_served_model": "model-1",
+   "listing": {
+    "http": 200,
+    "id": "model-1",
+    "listed": true,
+    "owned_by": "fake"
+   },
+   "probes": [
+    {
+     "http": 200,
+     "served_model": "model-1",
+     "system_fingerprint": "fp-1"
+    },
+    {
+     "http": 200,
+     "served_model": "model-1",
+     "system_fingerprint": "fp-1"
+    }
+   ],
+   "route": "fakeprov/model-1"
+  },
+  "problems": [],
+  "verdict": "ATTESTED"
+ },
+ "productproof": {
+  "delivered": 1,
+  "obligations": [
+   {
+    "criterion": "C-ADD",
+    "delivered": true,
+    "expected": "SATISFIED",
+    "last_proof": {
+     "agreement": true,
+     "candidate": "6cd7bd49eb799259ca09901aa2b50ec395984141",
+     "seq": 57,
+     "verdict": "SATISFIED"
+    },
+    "probe_id": "probe.process_effect",
+    "role": "INTRODUCE",
+    "satisfied_at_last_proof": true,
+    "spec": "PPS-6cae94ccb089d03ab0445a7c0911ff08f21268a53a00869d5e4e51770a5f89d8",
+    "story": "S1"
+   }
+  ],
+  "satisfied_at_last_proof": 1,
+  "total": 1
+ },
+ "project": "calc-pe",
+ "runspec_hash": "7648a9034aa1360dd5fd2a5df43aac2cfc25d8fd118141bcc69837848a9ec53c",
+ "scanner": "none",
+ "sessions": [
+  {
+   "attempt": 1,
+   "candidate": "cb9a524f12897a7d1e77d7d707967a9d5810c9f7",
+   "developer_committed_itself": false,
+   "error": null,
+   "exit": 0,
+   "log": "S1.developer.1.jsonl",
+   "prompt_sha256": "1bed62f26e643f38223669df35316319f595144d3a38982dee3c518c3f89b815",
+   "redacted": 0,
+   "role": "developer",
+   "seconds": 0.2,
+   "started": true,
+   "stopped": null,
+   "story_id": "S1",
+   "timed_out": false,
+   "tokens": {
+    "input": 130,
+    "output": 10
+   },
+   "turns": 1
+  },
+  {
+   "attempt": 1,
+   "error": null,
+   "exit": 0,
+   "findings": [],
+   "log": "S1.reviewer.1.jsonl",
+   "parsed": true,
+   "prompt_sha256": "ab5a32f8f26417742a55d9d0550148342a89cdcb2028f8a4cd5f88a12a38870d",
+   "redacted": 0,
+   "role": "reviewer",
+   "seconds": 0.2,
+   "started": true,
+   "stopped": null,
+   "story_id": "S1",
+   "timed_out": false,
+   "tokens": {
+    "input": 130,
+    "output": 10
+   },
+   "turns": 1
+  }
+ ],
+ "settings": {
+  "budget": {
+   "input_tokens": 100000,
+   "output_tokens": 10000,
+   "provider_requests": 20,
+   "turns": 50
+  },
+  "client": "opencode",
+  "client_env": [],
+  "format": "aisef-v2-run/1",
+  "limits": {
+   "DEVELOPER": 1,
+   "ENVIRONMENT": 1,
+   "INTEGRATION": 1,
+   "PLAN": 1,
+   "PROVIDER": 1,
+   "REVIEW": 1,
+   "SECURITY": 1
+  },
+  "max_turns_per_session": 10,
+  "preflight": {
+   "chat_probes": 2
+  },
+  "provider": {
+   "api_key_env": "AISEF_TEST_NO_KEY",
+   "endpoint": "https://provider.invalid/v1",
+   "listed_owner": "fake",
+   "model_limit": {
+    "context": 100000,
+    "output": 8000
+   },
+   "name": "fakeprov",
+   "served_model": "model-1"
+  },
+  "route": "fakeprov/model-1",
+  "timeouts_s": {
+   "developer": 60,
+   "probe": 60,
+   "reviewer": 60,
+   "tool": 120
+  }
+ },
+ "stage": "finished",
+ "started": 1796076892.73874,
+ "stimulus_tripwire": {
+  "dropped": [],
+  "files_scanned": 3,
+  "hits": [],
+  "needles": 6,
+  "statement": "a mechanical serve-surface tripwire, not confinement: the repository tree at the baseline and every prompt were scanned for the sealed stimulus/observable content before serving; the run directory (journal, probe scratch, the clone) remains host-reachable from an unconfined session (V21-02 open). Contracts under 'unscanned' yield no needle of at least 16 canonical characters and are not covered.",
+  "unscanned": [],
+  "verdict": "CLEAN"
+ },
+ "story_errors": [],
+ "story_outcomes": {
+  "S1": [
+   "COMMIT"
+  ]
+ },
+ "usage": {
+  "cost": {
+   "status": "unknown",
+   "value": null,
+   "why": "the settings give no price table"
+  },
+  "preflight": {
+   "input_tokens": 18,
+   "output_tokens": 2,
+   "provider_requests": 3,
+   "turns": 0,
+   "unaccounted": []
+  },
+  "provider_requests_journaled": 2,
+  "retries": {},
+  "sessions": [
+   {
+    "session": "S1.developer.1.jsonl",
+    "steps": 1,
+    "steps_without_tokens": 0,
+    "tokens": {
+     "cache_read": 10,
+     "cache_write": 0,
+     "input": 120,
+     "output": 7,
+     "reasoning": 3
+    }
+   },
+   {
+    "session": "S1.reviewer.1.jsonl",
+    "steps": 1,
+    "steps_without_tokens": 0,
+    "tokens": {
+     "cache_read": 10,
+     "cache_write": 0,
+     "input": 120,
+     "output": 7,
+     "reasoning": 3
+    }
+   }
+  ],
+  "tokens": {
+   "cache_read": 20,
+   "cache_write": 0,
+   "input": 240,
+   "output": 14,
+   "reasoning": 6
+  },
+  "wall_s": 5.052
+ }
+}
