@@ -821,6 +821,16 @@
    "authority_source": "TEST_CREATED_PATH",
    "justification": "t = pathlib.Path(tempfile.mkdtemp(...)): the replay tool's own throwaway v2.2.0 clone, removed by the tool itself when the replay ends (TEST_CREATED_PATH is the closest closed class: the owner of the path is the creating scope itself; nothing outside the tool ever sees the directory)",
    "enforcement": "static: bound from tempfile.mkdtemp in the same function"
+  },
+  {
+   "path": "tests/v23/test_v23_calibration_round_version.py",
+   "scope": "NoSpuriousGreen.test_with_no_v2_3_record_present_resolve_never_reports_a_v2_3_record_as_measured",
+   "callable": "(own / (t / V230).resolve().relative_to(own)).unlink",
+   "target": "own / (t / V230).resolve().relative_to(own)",
+   "target_kind": "path",
+   "authority_source": "TEST_CREATED_PATH",
+   "justification": "own = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory(...))).resolve() in the test; with tempfile.tempdir pointed at own, data_clone() (tests/v23/test_v23_calibration_rows.py) makes its throwaway clone t inside own; the V2.3.0.dev0 record copy in that clone is removed, re-derived as own / resolve(t / V230).relative_to(own), which raises (fails closed) if the clone were ever anywhere else — the real tree included",
+   "enforcement": "static: own bound in the same function from tempfile.TemporaryDirectory(; runtime: resolve().relative_to(own) refuses a path outside it"
   }
  ]
 }

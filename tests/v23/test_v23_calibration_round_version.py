@@ -15,6 +15,7 @@ import io
 import json
 import pathlib
 import sys
+import tempfile
 import unittest
 from unittest import mock
 
@@ -47,8 +48,9 @@ class RecordVersion(unittest.TestCase):
 
 class NoSpuriousGreen(unittest.TestCase):
     def test_with_no_v2_3_record_present_resolve_never_reports_a_v2_3_record_as_measured(self):
-        with data_clone() as t:                                      # the world before this round's record was laid down
-            (t / V230).unlink()
+        own = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory(ignore_cleanup_errors=True))).resolve()
+        with mock.patch.object(tempfile, "tempdir", str(own)), data_clone() as t:  # the clone is made inside own:
+            (own / (t / V230).resolve().relative_to(own)).unlink()   # the world before this round's record (else raise)
             commit(t)
             self.assertFalse((t / V230).exists())
             rel, state, _ = rc.resolve()
