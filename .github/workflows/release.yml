@@ -1,14 +1,15 @@
-# Production PyPI publication — docs/v2/RELEASE-PROCESS.md; V2 charter G8, §10, §19.
+# Production release BUILD and QUALIFICATION — docs/v2/RELEASE-PROCESS.md; V2 charter G8, §10, §19.
 #
-# Publishes ONLY for a stable tag that is exactly vX.Y.Z (no rc / dev / post suffix), and ONLY after these gates
-# pass in this same run:
+# For a stable tag that is exactly vX.Y.Z (no rc / dev / post suffix) it runs these gates on the tagged commit:
 #   tests    the whole tests.yml on the tagged commit: unit on ubuntu (3.11–3.14) + windows (3.11), lint, wheel;
 #   staging  staging.yml: wheel + sdist built once, sha256 recorded, exactly those files installed into clean venvs
 #            on Linux and Windows, CLI smoke from the installed package (including the V2 runtime of `aisef run`);
 #   v2-gate  validation/v2_release_gate.py: tag == pyproject version; closure-evidence/v2/release/V2-STABLE-STATUS.json
 #            says FINAL_RELEASE_READY "PASS" with no open V2.0 blocker; the owner's latest RELEASE-DECISIONS ruling
 #            on PRODUCTION_PUBLISH is "AUTHORIZED" for exactly this VERSION. It fails today, by design (§19 hold).
-# The publish job uploads the very files staging built and smoked, after re-checking their sha256.
+# It CANNOT publish (owner ruling "TRUSTED PUBLISH BOUNDARY CORRECTION", 2026-12-01): no job holds id-token or an
+# environment, because this is the tag's own code. publish-controller.yml, dispatched on the protected branch with this
+# run's id, requires this run's success, re-verifies everything with its own code and uploads staging's `dist`.
 #
 # RC / prerelease tags (v*rc*, v*-rc*, v*.dev*) and manual runs go to staging.yml, which cannot publish.
 #
@@ -16,12 +17,10 @@
 # the V1 gate this workflow used to run, `AISEF_RELEASE=1 python -m unittest tests.test_release_gate`
 # (docs/CONFORMANCE.md freshness, aisef/control/conformance.py MAX_AGE_DAYS = 14). Its code stays in
 # tests/test_release_gate.py for the legacy V1 surface (conformance.yml still runs it); it no longer blocks a V2
-# release, and the V2 gate above is what authorizes one.
+# release; the V2 gate above qualifies one, and only the owner's signature (publish-controller.yml) authorizes it.
 #
-# One-time, by hand (not automatable): on PyPI, project `aisef` has a trusted publisher pointing at this repository
-# (`nghinh/aisef` — renaming the repository IS changing the publisher), workflow `release.yml`, environment `pypi`.
-# Protect the `pypi` environment with the owner as required reviewer: that approval is the owner's final
-# production-publish confirmation (charter §19), on top of the RELEASE-DECISIONS entry the v2-gate reads.
+# One-time, by hand: PyPI's trusted publisher of `aisef` is `nghinh/aisef`, workflow `publish-controller.yml`,
+# environment `pypi` (no longer this file); REL-GOV-01 (the `pypi` reviewer and deployment policy) is checked there.
 name: release
 
 on:
@@ -70,28 +69,3 @@ jobs:
         env:
           VERSION: ${{ needs.stable-tag.outputs.version }}
 
-  publish:
-    needs: [stable-tag, tests, staging, v2-gate]
-    runs-on: ubuntu-latest
-    environment: pypi
-    permissions:
-      id-token: write   # OIDC for trusted publishing: no token in the repository or its secrets
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: dist
-          path: dist/
-      - uses: actions/download-artifact@v4
-        with:
-          name: dist-sha256
-          path: .
-      - name: publish exactly the files staging built and smoked
-        run: cd dist && sha256sum -c ../SHA256SUMS
-      # charter G2: the files are the frozen release candidate's, byte for byte (built with the RC's epoch from
-      # the RC's shipped files, which the v2-gate job checked are this commit's)
-      - uses: actions/checkout@v4
-        with:
-          path: repo
-      - name: the files to publish are the frozen RC's
-        run: python3 -P repo/validation/qualification/release_rc.py --verify-dist dist
-      - uses: pypa/gh-action-pypi-publish@release/v1

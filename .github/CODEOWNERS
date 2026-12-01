@@ -1,0 +1,5 @@
+# Owner ruling 2026-12-01 (TRUSTED PUBLISH CONTROLLER / G14): master holds the publication trust root (release-authority/:
+# the owner's keys and signed statements; the controller and its workflow), so every change to master is the owner's.
+# Effective with the master ruleset's "Require review from Code Owners"; validation/publish_controller.py refuses any
+# other content of this file at master's head (one rule, every path, the owner alone).
+* @nghinh
