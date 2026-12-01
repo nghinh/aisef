@@ -207,19 +207,22 @@ USES = {"verify": [CHECKOUT + "0"],
                     "        with:\n          packages-dir: dist"]}
 
 
-#: (N17) the controller's YAML subset, checked BEFORE any rule so the rules read what GitHub reads: every line a comment,
-#: `key:`, `key: plain value` or `- key: ...` at an even indent; no tab or CR, anchor, alias, tag, flow collection (but
-#: the one `permissions: {}`), quoted or explicit key, block scalar, directive, second document or duplicate key; an
-#: expression only `${{ a.b }}`. Semantics are pinned at run time anyway: the controller refuses any other byte of the
-#: file (M.WORKFLOW_SHA256).
+#: (N17, F1) the controller's YAML subset, checked BEFORE any rule so the rules read what GitHub reads: only LF and
+#: printable ASCII (every other character is a refusal: a YAML 1.1 line break such as NEL, LS or PS, a control
+#: character, a BOM or a look-alike letter would let two readers see two documents); every line a comment, `key:`,
+#: `key: plain value` or `- key: ...` at an even indent; no anchor, alias, tag, flow collection (but the one
+#: `permissions: {}`), quoted or explicit key, quoted value, block scalar, directive, second document or duplicate key;
+#: an expression only `${{ a.b }}`. Semantics are pinned at run time anyway: the controller refuses any other byte of
+#: the file (M.WORKFLOW_SHA256).
 EXPR = re.compile(r"\$\{\{ [a-z_]+(?:\.[a-z_]+)+ \}\}")
 LINE = re.compile(r"(?P<ind>(?:  )*)(?P<item>- )?(?P<key>[A-Za-z][\w-]*):"
                   r"(?: (?P<val>[^\s&*!|>{}\[\]'\"@`%?#,-](?:[^{}\[\]#]*[^\s{}\[\]#])?))?(?:  # .*)?")
 
 
 def subset_problems(text: str) -> list[str]:
-    if re.search(r"[\t\r﻿]", text):
-        return ["a tab, a carriage return or a byte-order mark: outside the strict YAML subset"]
+    if bad := sorted({f"U+{ord(c):04X}" for c in re.findall(r"[^\n\x20-\x7e]", text)}):      # F1, before anything else
+        return [f"{', '.join(bad)}: only LF and printable ASCII are in the strict YAML subset (no tab, CR, VT, FF, NEL, "
+                "LS, PS, other C0/C1 control character, BOM or non-ASCII character)"]
     out, seen = [], {}
     for n, ln in enumerate(text.split("\n"), 1):
         if not ln.strip() or re.fullmatch(r" *#( .*)?", ln):
@@ -414,7 +417,19 @@ class WorkflowPolicy(unittest.TestCase):
         "an odd indentation": ("          packages-dir: dist", "           packages-dir: dist"),
         "an expression beyond a.b": ("${{ needs.verify.outputs.verified }}", "${{ needs.verify.outputs.verified || 'x' }}"),
         "text after a one-space comment": (CHECK, CHECK + ' "$VERIFIED" # hides the rest'),
+        # F1: other spellings of the same YAML (an equivalent encoding never reaches a rule)
+        "an escape in a double-quoted value": ("      name: pypi\n", '      name: "py\\x70i"\n'),
+        "a single-quoted value": ("      name: pypi\n", "      name: 'pypi'\n"),
+        "a plain scalar continued on the next line": ("      name: pypi\n", "      name: py\n        pi\n"),
+        "a merge key": ("    needs: verify\n", "    needs: verify\n    <<: {if: always()}\n"),
+        "a space before the colon": ("    needs: verify\n", "    needs : verify\n"),
+        "a document end marker": ("          packages-dir: dist\n", "          packages-dir: dist\n...\n"),
     }
+    #: F1 (CE-3: NEL, LS, PS, VT and non-ASCII values passed tpc3's lint): every character but LF and printable ASCII
+    CHARACTERS = {"NUL": "\x00", "BEL": "\x07", "tab": "\t", "VT": "\x0b", "FF": "\x0c", "CR": "\r", "ESC": "\x1b",
+                  "DEL": "\x7f", "NEL": "\x85", "C1 U+009F": "\x9f", "NBSP": "\xa0", "LS": "\u2028", "PS": "\u2029",
+                  "BOM": "\ufeff", "a zero-width space": "\u200b", "a right-to-left override": "\u202e",
+                  "a Cyrillic letter": "\u0456", "a fullwidth colon": "\uff1a", "an astral character": "\U0001f512"}
 
     def test_the_controller_is_in_the_strict_yaml_subset_and_every_variant_is_found_before_any_rule(self):
         real = workflows()
@@ -425,6 +440,24 @@ class WorkflowPolicy(unittest.TestCase):
                 hostile = real[CONTROLLER].replace(old, new)
                 self.assertNotEqual(subset_problems(hostile), [], name)
                 self.assertEqual(policy_problems({**real, CONTROLLER: hostile}), subset_problems(hostile))   # first
+
+    def test_F1_only_lf_and_printable_ascii_in_a_comment_a_key_or_a_value(self):
+        real = workflows()
+        raw = (WF / CONTROLLER).read_bytes().replace(b"\r\n", b"\n")     # the pinned bytes (CRLF: a Windows checkout)
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), M.WORKFLOW_SHA256)
+        self.assertIsNone(re.search(rb"[^\n\x20-\x7e]", raw))             # judged on bytes: no decoding can hide one
+        self.assertEqual(subset_problems(raw.decode("ascii")), [])
+        places = {"a comment": ("# Production PyPI", "# Production{}PyPI"), "a key": ("    needs: verify\n", "    ne{}eds: verify\n"),
+                  "a value": ("      name: pypi\n", "      name: pypi{}x\n"), "the end of a line": ("permissions: {}\n", "permissions: {{}}{}\n")}
+        for name, ch in self.CHARACTERS.items():
+            for where, (old, new) in places.items():
+                with self.subTest(name, where=where):
+                    self.assertEqual(real[CONTROLLER].count(old), 1)
+                    hostile = real[CONTROLLER].replace(old, new.format(ch))
+                    found = subset_problems(hostile)
+                    self.assertEqual(len(found), 1, found)
+                    self.assertIn(f"U+{ord(ch):04X}", found[0])
+                    self.assertEqual(policy_problems({**real, CONTROLLER: hostile}), found)       # before any rule
 
     def test_the_controller_pins_the_reviewed_workflow_bytes(self):
         """Run time (both legs) compares master's WORKFLOW blob with M.WORKFLOW_SHA256 (TrustRootOnMaster)."""
@@ -526,6 +559,9 @@ def mint(run: dict, cfg: dict = CONFIG) -> tuple[bool, str]:
 
 AUTHENTIC = {"workflow": CONTROLLER, "ref": "refs/heads/master", "environment": "pypi", "id_token": True,
              "dispatcher": "operator", "approver": "owner"}
+#: E4: the one reviewer REL-GOV-01 accepts, as GET /environments/pypi spells a reviewer (`type`, `reviewer.id`,
+#: `reviewer.login`: https://docs.github.com/en/rest/deployments/environments, "Get an environment")
+OWNER = {"type": "User", "reviewer": {"login": G.REVIEWER["login"], "id": G.REVIEWER["id"]}}
 
 
 class TrustRules(unittest.TestCase):
@@ -563,7 +599,7 @@ class TrustRules(unittest.TestCase):
             e = cfg["pypi"]
             env = {"name": "pypi", "can_admins_bypass": e["can_admins_bypass"],
                    "protection_rules": [{"type": "required_reviewers", "prevent_self_review": e["prevent_self_review"],
-                                         "reviewers": [{"type": "User"}] * len(e["reviewers"])}],
+                                         "reviewers": [OWNER] * len(e["reviewers"])}],
                    "deployment_branch_policy": {"protected_branches": e["policy"] == "protected",
                                                 "custom_branch_policies": e["policy"] == "selected"}}
             rules = [{"type": k, "name": n} for k, n in sorted(e["rules"])]
@@ -590,7 +626,7 @@ class TrustRules(unittest.TestCase):
     def test_weaker_environment_policies_are_refused(self):
         """Owner requirement 2 (verify job, REL-GOV-01): pypi has a required reviewer who cannot approve their own run,
         no admin bypass, custom policies only (not protected branches), exactly one: Branch master."""
-        rule = {"type": "required_reviewers", "prevent_self_review": True, "reviewers": [{"type": "User"}]}
+        rule = {"type": "required_reviewers", "prevent_self_review": True, "reviewers": [OWNER]}
         env = {"name": "pypi", "can_admins_bypass": False, "protection_rules": [rule],
                "deployment_branch_policy": {"protected_branches": False, "custom_branch_policies": True}}
         master = {"type": "branch", "name": "master"}
@@ -618,6 +654,54 @@ class TrustRules(unittest.TestCase):
         for name, (e, p) in weak.items():
             with self.subTest(name):
                 self.assertNotEqual(G.problems(e, p), [])
+
+
+    def test_E4_the_one_required_reviewer_is_the_owners_pinned_account(self):
+        """CE-2: tpc3 accepted any reviewer (a writer, a team, the owner OR a writer). Exactly one required_reviewers
+        rule, exactly one reviewer: type User, the owner's id AND login; no rule of a type the guard cannot judge."""
+        self.assertEqual(G.REVIEWER, {"type": "User", "id": 37945956, "login": "nghinh"})     # both pinned
+        self.assertEqual(G.REVIEWER["login"], M.REPOSITORY.split("/")[0])                       # the repository's owner
+        rule = {"id": 1, "type": "required_reviewers", "prevent_self_review": True, "reviewers": [OWNER]}
+        env = {"name": "pypi", "can_admins_bypass": False, "protection_rules": [rule],
+               "deployment_branch_policy": {"protected_branches": False, "custom_branch_policies": True}}
+        pol = {"total_count": 1, "branch_policies": [{"type": "branch", "name": "master"}]}
+        self.assertEqual(G.problems(env, pol), [])
+        self.assertEqual(G.problems({**env, "protection_rules": [{"id": 3, "type": "branch_policy"}, rule,
+                                                                 {"id": 2, "type": "wait_timer", "wait_timer": 5}]}, pol), [])
+
+        def who(**change) -> dict:
+            return {"type": "User", "reviewer": {**OWNER["reviewer"], **change}}
+        writer, team = who(id=99, login="writer"), {"type": "Team", "reviewer": {"id": 5, "slug": "writers", "name": "w"}}
+        reviewers = {"another user": [writer], "a team": [team],
+                     "a team carrying the owner's id and login": [{**OWNER, "type": "Team"}],
+                     "the owner or a writer": [OWNER, writer], "the owner or a team": [OWNER, team],
+                     "the owner twice": [OWNER, OWNER],
+                     "the owner's login on another account": [who(id=99)],
+                     "the owner's id under another login": [who(login="writer")],
+                     "the login in another case": [who(login="Nghinh")],
+                     "the id as a string": [who(id="37945956")], "the id as a float": [who(id=37945956.0)],
+                     "the id missing": [{"type": "User", "reviewer": {"login": "nghinh"}}],
+                     "the login missing": [{"type": "User", "reviewer": {"id": 37945956}}],
+                     "the type missing": [{"reviewer": OWNER["reviewer"]}], "the type in another case": [{**OWNER, "type": "user"}],
+                     "no reviewer object": [{"type": "User"}], "a reviewer that is not an object": ["nghinh"],
+                     "reviewers that are not a list": {"0": OWNER}, "no reviewer": [], "reviewers null": None}
+        for name, listed in reviewers.items():
+            with self.subTest(reviewers=name):
+                found = G.problems({**env, "protection_rules": [{**rule, "reviewers": listed}]}, pol)
+                self.assertEqual(len(found), 1, found)
+                self.assertIn("the required reviewer is not exactly the owner", found[0])
+        rules = {"two required_reviewers rules": [rule, rule],
+                 "a second rule naming a writer": [rule, {**rule, "reviewers": [writer]}],
+                 "a rule of an unknown type": [rule, {"id": 9, "type": "custom_gate"}],
+                 "a rule without a type": [rule, {"id": 9}], "a type in another case": [rule, {"type": "Wait_Timer"}],
+                 "a rule that is not an object": [rule, "wait_timer"], "rules that are not a list": {"0": rule},
+                 "rules null": None, "no rule": [], "prevent_self_review missing": [{k: v for k, v in rule.items()
+                                                                                     if k != "prevent_self_review"}],
+                 "prevent_self_review 1": [{**rule, "prevent_self_review": 1}]}
+        for name, listed in rules.items():
+            with self.subTest(rules=name):
+                self.assertNotEqual(G.problems({**env, "protection_rules": listed}, pol), [])
+        self.assertNotEqual(G.problems({k: v for k, v in env.items() if k != "protection_rules"}, pol), [])
 
 
 # ============================================================================== (c) real execution
@@ -812,7 +896,10 @@ class Positive(Release):
         self.assertEqual(self.legs(keys=keys), ([], []))
         root = self.master(self.grant(sha, keys=keys))
         git(self.src, "checkout", "-q", "-b", "side", "HEAD~1")
-        sib = self.append(self.entries("master")[-1])          # the owner's exact ledger, an identical tree, another commit
+        # the owner's exact ledger, an identical tree, another commit: its own message, or a commit made within the
+        # same second as `sha` (same parent, tree, author and message) IS `sha`, and accepting it would be correct
+        sib = self.append(self.entries("master")[-1], "the same ruling on a sibling")
+        self.assertNotEqual(sib, sha)
         self.assertEqual(self.anchor(sib), self.anchor(sha))
         v, p = self.legs(sib, root=root)
         self.assertTrue(any("not the one the owner's anchor names now" in x for x in p), p)
@@ -1973,6 +2060,9 @@ class WorkflowAndOwnersAtRunTime(_Master):
         check = WorkflowPolicy.CHECK.encode()
         for name, text in {"N17 tab shell on the check": real.replace(check, b'shell:\t"true {0}"\n        ' + check),
                            "a comment changed": real.replace(b"# Production", b"# production"),
+                           "F1 NEL in a comment": real.replace(b"# Production", "# Pro\x85duction".encode()),
+                           "F1 LS in a value": real.replace(b"name: pypi\n", "name: pypi\u2028x\n".encode()),
+                           "F1 a lone CR": real.replace(b"needs: verify\n", b"needs: verify\r"),
                            "fetch-depth 0 in publish": real.replace(b"fetch-depth: 1", b"fetch-depth: 0"),
                            "a trailing newline": real + b"\n"}.items():
             with self.subTest(name):
@@ -2141,6 +2231,180 @@ class ValidControls(_Master):
         (vrc, verr, _), (prc, perr, _) = self.two_jobs()
         self.assertEqual((vrc, prc), (1, 1), verr + perr)
         self.assertIn("not signed by a trusted owner key", verr)
+
+
+# ============================================================================== H12 / E4 / as shipped (2026-12-02)
+class GovernanceGuardCommand(unittest.TestCase):
+    """REL-GOV-01 as the verify job runs it: the real main() and its two GET requests, against the 127.0.0.1 stand-in.
+    Whatever it cannot read is a refusal (E4)."""
+
+    ENV, POLICIES = "/repos/o/r/environments/pypi", "/repos/o/r/environments/pypi/deployment-branch-policies?per_page=100"
+    GOOD = ({"name": "pypi", "can_admins_bypass": False,
+             "protection_rules": [{"id": 1, "type": "required_reviewers", "prevent_self_review": True, "reviewers": [OWNER]},
+                                  {"id": 2, "type": "branch_policy"}],
+             "deployment_branch_policy": {"protected_branches": False, "custom_branch_policies": True}},
+            {"total_count": 1, "branch_policies": [{"type": "branch", "name": "master"}]})
+
+    def guard(self, env, policies, **environ) -> tuple[int, str]:
+        api = Api(self)
+        for path, doc in ((self.ENV, env), (self.POLICIES, policies)):
+            api.answers[path] = doc if isinstance(doc, tuple) else (200, json.dumps(doc).encode(), {})
+        out = io.StringIO()
+        with mock.patch.object(G, "API", api.url), contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()), \
+                mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "o/r", "GITHUB_TOKEN": "t0k3n", **environ}, clear=True):
+            rc = G.main()
+        self.assertEqual(api.seen, [(self.ENV, "Bearer t0k3n"), (self.POLICIES, "Bearer t0k3n")][:len(api.seen)])
+        self.assertNotIn("t0k3n", out.getvalue())
+        return rc, out.getvalue()
+
+    def test_the_owners_environment_passes_and_anything_else_or_unreadable_fails(self):
+        env, pol = self.GOOD
+        rc, out = self.guard(env, pol)
+        self.assertEqual((rc, json.loads(out[:out.rindex("}") + 1])["verdict"]), (0, "PASS"), out)
+        writer = {"type": "User", "reviewer": {"login": "writer", "id": 99}}
+        refused = {"a writer reviews": ({**env, "protection_rules": [{**env["protection_rules"][0], "reviewers": [writer]}]}, pol),
+                   "as measured on 2026-12-01 (no rule, any ref, admin bypass)": (
+                       {"name": "pypi", "can_admins_bypass": True, "protection_rules": [], "deployment_branch_policy": None},
+                       {"total_count": 0, "branch_policies": []}),
+                   "the environment does not exist": ((404, b'{"message": "Not Found"}', {}), pol),
+                   "the environment is not JSON": ((200, b"<html>", {}), pol),
+                   "the environment is a list": ((200, b"[]", {}), pol),
+                   "the policies are unreadable": (env, (500, b"{}", {})),
+                   "the policies are a list": (env, (200, b"[]", {}))}
+        for name, (e, p) in refused.items():
+            with self.subTest(name):
+                rc, out = self.guard(e, p)
+                self.assertEqual(rc, 1, out)
+                self.assertIn("REL-GOV-01 release governance: FAIL", out)
+        self.assertEqual(self.guard(env, pol, GITHUB_REPOSITORY="")[0], 2)
+
+
+class UnavailableObjectsFailClosed(_Master):
+    """H12 (CE-1: tpc3 read a missing statements blob as "no chain", so a rollback over a HOLD published from a partial
+    clone). A partial clone, or any commit, tree or blob missing from the judged master checkout, is a refusal: an
+    unavailable object is never "no authority chain"; a path absent from a present tree still is."""
+
+    def rollback(self) -> tuple[str, str]:
+        """A linear rollback over the owner's HOLD, the earlier statements re-added as new bytes -> (pre, hold)."""
+        pre, chain = self.tip(), self.chain(self.trusted)
+        hold = self.say(HOLD)
+        (self.trusted / M.CHAIN_REL).write_text(json.dumps({"statements": chain}, indent=3) + "\n", encoding="utf-8")
+        self.g("commit", "-q", "-am", "restore the earlier statements, other bytes")
+        self.api.master(self.tip())
+        self.refused(ROLLBACK)                          # control: judged from the complete checkout
+        return pre, hold
+
+    def remote(self) -> pathlib.Path:
+        """master as GitHub serves it: a bare copy of the trusted checkout that answers a filtered fetch."""
+        gh = tmp(self, "aisef-tpc-github-") / "gh.git"
+        subprocess.run(["git", "clone", "-q", "--bare", str(self.trusted), str(gh)], check=True, capture_output=True)
+        git(gh, "config", "uploadpack.allowFilter", "true")
+        return gh
+
+    def partial(self, gh: pathlib.Path, filt: str) -> None:
+        """The trusted checkout replaced by a `--filter` clone of master (what a `filter:` checkout input gives)."""
+        self.trusted.rename(tmp(self, "aisef-tpc-aside-") / "trusted")
+        subprocess.run(["git", "-c", "protocol.file.allow=always", "clone", "-q", f"--filter={filt}", gh.as_uri(),
+                        str(self.trusted)], check=True, capture_output=True)
+        self.api.master(self.tip())
+
+    def both(self) -> tuple[str, str]:
+        (vrc, verr, vout), (prc, perr, _) = self.legs2()
+        self.assertEqual((vrc, vout, prc), (1, "", 1), "PUBLISHES\n" + verr + perr)
+        return verr, perr
+
+    def test_a_partial_clone_is_refused_on_both_legs(self):
+        pre, hold = self.rollback()
+        gh = self.remote()
+        for filt in ("blob:none", "tree:0", "tree:1", "blob:limit=1"):
+            with self.subTest(filt):
+                self.partial(gh, filt)
+                seen = M.git(self.trusted / ".git", "cat-file", "--batch-check",
+                             data=f"{hold}:{M.CHAIN_REL}\n{pre}:{M.CHAIN_REL}\n".encode()).decode()
+                self.assertEqual(seen.count(" missing\n"), 2, seen)      # what tpc3 read as "no chain": live here
+                self.assertEqual(self.g("rev-parse", "--is-shallow-repository"), "false")
+                verr, perr = self.both()
+                self.assertIn("is a partial clone", verr)
+                self.assertIn("is a partial clone", perr)
+                self.assertIn("is a partial clone", " ".join(M.history_problems(self.trusted / ".git")))
+
+    def test_missing_packed_objects_without_any_partial_clone_mark_are_refused(self):
+        self.rollback()
+        self.partial(self.remote(), "blob:none")
+        for key in self.g("config", "--local", "--name-only", "--list").split():
+            if key == "extensions.partialclone" or key.endswith((".promisor", ".partialclonefilter")):
+                self.g("config", "--unset-all", key)
+        for mark in (self.trusted / ".git" / "objects" / "pack").glob("*.promisor"):
+            mark.rename(tmp(self, "aisef-tpc-aside-") / mark.name)
+        self.assertEqual(M.unavailable(self.trusted / ".git"), [])      # an ordinary repository, by every mark
+        verr, perr = self.both()
+        self.assertRegex(verr, r"misses [1-9][0-9]* object\(s\) of its own history")
+        self.assertIn("Ed25519 verdict", perr)                          # the OIDC job publishes nothing without verify
+
+    def test_a_deleted_commit_tree_or_blob_is_refused_and_restored_it_is_judged_again(self):
+        pre, hold = self.rollback()
+        gone = {"the HOLD's statements": self.g("rev-parse", f"{hold}:{M.CHAIN_REL}"),
+                "the statements before the HOLD": self.g("rev-parse", f"{pre}:{M.CHAIN_REL}"),
+                "the HOLD's release-authority tree": self.g("rev-parse", f"{hold}:{M.CHAIN_REL.split('/')[0]}"),
+                "the HOLD's root tree": self.g("rev-parse", f"{hold}^{{tree}}"),
+                "the HOLD commit": hold,
+                "a blob every commit holds (CODEOWNERS)": self.g("rev-parse", f"{pre}:{M.OWNERS}")}
+        for name, oid in gone.items():
+            with self.subTest(name):
+                loose = self.trusted / ".git" / "objects" / oid[:2] / oid[2:]
+                aside = tmp(self, "aisef-tpc-aside-") / oid
+                loose.rename(aside)                                     # moved aside, never deleted
+                try:
+                    verr, _ = self.both()
+                    self.assertNotIn(ROLLBACK, verr)                    # nothing is judged from an incomplete store
+                    self.assertRegex(verr, r"misses [1-9][0-9]* object\(s\) of its own history|fail closed")
+                finally:
+                    aside.rename(loose)
+        self.refused(ROLLBACK)
+
+    def test_a_path_absent_from_a_present_tree_is_not_an_unavailable_object(self):
+        self.trusted.rename(tmp(self, "aisef-tpc-aside-") / "trusted")
+        self.trusted.mkdir()
+        self.g("init", "-q", "-b", "master")
+        (self.trusted / "README").write_text("before release-authority/ existed\n", encoding="utf-8")
+        self.master(None, root=self.trusted)                            # commits whose trees hold no statements
+        self.master(None, root=self.trusted)
+        self.master(self.grant(self.sha), root=self.trusted)            # then the owner's genesis and authorization
+        self.api.master(self.tip())
+        (vrc, verr, _), (prc, perr, _) = self.legs2()
+        self.assertEqual((vrc, prc), (0, 0), verr + perr)
+
+    def test_draft_never_reads_an_unavailable_statement_file_as_no_statement_yet(self):
+        """tpc3's draft answered any failed read with "no statement yet" and offered a second genesis (epoch 1)."""
+        chain, gd = self.chain(self.trusted), self.trusted / ".git"
+        self.assertEqual(M.draft(V, self.sha, self.gd, self.trusted)["statement_to_sign"]["epoch"], len(chain) + 1)
+        for name, spec in {"the statements blob": f"HEAD:{M.CHAIN_REL}", "the release-authority tree":
+                           f"HEAD:{M.CHAIN_REL.split('/')[0]}", "the root tree": "HEAD^{tree}"}.items():
+            with self.subTest(name):
+                oid = self.g("rev-parse", spec)
+                loose, aside = gd / "objects" / oid[:2] / oid[2:], tmp(self, "aisef-tpc-aside-") / oid
+                loose.rename(aside)
+                try:
+                    self.assertRaises(subprocess.CalledProcessError, M.draft, V, self.sha, self.gd, self.trusted)
+                finally:
+                    aside.rename(loose)
+        self.partial(self.remote(), "blob:none")
+        with self.assertRaisesRegex(ValueError, "is a partial clone"):
+            M.draft(V, self.sha, self.gd, self.trusted)
+        self.assertEqual(M.draft(V, self.sha, self.gd, self.master(None))["statement_to_sign"]["epoch"], 1)   # truly none
+
+
+class PublishingStaysDisabledAsShipped(_Master):
+    """This tree activates nothing: the shipped GENESIS is empty and master holds no release-authority/ file, so the
+    controller refuses even a correctly signed owner chain until a reviewed PR lands the owner's genesis and pins it
+    (that PR changes these two assertions on purpose)."""
+
+    def test_the_shipped_controller_refuses_even_a_correct_owner_chain(self):
+        self.assertIn('\nGENESIS = ""\n', CTRL.read_text(encoding="utf-8"))
+        self.assertFalse((ROOT / M.CHAIN_REL.split("/")[0]).exists())
+        self.assertEqual([r[0] for r in self.legs2()], [0, 0])          # control: the fixture's own genesis is pinned
+        with mock.patch.object(M, "GENESIS", ""):                       # as shipped
+            self.refused("not the genesis this controller pins", "not the genesis this controller pins")
 
 
 if __name__ == "__main__":

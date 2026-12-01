@@ -242,6 +242,29 @@ def audit(gd: pathlib.Path, sha: str, version: str) -> tuple[list[str], list]:
     return out + off_rc(gd, sha, want["RC_TREE"], (*want["EVIDENCE"], DECISIONS)), entries
 
 
+def unavailable(gd: pathlib.Path, history: bool = False) -> list[str]:
+    """H12: [] iff what is judged from this repository is all there. A partial clone leaves objects out on purpose (a
+    promisor remote or a filter in its configuration, a promisor pack): refused, whatever it holds. `history` (verify):
+    a shallow repository has no complete graph, and EVERY commit, tree and blob reachable from HEAD must be present
+    (rev-list names the missing ones; NO_FORGERY: no lazy fetch). Only then does `<commit>:<path> missing` mean "the
+    path is absent from a present tree": an unavailable object is never read as "no authority chain"."""
+    keys = {kv.split("\n", 1)[0] for kv in git(gd, "config", "-z", "--list").decode().split("\0")}
+    marks = sorted({k for k in keys if k == "extensions.partialclone" or
+                    k.startswith("remote.") and k.endswith((".promisor", ".partialclonefilter"))} |
+                   {f.name for f in (gd / "objects" / "pack").glob("*.promisor")})
+    if marks:
+        return [f"the master checkout is a partial clone ({', '.join(marks)}): objects are left out of it, nothing is "
+                "judged from it"]
+    if not history:
+        return []
+    if git(gd, "rev-parse", "--is-shallow-repository") != b"false\n":
+        return ["the master checkout is shallow: its history cannot be judged"]
+    gone = [ln[1:] for ln in git(gd, "rev-list", "--objects", "--missing=print", rev(gd, "HEAD")).decode().splitlines()
+            if ln.startswith("?")]
+    return [f"the master checkout misses {len(gone)} object(s) of its own history ({gone[0]} ...): an unavailable "
+            "object is not an absent one, its history cannot be judged"] if gone else []
+
+
 def authority(root: pathlib.Path, sha: str, entries: list) -> tuple[list[str], list]:
     """Both jobs, stdlib + git: the owner's statements as THIS master checkout's head holds them (never the release's):
     [] iff epochs count 1..n each naming the previous statement's digest from the pinned GENESIS, the controller
@@ -249,10 +272,11 @@ def authority(root: pathlib.Path, sha: str, entries: list) -> tuple[list[str], l
     set the latest statement names, and the latest AUTHORIZES exactly this release (commit, ledger state, decision).
     History: `history_problems` (verify). Signatures: `verify`."""
     gd = root / ".git"
-    chain = json.loads(blob(gd, "HEAD", CHAIN_REL))["statements"]
-    out = [f"statement {i + 1} is not epoch {i + 1} naming the previous statement's digest (rewritten)"
-           for i, s in enumerate(chain) if [type(s["epoch"]), s["epoch"], s["prev"]] != [int, i + 1, digest(chain[i - 1])
-                                                                                      if i else "0" * 64]]
+    chain = json.loads(blob(gd, "HEAD", CHAIN_REL))["statements"]     # an unavailable blob raises: fail closed (H12)
+    out = unavailable(gd) + [
+        f"statement {i + 1} is not epoch {i + 1} naming the previous statement's digest (rewritten)"
+        for i, s in enumerate(chain) if [type(s["epoch"]), s["epoch"], s["prev"]] != [int, i + 1, digest(chain[i - 1])
+                                                                                   if i else "0" * 64]]
     if not pinned(chain):
         out.append("statement 1 is not the genesis this controller pins (GENESIS): a foreign or replaced trust root")
     if hashlib.sha256(blob(gd, "HEAD", WORKFLOW)).hexdigest() != WORKFLOW_SHA256:
@@ -275,9 +299,10 @@ def history_problems(gd: pathlib.Path) -> list[str]:
     object, graft or commit-graph file): for EVERY commit reachable from master's head and EVERY parent edge, a parent
     whose statements start with GENESIS must hold a prefix of the child's statements. So no merge (any parent of a
     two-parent or octopus merge, -s ours), rollback, deletion or replaced genesis drops a statement (a HOLD) once on
-    master; statements without GENESIS never grant. A shallow checkout has no such graph: refused."""
-    if git(gd, "rev-parse", "--is-shallow-repository") != b"false\n":
-        return ["the master checkout is shallow: its history cannot be judged"]
+    master; statements without GENESIS never grant. A shallow or partial checkout, or one that misses any object of
+    this graph, has no such graph: refused (`unavailable`), so a `missing` below is a path absent from a present tree."""
+    if bad := unavailable(gd, history=True):
+        return bad
     edges = [ln.split() for ln in git(gd, "rev-list", "--parents", rev(gd, "HEAD")).decode().splitlines()]
     found = git(gd, "cat-file", "--batch-check=%(objectname) %(objecttype)",
                 data="".join(f"{c}:{CHAIN_REL}\n" for c, *_ in edges).encode()).decode().splitlines()
@@ -384,8 +409,9 @@ def master_now(token: str) -> tuple[str, list[str]]:
     """Fresh reads (GITHUB_TOKEN; contents and metadata read): master's head commit, and the EFFECTIVE protection of
     master's trust root from its active ruleset rules (N16): deletion and force push blocked, one pull_request rule with
     >= 1 approval, code-owner review, stale approvals dismissed and the last push approved; each ruleset of them read
-    for the bypass this token can see (refusal only: GitHub shows the bypass list only to the ruleset's admins, so it
-    is an owner prerequisite, DESIGN). Anything but a 200 of that shape raises."""
+    for the bypass this token can see. That read is REFUSAL-ONLY: GitHub shows a ruleset's bypass list only to its
+    administrators, so "the bypass list is [] or exactly BYPASS_OK" is an owner prerequisite enforced outside this run;
+    each run records that on stderr (NOTE) when the list is not visible. Anything but a 200 of that shape raises."""
     ref = get(f"{API}/repos/{REPOSITORY}/git/ref/heads/master", token)
     if ref.get("ref") != BRANCH or ref["object"].get("type") != "commit" or not _HEX40.fullmatch(ref["object"]["sha"]):
         raise ValueError(f"not master's head: {ref}")
@@ -404,6 +430,9 @@ def master_now(token: str) -> tuple[str, list[str]]:
         if rs.get("current_user_can_bypass", "never") != "never" or rs.get("bypass_actors", []) not in ([], BYPASS_OK):
             out.append(f"ruleset {rid} can be bypassed: this token {rs.get('current_user_can_bypass')!r}, actors "
                        f"{rs.get('bypass_actors')}")
+        if "bypass_actors" not in rs:
+            print(f"NOTE  ruleset {rid}: its bypass list is not visible to this token; that nobody but the owner can "
+                  "bypass it is a prerequisite enforced outside this run", file=sys.stderr)
     return ref["object"]["sha"], out
 
 
@@ -412,10 +441,12 @@ def draft(version: str, sha: str, gd: pathlib.Path, root: pathlib.Path) -> dict:
     to sign (`message`) that authorizes `sha` as it is; a ledger that does not extend the ledger the owner's latest
     statement on master (`root`) names is refused (A39)."""
     entries = json.loads(blob(gd, sha, DECISIONS))["entries"]
-    try:
-        chain = json.loads(blob(root / ".git", "HEAD", CHAIN_REL))["statements"]
-    except subprocess.CalledProcessError:
-        chain = []      # no statement yet: the owner's first one names its own keys
+    if bad := unavailable(root / ".git"):
+        raise ValueError(bad[0])
+    # H12: "no statement yet" (the owner's first one names its own keys) only when ls-tree, which reads HEAD's trees,
+    # does not list the path; an unavailable tree fails ls-tree and an unavailable blob fails `blob`: both raise
+    held = git(root / ".git", "ls-tree", "HEAD", "--", CHAIN_REL)
+    chain = json.loads(blob(root / ".git", "HEAD", CHAIN_REL))["statements"] if held else []
     named = chain[-1].get("ledger_state") if chain else None
     if named and not any(state(entries[:n]) == named for n in range(len(entries) + 1)):
         raise ValueError(f"the release's ledger does not extend the ledger the owner's latest statement names {named}")

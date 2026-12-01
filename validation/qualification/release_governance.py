@@ -1,11 +1,13 @@
 """REL-GOV-01 (docs/v2.3/W1-DESIGN.md §5; CODE-AUDIT #1): a production publish waits for a human.
 
 The control is a repository setting, not YAML: the `pypi` deployment environment that publish-controller.yml's
-`publish` job targets must have a Required reviewer who cannot approve their own run, no administrator bypass, and its
-deployments restricted to exactly one policy: branch BRANCH, the protected default branch the controller runs from
-(owner ruling "TRUSTED PUBLISH BOUNDARY CORRECTION", 2026-12-01: a tag policy let any tag's own workflow deploy). This
-guard reads that setting with GET requests only and fails closed; the controller's `verify` job runs it, and `publish`
-cannot start unless it passed (tests/v23/test_v23_publish_controller.py pins the dependency):
+`publish` job targets must have exactly ONE Required reviewer, the owner's own account (REVIEWER: its type, id and
+login, all pinned), who cannot approve their own run, no rule of a type this guard cannot judge, no administrator
+bypass, and its deployments restricted to exactly one policy: branch BRANCH, the protected default branch the controller
+runs from (owner ruling "TRUSTED PUBLISH BOUNDARY CORRECTION", 2026-12-01: a tag policy let any tag's own workflow
+deploy). This guard reads that setting with GET requests only and fails closed: whatever it must check and cannot read
+is a refusal. The controller's `verify` job runs it, and `publish` cannot start unless it passed
+(tests/v23/test_v23_publish_controller.py pins the dependency):
 
     GITHUB_REPOSITORY=<owner>/<repo> GITHUB_TOKEN=<token> python3 -I validation/qualification/release_governance.py
 
@@ -24,20 +26,45 @@ import urllib.request
 ENV = "pypi"
 BRANCH = "master"     # the protected default branch: the only ref whose (reviewed) controller may deploy to `pypi`
 API = "https://api.github.com"
+#: E4: the ONE required reviewer, the repository owner's account, pinned by type, id AND login (measured 2026-12-02):
+#: another user, a team, a second reviewer, or an account that kept only the login or only the id is not it
+REVIEWER = {"type": "User", "id": 37945956, "login": "nghinh"}
+#: the protection-rule types this guard can judge; a rule of any other type has an effect it cannot verify: refused
+RULE_TYPES = ("required_reviewers", "wait_timer", "branch_policy")
+
+
+def _identity(item) -> dict | None:
+    """One `reviewers` item as REVIEWER spells it ({type, id, login}); None when it is not of that shape (an id that is
+    not an integer, no `reviewer` object)."""
+    who = item.get("reviewer") if isinstance(item, dict) else None
+    if not isinstance(who, dict) or type(who.get("id")) is not int:
+        return None
+    return {"type": item.get("type"), "id": who["id"], "login": who.get("login")}
 
 
 def problems(env: dict | None, policies: dict | None) -> list[str]:
-    """[] iff `pypi` pauses for a human other than the dispatcher and deploys from BRANCH only: a required_reviewers rule
-    with >= 1 reviewer and prevent_self_review, can_admins_bypass false, deployments restricted to custom policies, and
-    the policies (GET .../deployment-branch-policies, None = unreadable) exactly one: type branch, name BRANCH."""
+    """[] iff `pypi` pauses for the owner, who is not the dispatcher, and deploys from BRANCH only: its protection rules
+    are a list holding exactly one required_reviewers rule whose reviewers are exactly [REVIEWER] with
+    prevent_self_review, and no rule of a type outside RULE_TYPES; can_admins_bypass false; deployments restricted to
+    custom policies; and the policies (GET .../deployment-branch-policies, None = unreadable) exactly one: type branch,
+    name BRANCH. prevent_self_review stays REQUIRED: whether the owner may approve a run the owner dispatched (OD-SELF)
+    is the owner's open decision, not relaxed here."""
     if not isinstance(env, dict):
         return [f"environment {ENV} unreadable (fail closed)"]
+    rules = env.get("protection_rules")
+    if not isinstance(rules, list) or not all(isinstance(r, dict) for r in rules):
+        return [f"environment {ENV}: protection rules unreadable (fail closed)"]
     out = []
-    rules = env.get("protection_rules") or []
-    if not any(isinstance(r, dict) and r.get("type") == "required_reviewers" and r.get("reviewers") for r in rules):
-        out.append("no required_reviewers rule with a reviewer: the publish job never waits for a human")
-    if not any(isinstance(r, dict) and r.get("type") == "required_reviewers" and r.get("prevent_self_review") is True
-               for r in rules):
+    other = sorted({repr(r.get("type")) for r in rules} - {repr(t) for t in RULE_TYPES})
+    if other:
+        out.append(f"protection rules of a type this guard cannot judge: {', '.join(other)} (fail closed)")
+    review = [r for r in rules if r.get("type") == "required_reviewers"]
+    named = [_identity(x) for r in review for x in (r.get("reviewers") or [])]
+    if len(review) != 1 or named != [REVIEWER]:
+        out.append(f"the required reviewer is not exactly the owner ({REVIEWER['type']} {REVIEWER['login']}, id "
+                   f"{REVIEWER['id']}): {len(review)} required_reviewers rule(s) naming {len(named)} reviewer(s) of type "
+                   f"{sorted({str((n or {}).get('type')) for n in named})}")
+    if len(review) != 1 or review[0].get("prevent_self_review") is not True:
         out.append("prevent_self_review is off: the dispatcher can approve their own publication")
     if env.get("can_admins_bypass") is not False:
         out.append(f"can_admins_bypass is {env.get('can_admins_bypass')!r}, not false: an admin can skip the review")
