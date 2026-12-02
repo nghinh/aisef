@@ -1,0 +1,106 @@
+# Production PyPI publication (owner rulings "TRUSTED PUBLISH BOUNDARY CORRECTION" and "TRUSTED PUBLISH CONTROLLER / G14
+# RESOLUTION", 2026-12-01): the ONLY workflow that can publish. PyPI's trusted publisher names THIS file and environment
+# `pypi`, which deploys from branch master only, after the owner's approval. Dispatched by hand on master; the release
+# commit and the release.yml run that built `dist` are inputs, judged as DATA by validation/publish_controller.py of THIS
+# checkout. The trust root is master itself (release-authority/: the owner's keys and signed statements, under the
+# ruleset and CODEOWNERS), never a variable or secret. Both jobs prove they run master's head NOW (fresh read);
+# `verify` (no secret, no OIDC; master's whole history) checks master's complete commit graph and every Ed25519
+# signature with a hash-pinned backend; `publish` (python3 -I -S, stdlib only; one master commit and the release and RC
+# commits, each by SHA, no tag) recomputes verify's binding, checks dist == the signed sha256 set, then uploads, nothing
+# between. N17: a strict YAML subset (no tab, flow collection but `permissions: {}`, anchor, alias, tag or quoted key),
+# and the controller refuses any byte of this file but the reviewed ones (WORKFLOW_SHA256).
+name: publish-controller
+run-name: publish aisef ${{ inputs.version }} from ${{ inputs.release_sha }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: the stable version X.Y.Z the owner signed
+        required: true
+        type: string
+      release_sha:
+        description: the release commit (40 hex) carrying the signed authorization
+        required: true
+        type: string
+      build_run_id:
+        description: the release.yml run of that commit whose dist is uploaded
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: publish-controller
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      verified: ${{ steps.verify.outputs.verified }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          path: trusted
+          persist-credentials: false
+          fetch-depth: 0
+      - name: the release commit's git objects, as data
+        run: python3 -I trusted/validation/publish_controller.py fetch "$SHA" rel.git
+        env:
+          SHA: ${{ inputs.release_sha }}
+      - name: the pypi environment pauses for the owner and deploys from master only (REL-GOV-01)
+        run: python3 -I trusted/validation/qualification/release_governance.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: the Ed25519 backend, hash-pinned, never in the job that can mint an OIDC token
+        run: python3 -m venv venv && venv/bin/pip install --no-deps --require-hashes -r trusted/validation/publish_controller.requirements.txt
+      - id: verify
+        name: the owner's signature and the release's identity
+        run: venv/bin/python -I trusted/validation/publish_controller.py verify "$VERSION" "$SHA" rel.git "$RUN" >> "$GITHUB_OUTPUT"
+        env:
+          VERSION: ${{ inputs.version }}
+          SHA: ${{ inputs.release_sha }}
+          RUN: ${{ inputs.build_run_id }}
+          GITHUB_TOKEN: ${{ github.token }}
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/p/aisef
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          path: trusted
+          persist-credentials: false
+          fetch-depth: 1
+          fetch-tags: false
+      - name: the release and RC commits only, by SHA, without tags, as data
+        run: python3 -I -S trusted/validation/publish_controller.py fetch "$SHA" rel.git --shallow
+        env:
+          SHA: ${{ inputs.release_sha }}
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16  # v4.1.8
+        with:
+          name: dist
+          path: dist
+          run-id: ${{ inputs.build_run_id }}
+          github-token: ${{ github.token }}
+      - name: the owner's authority holds now, and dist is exactly what the owner signed
+        run: python3 -I -S trusted/validation/publish_controller.py publish "$VERSION" "$SHA" rel.git dist "$VERIFIED"
+        env:
+          VERSION: ${{ inputs.version }}
+          SHA: ${{ inputs.release_sha }}
+          VERIFIED: ${{ needs.verify.outputs.verified }}
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
+        with:
+          packages-dir: dist
