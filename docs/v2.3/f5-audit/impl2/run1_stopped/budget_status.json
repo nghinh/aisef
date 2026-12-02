@@ -1,0 +1,18 @@
+{
+ "state": "STOPPED_BUDGET",
+ "at": "2026-11-30 20:12:18",
+ "cap_worker_s": 16200.0,
+ "spent_before_run_s": 1057.2,
+ "cumulative_worker_s": 2740.1,
+ "cumulative_worker_h": 0.761,
+ "runners_now": 1,
+ "max_runners_seen": 2,
+ "done": 9,
+ "of": 148,
+ "finished_targets": [],
+ "remaining_s": 13198.1,
+ "projected_total_worker_s": 16058.2,
+ "stopped_by_monitor": "projection exceeds the ceiling",
+ "additional_worker_s_needed": 0.0,
+ "headroom_s": 141.8
+}

@@ -1,0 +1,37 @@
+test_each_shipped_defect_is_confirmed_on_its_shape_and_not_on_the_reference (v2.test_v21_review.HistoricalDefects.test_each_shipped_defect_is_confirmed_on_its_shape_and_not_on_the_reference) ... ok
+test_fix_loop_does_not_block_a_confirmed_finding_its_clause_does_not_anchor (v2.test_v21_review.ProductPath.test_fix_loop_does_not_block_a_confirmed_finding_its_clause_does_not_anchor)
+2.1.0.dev0 before anchoring blocked this finding (RETRY, ROLLBACK): the candidate is right and the reviewer ... <SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+  tests_held.release()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_without_a_review_policy_the_same_review_is_advisory_as_in_2_0_0 (v2.test_v21_review.ProductPath.test_without_a_review_policy_the_same_review_is_advisory_as_in_2_0_0) ... <SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+  tests_held.release()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_a_misread_requirement_is_confirmed_and_never_blocks (v2.test_v21_review.Triage.test_a_misread_requirement_is_confirmed_and_never_blocks)
+The reproducer says snapshot of a missing file exits 4 (§9 says 3): the reference exits 3, so the stated ... ok
+test_a_stimulus_an_approved_contract_decides_otherwise_is_a_false_finding (v2.test_v21_review.Triage.test_a_stimulus_an_approved_contract_decides_otherwise_is_a_false_finding)
+`verify` of a missing file "must exit 0" citing R-9/0 (success): approved contract S-9-d decides that very ... ok
+test_known_limit_a_new_stimulus_under_the_wrong_clause_anchors (v2.test_v21_review.Triage.test_known_limit_a_new_stimulus_under_the_wrong_clause_anchors)
+The limit, measured rather than hidden: a reviewer claiming that `verify` of a corrupt file is an I/O error ... ok
+test_severity_floor_and_policy (v2.test_v21_review.Triage.test_severity_floor_and_policy) ... ok
+test_what_cannot_be_verified_is_triage (v2.test_v21_review.Triage.test_what_cannot_be_verified_is_triage) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 15.469s
+
+OK
+owned processes: before=0 at_exit=0 after=0 escaped=0 released_empty=True ladder=[] harness_orphans=0->0 (posix-session-and-group, 16s)
+rc=0

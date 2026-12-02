@@ -21,7 +21,7 @@ import re
 import sys
 import tempfile
 
-from aisef2.app import bundle, confine, lineage, preflight, settings
+from aisef2.app import bundle, bundle_cli, confine, lineage, preflight, settings
 from aisef2.app import run as R
 from aisef2.app.client import SessionRefused
 from aisef2.app.verify import verify
@@ -73,9 +73,35 @@ def run(argv: list[str]) -> int:
     if a.expect_anchor is not None and not re.fullmatch(r"[0-9a-f]{64}", a.expect_anchor):
         p.error("--expect-anchor is the 64-hex evidence anchor the run printed")
     try:
-        project = bundle.read(a.project)
+        release = None
+        try:
+            project = bundle.read(a.project)
+        except bundle.BundleError as refused:
+            # CR-8 (docs/v2.3/COMPATIBILITY-MATRIX.md), `--verify` only: a bundle an earlier release ran names spec ids
+            # under that release's probe identities, which this release's probes no longer compile once a capability
+            # moved. It is compiled for IDENTITY under the newest release of bundle_cli.RELEASES that compiles it: its
+            # digest is its own bytes, nothing is re-bound, nothing runs. No known release compiles it: the refusal
+            # stands. A run and --check take this release's probes only (an earlier bundle: `aisef bundle migrate`).
+            if not a.verify:
+                raise
+            try:
+                data = json.loads(a.project.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                raise refused from None
+            for release in reversed(bundle_cli.RELEASES):
+                try:
+                    project = bundle_cli.load_for_release(data, release)
+                    break
+                except bundle.BundleError:
+                    pass
+            else:
+                raise refused from None
         if a.verify:
             v = verify(project, a.out, **({"expect_anchor": a.expect_anchor} if a.expect_anchor is not None else {}))
+            if release is not None:
+                v.setdefault("notes", []).append(f"the bundle is of release {release}: compiled for identity under its "
+                                                 "probe identities (CR-8), nothing re-bound or executed; this release's "
+                                                 "probes do not compile it")
             _print(v)
             return 0 if v["verdict"] == "VERIFIED" else 1
         s = settings.read(a.settings)
@@ -120,4 +146,11 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    # UTF-8 whatever the console's code page says, as the shipped entry does (aisef/cli/parser.py _speak_utf8; V2
+    # never imports V1): the help (--anchor-out) holds U+2014, which an ascii, cp437 or cp932 stdout cannot encode
+    for _stream in (sys.stdout, sys.stderr):
+        try:
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass        # not a real stream
     main()

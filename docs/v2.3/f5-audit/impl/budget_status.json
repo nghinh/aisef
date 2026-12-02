@@ -1,0 +1,31 @@
+{
+ "state": "RUNNER_EXITED",
+ "at": "2026-11-30 10:35:26",
+ "cap_worker_s": 14400,
+ "cumulative_worker_s": 12185.2,
+ "cumulative_worker_h": 3.385,
+ "runners_now": 0,
+ "max_runners_seen": 1,
+ "live_procs_in_tree_now": 0,
+ "max_live_procs_in_tree": 7,
+ "tree_cpu_pct_now": 0,
+ "integrated_tree_cpu_s_since_monitor_start": 2433.0,
+ "done": 92,
+ "of": 92,
+ "measured_row_s": 11059.8,
+ "per_mutant_gap_s": 0.06,
+ "file_ratio_vs_campaign": {
+  "test_v21_bundle_tools.py": 0.789,
+  "test_v21_continue_integrity.py": 0.887,
+  "test_v21_continue_usage.py": 0.881,
+  "test_v21_identity.py": 0.853,
+  "test_v21_migrate_semantics.py": 0.828,
+  "test_v21_review.py": 0.897
+ },
+ "files_not_yet_observed": [],
+ "remaining_s": 0.0,
+ "tail_s": 240,
+ "projected_total_worker_s": 12425.2,
+ "projected_total_worker_h": 3.451,
+ "headroom_s": 1974.8
+}

@@ -1,0 +1,904 @@
+{
+ "aisef2/app/bundle_cli.py::_declared": {
+  "n": 2,
+  "cats": {
+   "EQUIVALENT_CANDIDATE": 2
+  },
+  "survivors": [
+   {
+    "desc": "L240 returns None",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "Base line 240 is `return False` in the nested well_formed() whose only consumer is `all(well_formed(sel) for ...)` at line 246, and since both False and None are falsy, all() yields the same False and _declared returns None identically (the kill-test case 'a selector that is not an object' hits this branch and still asserts None).",
+    "confidence": "high"
+   },
+   {
+    "desc": "L242 returns None",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "Base line 242 is the second `return False` in well_formed() (after the when/before/after/ref string check); its value is only read through `all(...)` at line 246, so None vs False is indistinguishable and _declared still returns None (kill-tests 'a when that is not text', 'a ref that is not text', empty/non-text before/after all exercise it and assert None).",
+    "confidence": "high"
+   }
+  ],
+  "summary": "Both survivors replace `return False` with `return None` inside the nested well_formed() helper of _declared (base lines 240 and 242). That return value is consumed only by `all(well_formed(sel) for sel in rec[\"affects\"])` at line 246, which evaluates truthiness, so None and False are indistinguishable and _declared's output is unchanged — both are clean EQUIVALENT_CANDIDATEs, exercised but un-killable by the existing (correct) assertIsNone kill-tests."
+ },
+ "aisef2/app/bundle.py::load": {
+  "n": 1,
+  "cats": {
+   "EQUIVALENT_CANDIDATE": 1
+  },
+  "survivors": [
+   {
+    "desc": "L189 element 0 dropped",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "L189's except (KeyError, TypeError, ValueError) guards the try `approvals = tuple(ContractApproval(**a) for a in data[\"approvals\"])`; `data[\"approvals\"]` is guaranteed present by the earlier KEYS check (L171) and each `a` is a Mapping (shape_problems L172), so ContractApproval(**a) can only raise TypeError (bad kwargs) or ContractError/ValueError (from __post_init__/require_str_fields, which use fields()+getattr, no dict lookups) — never KeyError — making the dropped KeyError arm unreachable, which is why test_b1gap2_bundle_load.py::test_an_approval_of_the_wrong_shape_is_refused_not_a_typeerror (approvals:[{}] -> TypeError) kills only the TypeError-drop mutant and no test can produce a KeyError here (the KeyError:'id' / KeyError:'obligations' kill tests hit the separate requirements/contracts and plan blocks).",
+    "confidence": "high"
+   }
+  ],
+  "summary": "The lone survivor drops KeyError from the approvals-loading except clause (L188-189), but KeyError is unreachable in that specific try block: data[\"approvals\"] presence is guaranteed by the KEYS check and ContractApproval(**a) over a Mapping only raises TypeError or ValueError-subclass ContractError, so the mutation changes no observable behavior and no kill-test can distinguish it (the KeyError kill-tests target the sibling requirements/contracts and plan blocks). EQUIVALENT_CANDIDATE, high confidence — a defensive copy of the shared kernel-load except idiom that is live elsewhere but inert here."
+ },
+ "aisef2/app/bundle.py::shape_problems": {
+  "n": 2,
+  "cats": {
+   "WEAK_ASSERT": 2
+  },
+  "survivors": [
+   {
+    "desc": "L99 string ')' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "Emptying the trailing ')' literal of the f-string at L99 makes the stderr refusal render the unbalanced parenthetical '(it holds [...]' instead of '(it holds [...])', but A24 TheHeldKeysOfAStory...test_the_held_keys_follow_a_label_of_their_own regexes only the bracketed membership (r'\\[[^\\]]*\\]') and the label before it, asserting nothing about text after the ']', so it exercises this exact line without noticing the dropped paren.",
+    "confidence": "medium"
+   },
+   {
+    "desc": "L99 sorted() -> list()",
+    "category": "WEAK_ASSERT",
+    "rationale": "Swapping the display-only sorted(s)->list(s) at L99 (distinct from the L97 control-flow sorted(s) that StoryObject.test_the_key_order... pins) changes the held-keys list in the message from alphabetical to JSON insertion order, but the kill-tests A24 held-keys and T24a test_a_story_holding_another_key_is_refused_naming_the_key only check key membership (assertIn), never order, so the altered ordering goes undetected.",
+    "confidence": "medium"
+   }
+  ],
+  "summary": "Both surviving mutants sit on L99, which only formats the human-readable '(it holds {sorted(s)})' detail appended to the already-raised $.stories.{sid} refusal (the control-flow sorted is on L97 and is well-pinned). Purpose-built kill-tests (A24 held-keys, T24a story-holding-another-key) exercise this exact line but assert only bracketed-list membership and a separating label, so a missing closing paren and a changed key-display order both survive — WEAK_ASSERT, not equivalence, since the operator-facing stderr message observably differs."
+ },
+ "aisef2/app/bundle_cli.py::_closed": {
+  "n": 3,
+  "cats": {
+   "EQUIVALENT_CANDIDATE": 2,
+   "WEAK_ASSERT": 1
+  },
+  "survivors": [
+   {
+    "desc": "L511 sorted() -> list()",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "Line 511 held=sorted(obj) feeds only the diagnostic string's held-key list; sorted->list reorders those keys without losing any (pure 'reorders a set'), the raise decision on L510 is unmutated, and the kill tests (A04 ClosedObjectRefusal, T04a ClosedKeySets) check held keys only with order-independent assertIn, never the display order.",
+    "confidence": "medium"
+   },
+   {
+    "desc": "L512 string ' (it holds ' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "Emptying the ' (it holds ' label collapses the expected-keys list and the held-keys list into two adjacent bracket lists with no separator (a real diagnostic degradation), yet A04.test_the_path_is_the_first_field and T04a ClosedKeySets exercise this raise while asserting only key presence/path via assertIn, so the label's loss goes unnoticed.",
+    "confidence": "medium"
+   },
+   {
+    "desc": "L512 string ')' emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "The trailing ')' is a balancing-only character carrying no information; emptying it leaves an unbalanced paren but no asserted content changes, no control flow is affected, and no kill-test checks the closing paren (A04 docstring audits it explicitly as [10]).",
+    "confidence": "medium"
+   }
+  ],
+  "summary": "All three survivors mutate only the human-readable BundleError text in _closed's raise branch (L511-512); the raise/no-raise decision on L510 is untouched, so none changes which documents the bundle tool accepts/rejects or any caller's control flow. The kill tests (A04 ClosedObjectRefusal, T04a ClosedKeySets) assert only the object's JSONPath plus offending-key/type presence with order-independent assertIn — and the A04 docstring explicitly documents these exact three (held-key order [7], the 'it holds' label [9], the closing paren [10]) as deliberately unpinned/audited; the label removal is the one with real diagnostic degradation (WEAK_ASSERT), the reorder and the stray paren are equivalent-candidate."
+ },
+ "aisef2/app/bundle_cli.py::_authentic": {
+  "n": 15,
+  "cats": {
+   "WEAK_ASSERT": 15
+  },
+  "survivors": [
+   {
+    "desc": "L913 string ' has no ' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "EVIDENCE_MISSING (no-manifest) path is hit by test_a_run_with_no_manifest_cannot_show_it, which asserts only code + assertIn(R.MANIFEST,...); R.MANIFEST reaches the message via the separate {R.MANIFEST} interpolation, so emptying this prose goes unnoticed.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L913 string ': nothing binds its evidence to an anchor, so the expected anchor ' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "Same L913 EVIDENCE_MISSING message as above; test_a_run_with_no_manifest_cannot_show_it asserts only code + R.MANIFEST (interpolated), never this diagnosis prose.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L914 string ' cannot be checked — a run killed before its record has none; without --expect-anchor a continuation proves consistency only' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "Continuation of the L913-916 EVIDENCE_MISSING message; the only test on this path (test_a_run_with_no_manifest_cannot_show_it) checks code + R.MANIFEST, so the what-to-do tail is unasserted.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L923 string ' cannot be reproduced from it' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "test_a_manifest_that_is_not_an_evidence_manifest_is_a_mismatch asserts assertIn('not an evidence manifest',...) which lives in the L922 literal (killed), not in this L923 tail — the tail is never asserted.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L926 string ': the evidence anchor is ' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "Anchor-mismatch path hit by test_a_different_anchor_is_a_mismatch, which asserts only code + anchor[:12] + 'b'*12, both reaching the message via {anchor[:12]}/{expect[:12]} interpolation; the prose is not asserted.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L926 string ', not the ' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "Same L926 anchor-mismatch message; test_a_different_anchor_is_a_mismatch asserts the two interpolated 12-char anchors, never this connective prose.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L927 string ' expected: this is not the run that printed it, or its evidence was rewritten' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "Tail of the L925-928 anchor-mismatch message; test_a_different_anchor_is_a_mismatch checks code + interpolated anchors only, so this explanatory tail is unasserted.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L937 string ': the evidence manifest does not match the run directory: ' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "stored!=fresh path hit by test_evidence_changed..., test_the_mismatch_names_the_evidence_file..., and the b1gap test; those assert code plus the changed-file names via {changed[:5]} interpolation, never this prose.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L938 string ' — evidence was changed after the run wrote it' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "Tail of the same L934-938 mismatch message; the tests on this path assert only code and the {changed[:5]} file list (e.g. assertIn(R.STARTED,...) / assertIn(str(tampered[:5]),...)), not this tail.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L917 string ' cannot be read (' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "EVIDENCE_UNREADABLE (manifest unreadable) path is exercised by test_a_manifest_that_cannot_be_read_is_unreadable_evidence_not_missing (POSIX_USER; runs under campaign uid 501), which asserts only code + R.MANIFEST (front {run_dir / R.MANIFEST} interpolation), leaving this prose unchecked.",
+    "confidence": "medium"
+   },
+   {
+    "desc": "L917 string ': ' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "Same L917 EVIDENCE_UNREADABLE message; the sole (POSIX-gated) test asserts code + R.MANIFEST and never the {type(e).__name__}: {strerror} separator.",
+    "confidence": "medium"
+   },
+   {
+    "desc": "L918 string '): restore read access to it and run the command again' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "What-to-do tail of the L917-918 unreadable-manifest message; test_a_manifest_that_cannot_be_read... asserts only code + R.MANIFEST, so this tail is not covered by any assertion.",
+    "confidence": "medium"
+   },
+   {
+    "desc": "L918 Or swapped",
+    "category": "WEAK_ASSERT",
+    "rationale": "{e.strerror or e}->{e.strerror and e} only alters the strerror token of the L917-918 message; the only test on that path (test_a_manifest_that_cannot_be_read...) asserts code + R.MANIFEST (both preserved) and never the strerror text, so the swap is invisible.",
+    "confidence": "medium"
+   },
+   {
+    "desc": "L932 string ': an evidence file cannot be read (' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "EVIDENCE_UNREADABLE on manifest re-derivation is hit by test_an_evidence_file_that_cannot_be_reread_is_unreadable_evidence (POSIX_USER), which asserts only code == EVIDENCE_UNREADABLE and nothing about the message text.",
+    "confidence": "medium"
+   },
+   {
+    "desc": "L932 string '): ' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "Same L932-933 message; test_an_evidence_file_that_cannot_be_reread... asserts code only, so emptying this separator between {type(e).__name__} and {e.filename} is never noticed.",
+    "confidence": "medium"
+   }
+  ],
+  "summary": "All 15 survivors empty operator-facing diagnosis prose (or swap or->and inside the {e.strerror or e} strerror interpolation at L918) within _authentic's JournalRefused messages. Each refusal path IS exercised by a kill-test in TheOperatorAsksForAnAnchor / the b1gap test, but every such test asserts only the typed `code` plus an interpolated value (R.MANIFEST, anchor[:12], expect[:12], changed[:5]) that the mutation leaves intact — never the emptied prose. So all are WEAK_ASSERT: the path is covered but the assertion is too weak to notice. This is the _authentic analog of the project's own B1SurvivorKills class, which pinned equivalent prose for _record but was never extended here. No PRODUCT_DEFECT: original code is correct, only human-readable diagnosis text is affected."
+ },
+ "aisef2/app/bundle_cli.py::_ground": {
+  "n": 5,
+  "cats": {
+   "WEAK_ASSERT": 5
+  },
+  "survivors": [
+   {
+    "desc": "L326 string 'capability ' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "Drops the leading 'capability ' prefix of the moved-branch ground string, but the row IS built and read by test_the_report_gives_the_ground_of_every_approval_it_keeps whose only content check is assertIn('none selects class exists', exists['ground']) (L408) — a later fragment — so the prefix change goes unnoticed.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L326 string ' to ' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "Removes ' to ' between {then} and {now} ('capability 1 to 3' -> 'capability 13', a version collision in the prose), yet L408 asserts only the downstream substring 'none selects class exists' and L414 only truthiness, neither of which touches the version-range text.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L326 string ': ' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "Removes the ': ' separating {now} from the change count ('...to 3: 2 declared...' -> '...to 32 declared...'), but the asserted substring 'none selects class exists' (L408) lies after it and is untouched, so the moved-branch row still passes.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L327 string ' under ' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "Merges class and subject_absence in the prose ('class exists under REQUIRES_SUBJECT' -> 'class existsREQUIRES_SUBJECT'); assertIn('none selects class exists', ...) (L408) is substring-only so still passes, and the absence is verified via the separate subject_absence field (L501/L510), never the ground sentence.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L328 string 'the probe is at capability ' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "Strips the prefix of the unmoved-branch ground, but tests L412/L783 assert only assertIn('did not move', ...) (a later fragment) and L414 only truthiness, so the unmoved row is exercised yet the dropped prefix is never pinned.",
+    "confidence": "high"
+   }
+  ],
+  "summary": "All 5 survivors empty prose fragments of the owner-facing \"ground\" report field (lines 326-328); both the moved-version branch (exists row) and the unmoved branch (returns row) are exercised by the kill tests, but every assertion is a narrow assertIn on one fragment (\"none selects class exists\" / \"did not move\") plus a truthiness check, leaving the mutated text unverified — a uniform WEAK_ASSERT pattern, not equivalence, since a full-string equality on the ground field would kill every one."
+ },
+ "aisef2/app/bundle_cli.py::_read": {
+  "n": 1,
+  "cats": {
+   "EQUIVALENT_CANDIDATE": 1
+  },
+  "survivors": [
+   {
+    "desc": "L1092 element 1 dropped",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "L1092 `except (OSError, UnicodeDecodeError, ValueError)` loses its index-1 member UnicodeDecodeError, but UnicodeDecodeError is a subclass of ValueError (which stays in the tuple), so every decode failure is still caught and re-raised as the same BundleError with the same `type(e).__name__` text — the dropped member was redundant and no input (nor the JSONDecodeError-only test_b1gap_bundle_cli__read.py) can observe a difference.",
+    "confidence": "high"
+   }
+  ],
+  "summary": "The lone survivor drops UnicodeDecodeError from _read's except tuple, which is behaviorally inert because UnicodeDecodeError is a ValueError subclass and ValueError remains in the tuple, so identical catching and identical error message result. This is a clean EQUIVALENT_CANDIDATE (human reproduction/review still required); the kill set only exercises the JSONDecodeError path and never feeds non-UTF-8 bytes, but equivalence here is a language-hierarchy fact independent of tests."
+ },
+ "aisef2/app/bundle_cli.py::continue_from": {
+  "n": 1,
+  "cats": {
+   "EQUIVALENT_CANDIDATE": 1
+  },
+  "survivors": [
+   {
+    "desc": "L1047 tuple() -> list()",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "L1047 passes the obligations sequence to Plan.create, and Plan.__post_init__ (aisef2/plan/obligation.py:93) immediately re-coerces it with `tuple(self.obligations) if isinstance(self.obligations,(list,tuple))`, so a list and a tuple produce an identical normalized `obligations` tuple, identical plan_hash, and identical plain(new_plan) output — no kill-test (however strong) can observe the swap.",
+    "confidence": "high"
+   }
+  ],
+  "summary": "The sole survivor, L1047 `tuple(obligations)` -> `list(obligations)`, is an equivalent-mutant candidate: Plan.__post_init__ normalizes any list-or-tuple input back to a tuple before use, so the Plan object, its plan_hash, and its plain() serialization are byte-identical in both cases, leaving nothing for any kill-test to detect."
+ },
+ "aisef2/app/bundle_cli.py::coverage": {
+  "n": 1,
+  "cats": {
+   "EQUIVALENT_CANDIDATE": 1
+  },
+  "survivors": [
+   {
+    "desc": "L745 string 'clause -> criteria. Every clause of a bundle that loads is a string; one that is not (a missing one beside\n        \"1.1\", a number, a list: `load` refuses it and lint says so) must not make this report unprintable, so it is\n        keyed as it is while the keys hash and order (json.dumps(sort_keys=True) orders them), else by its JSON text.' emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "L745 is the first-statement docstring of the nested by_clause() helper, so emptying it only blanks __doc__ and cannot change coverage()'s control flow, return value, or exceptions; no kill-test inspects __doc__ (the only grep hit, test_v21_continue_integrity.py:5, is a code comment, not an assertion).",
+    "confidence": "high"
+   }
+  ],
+  "summary": "The lone survivor empties the docstring of the nested by_clause() helper inside coverage(); a first-statement docstring only populates __doc__ and has no runtime effect, and no kill-test asserts on it, so this is a clear EQUIVALENT_CANDIDATE (human reproduce + review before final)."
+ },
+ "aisef2/app/bundle_cli.py::_journal": {
+  "n": 5,
+  "cats": {
+   "WEAK_ASSERT": 5
+  },
+  "survivors": [
+   {
+    "desc": "L957 string ': ' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "Empties the \": \" separator between {type(e).__name__} and {e.strerror or e} in the EVIDENCE_UNREADABLE refusal (L957); the path is exercised by test_b1gap test_the_unreadable_journal_refusal_says_it_cannot_be_read and test_v21_pw_lineage_continue test_a_journal_without_read_permission, but they pin only .code, the type name (\"FileNotFoundError\"/\"PermissionError\") and the \"...cannot be read (\" prefix, never this separator.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L957 Or swapped",
+    "category": "WEAK_ASSERT",
+    "rationale": "Turns `e.strerror or e` into `e.strerror and e` (L957), changing the interpolated value from the readable strerror to the full exception repr, but the EVIDENCE_UNREADABLE tests assert only .code, {type(e).__name__} and the path, none of which depend on the strerror/exception value, so the message change goes unnoticed (and the original `or` fallback is correct, so no product defect).",
+    "confidence": "high"
+   },
+   {
+    "desc": "L979 string ': ' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "Empties the \": \" between {seq} and {why} in the EVIDENCE_PROJECTION message (L979); test_b1gap test_the_projection_refusal_frames_the_verifiers_finding exercises this branch but anchors on \"{pid} refuses {kind} at seq {seq}\" and \"enforces: {pid}\", both of which stop before the mutated separator.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L970 string ': ' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "Empties one of the two \": \" separators in the reconstruct-failure message f\"{where}: {type(e).__name__}: {e}\" (L970); the EVIDENCE_INTEGRITY path is exercised by test_b1gap test_a_broken_chain_refusal_tells_the_operator_what_to_restore, which asserts only .code and the appended tail \"its hash chain or sequence is broken\", never the {where}/{type}/{e} separators.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L970 string ': ' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "Second occurrence: empties the other \": \" separator in f\"{where}: {type(e).__name__}: {e}\" (L970); same branch is run by the broken-chain test but no assertion pins either separator in that message, only the trailing restore-instruction text.",
+    "confidence": "high"
+   }
+  ],
+  "summary": "All five surviving mutants sit inside operator-facing JournalRefused message f-strings in _journal (L957 EVIDENCE_UNREADABLE, L970 EVIDENCE_INTEGRITY/MALFORMED, L979 EVIDENCE_PROJECTION); every branch is exercised by a kill-test (chiefly the targeted test_b1gap_bundle_cli__journal.py, plus test_v21_pw_lineage_continue.py), but the assertions check only JournalRefused.code and substrings deliberately anchored to stop short of the mutated \\\": \\\" separators or the `strerror or e` value, so the message text degrades without any assertion catching it. All are WEAK_ASSERT; none exposes a product defect — the original code (including the `e.strerror or e` fallback) is correct."
+ },
+ "aisef2/app/bundle_cli.py::approve": {
+  "n": 1,
+  "cats": {
+   "EQUIVALENT_CANDIDATE": 1
+  },
+  "survivors": [
+   {
+    "desc": "L690 string ' in the bundle' emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "L690 only drops the cosmetic locative suffix of the refusal f-string, leaving 'no contract <id>'; it never affects control flow, and test_v21_kills3_A04.py::ApproveRefusals exercises this exact path asserting only 'no contract' and the id while its docstring states the ' in the bundle' wording is 'Not pinned, on purpose'.",
+    "confidence": "high"
+   }
+  ],
+  "summary": "The one survivor empties the trailing ' in the bundle' phrase of the 'no contract {id} in the bundle' refusal message on L690, which changes only cosmetic stderr text; the covering kill-test (A04 ApproveRefusals) pins 'no contract' and the id but, by the author's explicit 'Not pinned, on purpose' note, deliberately does not pin the dropped wording, so this is a clean EQUIVALENT_CANDIDATE (human repro/review still required)."
+ },
+ "aisef2/app/bundle_cli.py::RELEASES": {
+  "n": 26,
+  "cats": {
+   "REAL_GAP": 2,
+   "WEAK_ASSERT": 24
+  },
+  "survivors": [
+   {
+    "desc": "L132 string '2.2.0' emptied",
+    "category": "REAL_GAP",
+    "rationale": "Emptying the RELEASES key at L132 makes RELEASES.get('2.2.0') return None so load_for_release(data,'2.2.0') raises MigrationError, but no kill-test ever loads/migrates under release '2.2.0' or asserts origin=='2.2.0' (the only iterating test, test_each_release..., uses the key only as a subTest label).",
+    "confidence": "high"
+   },
+   {
+    "desc": "L132 string 'f31a4602a61d412d834890f46dcc9ca4d0ce240a106a4772dc9a1e8e7fb8ea76' emptied",
+    "category": "REAL_GAP",
+    "rationale": "Emptying 2.2.0's compiler_digest at L132 would make load_for_release('2.2.0') fail the 'compiler_digest != COMPILER_DIGEST' guard and change _earlier's computed ids for 2.2.0, but no kill-test exercises any load/migrate/cross-attribution path under release 2.2.0 and the capability-version test never reads compiler_digest.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L133 dict entry 0 dropped",
+    "category": "WEAK_ASSERT",
+    "rationale": "Dropping the FILE_ARTIFACT entry from the 2.2.0 probes dict is walked by test_each_release_records_a_capability_version (migrate_semantics:206) which iterates release['probes'].items() but never asserts all four kinds are present, so one fewer iteration passes silently.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L133 dict entry 1 dropped",
+    "category": "WEAK_ASSERT",
+    "rationale": "Dropping the PYTHON_CALLABLE entry of 2.2.0's probes dict is invisible because the only iterating kill-test checks each remaining tuple's shape (int version>=1, 64-hex digest) but never the dict's cardinality or completeness.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L133 dict entry 2 dropped",
+    "category": "WEAK_ASSERT",
+    "rationale": "Dropping the CLI_INVOCATION entry of 2.2.0 is unnoticed by test_each_release... for the same reason: it asserts per-entry structure, not that every SubjectKind is covered.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L133 dict entry 3 dropped",
+    "category": "WEAK_ASSERT",
+    "rationale": "Dropping the PROCESS_EFFECT entry of 2.2.0 survives because the capability-version loop asserts nothing about completeness and no test migrates a 2.2.0 process_effect bundle.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L133 SubjectKind.FILE_ARTIFACT->PYTHON_CALLABLE",
+    "category": "WEAK_ASSERT",
+    "rationale": "The key swap makes a duplicate PYTHON_CALLABLE key (last-wins drops the file_artifact v3 tuple); test_each_release... iterates the collapsed dict and checks each entry's shape but never that a kind maps to its own probe_id, so the corruption passes.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L133 SubjectKind.FILE_ARTIFACT->CLI_INVOCATION",
+    "category": "WEAK_ASSERT",
+    "rationale": "Duplicate-key collapse drops file_artifact under 2.2.0; the capability-version test reads the remaining entries' shapes but never validates kind-to-probe correspondence, so it does not fire.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L133 SubjectKind.FILE_ARTIFACT->HTTP_ROUTE",
+    "category": "WEAK_ASSERT",
+    "rationale": "HTTP_ROUTE has no CATALOG entry (catalog.py), so the test's 'if kind in active and active[kind].probe_id==probe_id' guard is skipped and the mis-keyed file_artifact tuple (valid 64-hex digest, version 3) passes the regex/version checks.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L133 SubjectKind.FILE_ARTIFACT->PROCESS_EFFECT",
+    "category": "WEAK_ASSERT",
+    "rationale": "Duplicate PROCESS_EFFECT key (last-wins) drops the file_artifact v3 tuple; the only iterating kill-test asserts per-entry shape, not kind-to-probe mapping, so the swap survives.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L134 SubjectKind.PYTHON_CALLABLE->CLI_INVOCATION",
+    "category": "WEAK_ASSERT",
+    "rationale": "The swap collapses to a duplicate CLI_INVOCATION key and drops the python_callable entry; test_each_release... checks remaining tuples' structure but not that every kind is present or correctly keyed.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L134 SubjectKind.PYTHON_CALLABLE->HTTP_ROUTE",
+    "category": "WEAK_ASSERT",
+    "rationale": "Re-keying python_callable to the inactive HTTP_ROUTE skips the test's probe_id-matched version assertion (HTTP_ROUTE not in active()), and digest/version shape checks still pass, so the mis-mapping is unnoticed.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L134 SubjectKind.PYTHON_CALLABLE->FILE_ARTIFACT",
+    "category": "WEAK_ASSERT",
+    "rationale": "Duplicate FILE_ARTIFACT key (last-wins) makes FILE_ARTIFACT point at the python_callable_v2 tuple; the capability-version test's guard is skipped (active[FILE_ARTIFACT].probe_id != 'probe.python_callable_v2') and shape checks pass, so the corrupted 2.2.0 identity survives.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L134 SubjectKind.PYTHON_CALLABLE->PROCESS_EFFECT",
+    "category": "WEAK_ASSERT",
+    "rationale": "Collapsing to a duplicate PROCESS_EFFECT key drops python_callable from 2.2.0; the lone iterating kill-test never checks completeness or kind-to-probe correspondence.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L135 SubjectKind.CLI_INVOCATION->PYTHON_CALLABLE",
+    "category": "WEAK_ASSERT",
+    "rationale": "Duplicate PYTHON_CALLABLE key drops the cli_invocation entry of 2.2.0; test_each_release... asserts each surviving tuple's shape only, so the loss is invisible.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L135 SubjectKind.CLI_INVOCATION->HTTP_ROUTE",
+    "category": "WEAK_ASSERT",
+    "rationale": "Re-keying cli_invocation to inactive HTTP_ROUTE bypasses the probe_id-matched version check (HTTP_ROUTE not in active()); digest/version shape still passes, so the mis-mapping survives.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L135 SubjectKind.CLI_INVOCATION->FILE_ARTIFACT",
+    "category": "WEAK_ASSERT",
+    "rationale": "Duplicate FILE_ARTIFACT key (last-wins) remaps FILE_ARTIFACT to the cli_invocation tuple; the test's version guard is skipped on the probe_id mismatch and shape checks pass, leaving the 2.2.0 corruption uncaught.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L135 SubjectKind.CLI_INVOCATION->PROCESS_EFFECT",
+    "category": "WEAK_ASSERT",
+    "rationale": "Collapsing to a duplicate PROCESS_EFFECT key drops cli_invocation from 2.2.0; the only iterating kill-test never asserts dict completeness.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L136 SubjectKind.PROCESS_EFFECT->PYTHON_CALLABLE",
+    "category": "WEAK_ASSERT",
+    "rationale": "Duplicate PYTHON_CALLABLE key drops the process_effect entry of 2.2.0; test_each_release... checks per-entry shape only and no test migrates a 2.2.0 process_effect bundle.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L136 SubjectKind.PROCESS_EFFECT->CLI_INVOCATION",
+    "category": "WEAK_ASSERT",
+    "rationale": "Duplicate CLI_INVOCATION key drops process_effect from 2.2.0; the capability-version loop never verifies all kinds are present or correctly keyed.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L136 SubjectKind.PROCESS_EFFECT->HTTP_ROUTE",
+    "category": "WEAK_ASSERT",
+    "rationale": "Re-keying process_effect to inactive HTTP_ROUTE skips the test's probe_id-matched version assertion and passes the 64-hex/version>=1 shape checks, so the mis-mapping of the 2.2.0 process_effect row survives.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L136 SubjectKind.PROCESS_EFFECT->FILE_ARTIFACT",
+    "category": "WEAK_ASSERT",
+    "rationale": "Duplicate FILE_ARTIFACT key (last-wins) remaps FILE_ARTIFACT to the process_effect tuple; the version guard is skipped on the probe_id mismatch, shape checks pass, so the corrupted 2.2.0 identity is unnoticed.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L133 string 'probe.file_artifact' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "Emptying the FILE_ARTIFACT probe_id at L133 is read by test_each_release... as probe_id='' which fails the 'active[kind].probe_id==probe_id' guard (so the version assertion is skipped) while digest/version shape still passes; the test never asserts probe_id is non-empty or correct.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L134 string 'probe.python_callable_v2' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "Emptying the PYTHON_CALLABLE probe_id at L134 only disables the test's probe_id-matched version check and leaves the 64-hex-digest / version>=1 assertions passing, so the empty 2.2.0 probe id survives.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L135 string 'probe.cli_invocation' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "Emptying the CLI_INVOCATION probe_id at L135 is walked by the capability-version test but it never asserts probe_id content (only uses it in the skipped-when-mismatched guard), so the mutation is invisible.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L136 string 'probe.process_effect' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "Emptying the PROCESS_EFFECT probe_id at L136 passes test_each_release...'s digest/version shape checks and merely skips the probe_id-matched version guard, so the blanked 2.2.0 process_effect id survives uncaught.",
+    "confidence": "high"
+   }
+  ],
+  "summary": "All 26 survivors sit on the RELEASES \"2.2.0\" compatibility-matrix row (L132-136), and the root cause is a systematic coverage hole: no kill-test ever calls load_for_release or migrates/verifies a bundle under release \"2.2.0\", nor pins the 2.2.0 probe identities (every migrate/identity test uses 2.0.0 or mock.patch.dict-injected synthetic releases, and test_v21_identity even asserts from_release=={\"2.0.0\"}). The only kill-test that reads the 2.2.0 row is test_each_release_records_a_capability_version (test_v21_migrate_semantics.py:206), whose per-entry checks (version is int>=1, digest matches ^[0-9a-f]{64}$, and version<=active only when active[kind].probe_id==probe_id) never verify dict completeness, kind-to-probe correspondence, or probe_id content, so the 24 probes-dict mutations slip through (WEAK_ASSERT) while the 2 L132 release-key/compiler_digest mutations are read by no assertion at all (REAL_GAP). None are equivalent; the 2.2.0 identities are entirely unguarded in production."
+ },
+ "aisef2/app/bundle_cli.py::exposure_of": {
+  "n": 2,
+  "cats": {
+   "WEAK_ASSERT": 2
+  },
+  "survivors": [
+   {
+    "desc": "L538 string 'the bundle to keep approvals from does not load: ' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "All three test_b1gap_bundle_cli_exposure_of tests execute this exact raise at L538 (KeyError/TypeError/ValueError paths) but assert only on type(c.exception.__cause__), never str(c.exception), so dropping the diagnostic prefix that identifies the keep-approvals-from bundle goes unnoticed.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L538 string ': ' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "The emptied literal is the ': ' separator between {type(e).__name__} and {e} in the same L538 raise; the test_b1gap tests reach the raise but no assertion inspects the rendered message, so 'KeyError: detail' collapsing to 'KeyErrordetail' is not detected.",
+    "confidence": "high"
+   }
+  ],
+  "summary": "Both survivors mutate only the human-readable text of the BundleError raised at L538 when the --keep-approvals-from bundle fails to load. The test_b1gap_bundle_cli_exposure_of kill-tests execute that exact raise but assert solely on the exception type and __cause__, never on str(c.exception), and the migrate_semantics tests never reach L538 (they pass well-formed bundles); hence both are WEAK_ASSERT, not equivalent, since the raised error string (and the stderr the CLI prints) genuinely changes."
+ },
+ "aisef2/app/bundle_cli.py::main": {
+  "n": 17,
+  "cats": {
+   "EQUIVALENT_CANDIDATE": 17
+  },
+  "survivors": [
+   {
+    "desc": "L1111 string \"The project bundle's own tools (no run, no provider).\" emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "This is the ArgumentParser description= (L1111), shown only in --help output; no kill-test invokes --help or asserts the parser description (grep for --help/description/format_help found none).",
+    "confidence": "high"
+   },
+   {
+    "desc": "L1113 string \"write an example (authoring document + its repository's files) to start from\" emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "help= text for the 'init' subparser (L1113), cosmetic only; T00a/T00b/bundle_tools exercise init but never assert its help string.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L1114 sorted() -> list()",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "choices= for --example (L1114): sorted() vs list() hold the identical element set so membership validation (accept/reject of 'calc-1-story' etc.) is unchanged — only display/invalid-choice ordering differs, which no kill-test asserts.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L1115 string 'a new directory' emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "help= for init --out (L1115), display-only; tests pass --out and check the created directory, never the help text.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L1116 string 'derive every hash and spec id: the bundle, unapproved' emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "help= for the 'seal' subparser (L1116), cosmetic only; no kill-test reads subparser help.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L1118 string \"the project's repository: HEAD and the requirements document\" emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "help= for seal --repo (L1118), display-only; seal tests assert sealed-bundle contents, not argument help.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L1120 string 'an earlier bundle whose still-binding approvals stay, those of a contract a declared capability change evaluates differently excepted (named in the report)' emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "help= for seal --keep-approvals-from (L1120), cosmetic only; approval-carry behavior is driven by L1150-1153 logic, not this string.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L1123 string 'approve one contract as a named human' emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "help= for the 'approve' subparser (L1123), display-only; approve tests assert printed approved/by/still_to_approve, not help.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L1126 string 'human:<name> — the person approving' emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "help= for approve --approver (L1126); the approver value is validated/used elsewhere, this string only appears in --help which no test reads.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L1128 string 'approvals, admission, calibration, clause coverage' emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "The 'lint' entry's text in the L1128 tuple is used only as help= (sub.add_parser(name, help=text)); the name 'lint' driving a.command dispatch is not mutated, so control flow is unchanged.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L1128 string 'each criterion, plainly' emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "The 'explain' entry's text in the L1128 tuple is consumed only as help=; the dispatch key 'explain' is untouched, so behavior is identical.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L1130 string 'the stories a run did not commit, from what it did commit' emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "help= for the 'continue' subparser (L1130), display-only; continue tests assert the written doc/report, never the help text.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L1135 string 'continue although main holds commits no journaled operation identifies (they are left out)' emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "help= for --leave-out-unidentified (L1135); the flag's effect flows through action='store_true' into continue_from, not through this cosmetic string.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L1136 string 'SHA256' emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "This is metavar=\"SHA256\" on --expect-anchor (L1136), affecting only usage/help display; the b1gap2 anchor test asserts the p.error() string at L1166, a different (already-killed) mutant, not this metavar.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L1137 string 'the evidence anchor the run printed, kept outside the run directory: refused when the run cannot show it (without it a continuation proves consistency, not authenticity)' emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "help= for --expect-anchor (L1137), display-only; anchor validation uses the re.fullmatch at L1165 and continue_from, not this help string.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L1139 string \"re-bind an earlier release's bundle to this release's spec ids; the approvals of a contract a declared capability change evaluates differently are withheld\" emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "help= for the 'migrate' subparser (L1139), cosmetic only; migrate_semantics tests assert migrated-bundle contents, not help.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L1142 string 'the migrated bundle (a new file; never the input)' emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "help= for migrate --out (L1142), display-only; the new-file/never-overwrite guarantee is enforced by L1179/_create, not this string.",
+    "confidence": "high"
+   }
+  ],
+  "summary": "All 17 survivors sit in main's argparse construction (L1111-L1142): 15 are argparse help=/description= strings, one is the --expect-anchor metavar=\"SHA256\", and one reorders the init --example choices list. None of these affect accept/reject control flow, JSON output, exit codes, or any written file, and no kill-test asserts on --help/usage text, the parser description, the metavar, or choice ordering — so all 17 are proposed EQUIVALENT_CANDIDATE."
+ },
+ "aisef2/app/bundle_cli.py::_group": {
+  "n": 4,
+  "cats": {
+   "EQUIVALENT_CANDIDATE": 4
+  },
+  "survivors": [
+   {
+    "desc": "L312 returns None",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "The ('current',) sentinel is only a grouping token for unassessed contracts; None is likewise a unique singleton that never collides with the 6-tuple assessed keys, so it partitions identically, and _ground(None, key) short-circuits on how is None without reading the key — test_a_bundle_already_of_this_release_loses_nothing (L553-554) still yields one row with all contracts.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L312 string 'current' emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "('',) is still a unique 1-tuple distinct from every 6-tuple assessed key, so grouping is unchanged, and the sentinel's content is never surfaced (the report's \"release\":\"current\" comes from a separate literal in _ground at L320, which no test ties to this tuple).",
+    "confidence": "high"
+   },
+   {
+    "desc": "L313 element 4 dropped",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "Element 4 (from.capability_version = base = RELEASES[name]['probes'][kind][2]) is determined by key element 3 (release name) plus element 0 (probe, which fixes kind via the catalog's kind⇄probe_id bijection), so no two contracts can differ only in element 4; dropping it never merges groups and element 4 is never read by position — no test even constructs a case that could distinguish it (rests on the per-kind single-probe catalog invariant, worth human confirmation).",
+    "confidence": "medium"
+   },
+   {
+    "desc": "L313 element 5 dropped",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "Element 5 (to.capability_version = top = active[kind].capability_version) is read from the same entry object as element 0 (probe = active[kind].probe_id), so equal probe implies equal top; dropping element 5 cannot change the partition and it is never read by position (the release-split test at L952 holds top constant and splits on element 3), so no test detects it.",
+    "confidence": "medium"
+   }
+  ],
+  "summary": "All 4 survivors are equivalent-mutant candidates: _group's return is consumed only by _grounds (L336) as an opaque grouping key — only key[2] (subject_absence) is read by position, elements 4/5 are never read, and the tuple is never serialized. The L312 sentinel (\"current\",) is used purely to partition unassessed contracts (and _ground short-circuits on how is None, re-reading \"current\" from its own L320 literal), while elements 4 (base) and 5 (top) are functionally determined by the remaining key fields given the catalog's one-active-probe-per-kind / kind⇄probe_id bijection, so dropping either cannot change the grouping."
+ },
+ "aisef2/app/bundle_cli.py::with_commands": {
+  "n": 1,
+  "cats": {
+   "EQUIVALENT_CANDIDATE": 1
+  },
+  "survivors": [
+   {
+    "desc": "L388 dict entry 0 dropped",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "L388 opens two dict literals; the outer's entry 0 (`**report`) is killed (migrate CLI path does printed[\"candidate\"] in test_the_candidate_has_two_digests L480), so the survivor is the inner value dict's entry 0 (`**todo`), which is equivalent because todo = report[\"needs_owner_reapproval\"] is always the one-key dict {\"contracts\": reapprove} built by its sole producer migrate (L470) and that lone \"contracts\" key is immediately overwritten by the explicit `\"contracts\": rows` on L389, so removing `**todo` cannot alter the returned dict.",
+    "confidence": "high"
+   }
+  ],
+  "summary": "The single survivor \"L388 dict entry 0 dropped\" is the inner value-dict's `**todo` spread (the outer `**report` spread is killed by the migrate-CLI test that reads printed[\"candidate\"]). It is a clear equivalent mutant: `todo` is always migrate's one-key dict {\"contracts\": reapprove} (L470), whose only key is overwritten by the explicit `\"contracts\": rows` on the next line, so dropping `**todo` leaves the returned dict identical — the spread is redundant/dead source, not a behavioral path."
+ },
+ "aisef2/app/bundle_cli.py::seal": {
+  "n": 7,
+  "cats": {
+   "EQUIVALENT_CANDIDATE": 6,
+   "WEAK_ASSERT": 1
+  },
+  "survivors": [
+   {
+    "desc": "L553 tuple() -> list()",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "`approvals` after L553 is only iterated (L640 `for i, a in enumerate(approvals)`) and truthiness-tested (L554 `if approvals and ...`); a list and a tuple are indistinguishable for both, so the conversion type is unobservable.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L590 tuple() -> list()",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "`requirement_ids=tuple(c['requirement_ids'])` is handed to BehaviorContract.create, whose __post_init__ (contract.py L127-130) re-coerces with `tuple(self.requirement_ids)` and re-assigns before contract_hash is computed, so passing a list yields an identical contract and hash.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L627 tuple() -> list()",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "`tuple(cr['depends_on'])` feeds PlanObligation, whose __post_init__ (obligation.py L48-51) re-coerces `depends_on` to a tuple and re-assigns it, so a list argument produces an identical, equally-hashed obligation.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L634 tuple() -> list()",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "`obligations=tuple(obligations)` goes to Plan.create, whose __post_init__ (obligation.py L93-96) re-coerces `obligations` to a tuple before plan_hash is derived, so a list changes neither the stored field nor the plan hash.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L583 element 0 dropped",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "Dropping KeyError from `except (KeyError, TypeError, ValueError)` around `Requirement.create(**r)` is inert: that call raises only TypeError (bad/missing/duplicate kwargs or non-mapping `r`) or ContractError (a ValueError subclass, for type/hash failures) and never indexes a dict, so no reachable input produces a bare KeyError; no kill-test can distinguish the mutant.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L628 element 0 dropped",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "Dropping KeyError from the criterion/obligation `except` is inert: `_closed(cr, CRITERION_KEYS)` (L614) guarantees role/depends_on/why/id exist, `EXPECTED_AT_PARENT[role]` covers all three ObligationRole members (INTRODUCE/PRESERVE/VERIFY), and the block otherwise raises only ValueError/PlanError(ValueError)/TypeError, so no reachable KeyError exists for a test to exploit.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L567 string ')' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "test_v21_kills3_T02a.test_a_repository_with_no_commit_is_named_and_gives_git_own_reason (L449-459) drives exactly this `not a git repository with a commit (...)` error and inspects the message, but asserts only substrings — `stands_alone(message, str(empty))` and `assertIn(why.stderr.strip()[:200], message)` — so emptying the trailing literal ')' (a cosmetic missing close-paren, no control-flow effect) still satisfies both assertions.",
+    "confidence": "high"
+   }
+  ],
+  "summary": "Six of seven seal survivors are clear equivalent mutants: the four tuple()->list() swaps hit values that are either merely iterated (L553) or fed to kernel constructors (BehaviorContract/PlanObligation/Plan) whose __post_init__ re-coerces the field to a tuple before hashing, and the two KeyError-drops remove a dead except arm (no reachable input in those blocks raises a bare KeyError). The lone real finding is L567, a WEAK_ASSERT: a kill-test exercises that git-error message but only substring-checks it, missing the dropped closing parenthesis."
+ },
+ "aisef2/probe/process_effect.py::HARNESS/inside": {
+  "n": 1,
+  "cats": {
+   "EQUIVALENT_CANDIDATE": 1
+  },
+  "survivors": [
+   {
+    "desc": "HARNESS L67 And swapped",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "At module L553 `[spec.origin] if spec.origin and spec.has_location else ...`, swapping `and`->`or` is equivalent because every PathFinder-returned spec couples the operands (file module: origin=real path truthy AND has_location True; namespace pkg: origin=None falsy AND has_location False), so both operators pick the same branch; the pin test NamespacePackageIsInside (nsdir, both falsy) and all regular-module tests (both truthy) never hit the XOR case that would differ, and `inside` runs in the HARNESS subprocess against the real import system so no test can inject a crafted spec.",
+    "confidence": "high"
+   }
+  ],
+  "summary": "The single survivor (HARNESS L67 `and`->`or` in `inside(spec)`) is an equivalence candidate: for every spec the real import system's PathFinder can return, `spec.origin` is truthy iff `spec.has_location` is True, so the two operators always take the same branch. The function executes inside the HARNESS subprocess against the live import machinery, so no kill-test could ever construct the origin/has_location-disagreeing spec needed to kill it; human reproduction + independent review still required before marking equivalent."
+ },
+ "aisef2/probe/process_effect.py::HARNESS/main": {
+  "n": 6,
+  "cats": {
+   "EQUIVALENT_CANDIDATE": 6
+  },
+  "survivors": [
+   {
+    "desc": "HARNESS L285 dict entry 0 dropped",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "Entry 0 is \"instance\": MISSING in the state dict (base line 771); state[\"instance\"] is written once and never read anywhere in the harness (grep shows only the init and doc comments), so removing it changes nothing observable.",
+    "confidence": "high"
+   },
+   {
+    "desc": "HARNESS L285 dict entry 7 dropped",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "Entry 7 is \"i\": None; run() reassigns state[\"i\"] at the top of every loop iteration (line 729) before any read (reads at 626/708/746 are all post-assignment, and emit/files_now cannot raise Ended), so the dropped init value is never observed.",
+    "confidence": "high"
+   },
+   {
+    "desc": "HARNESS L285 dict entry 8 dropped",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "Entry 8 is \"fired\": []; run() sets state[\"fired\"] = [] at line 729 at the start of each iteration before the only reads (append at 628, bool() at 733), so dropping the initial [] has no observable effect even though trace[i][\"fired\"] is asserted by kill-tests.",
+    "confidence": "high"
+   },
+   {
+    "desc": "HARNESS L285 string 'instance' emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "Renames the never-read key \"instance\" to \"\" (holding MISSING); since state[\"instance\"] is read nowhere in the harness, the key name is immaterial and behavior is unchanged.",
+    "confidence": "high"
+   },
+   {
+    "desc": "HARNESS L286 string 'i' emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "Changes the init key \"i\" to \"\", but state[\"i\"] is recreated by the unconditional assignment at line 729 before any read, so the probe's facts/trace are identical.",
+    "confidence": "high"
+   },
+   {
+    "desc": "HARNESS L286 string 'fired' emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "Changes the init key \"fired\" to \"\", but state[\"fired\"] is reassigned to [] at line 729 before the append (628) and bool() read (733), leaving the observed trace[\"fired\"] values unchanged.",
+    "confidence": "high"
+   }
+  ],
+  "summary": "All six survivors are mutations of the HARNESS `main()` state-dict initializer (base line 771-772): the init of key `instance` (dead — never read anywhere in the harness) and of keys `i`/`fired` (unconditionally overwritten at the top of every run-loop iteration, line 729, before any read). Dropping these entries or blanking their key names produces identical observable facts/trace, so each is an EQUIVALENT_CANDIDATE despite the harness being fully exercised by the kill-tests (which assert only the per-iteration reassigned values, not the init). Human reproduction/review still required before finalizing equivalence."
+ },
+ "aisef2/app/bundle_cli.py::migrate": {
+  "n": 10,
+  "cats": {
+   "EQUIVALENT_CANDIDATE": 5,
+   "WEAK_ASSERT": 5
+  },
+  "survivors": [
+   {
+    "desc": "L432 tuple() -> list()",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "L432 passes obligations=tuple(obligations) into Plan.create; Plan.__post_init__ (aisef2/plan/obligation.py L93) does `tuple(self.obligations) if isinstance(... (list, tuple))`, normalizing a list and a tuple to the identical tuple before plan_hash is computed, so list() yields an identical Plan.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L447 element 0 dropped",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "The mutated tuple lives in `{(r[\"contract\"], r[\"requirement\"]) for r in unapproved(data)}`, whose iterable is provably empty whenever L447 is reached: any input contract not approved on a cited requirement already raised MigrationError at L418 (compile_spec->require_approved uses the identical predicate as unapproved()), so the comprehension body never executes and no test can reach it.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L447 element 1 dropped",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "Same dead sub-expression as element-0: `unapproved(data)` at L447 is guaranteed empty by the L416-L418 compile gate (require_approved raises for any unapproved contract before L447), so dropping the tuple's second element changes nothing that executes.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L449 string \"the candidate's unapproved contracts \" emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "The accounting-gate error is reached by test_b1gap2_bundle_cli_migrate.py::test_a_candidate_whose_lacks_are_not_the_withheld_is_refused (L57-62), but it only asserts the substring \"not what the withheld\" (which sits after this prefix on L449), so emptying the leading prefix leaves the assertion passing.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L450 string ' withheld of ' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "test_b1gap2 reaches this raise (L57-62) yet asserts only \"not what the withheld\" (the L449 fragment); the L450 clause \"... withheld of ...\" is never pinned, so emptying it survives.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L450 string ')' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "Same error path exercised by test_b1gap2 (L57-62); only \"not what the withheld\" is asserted, so dropping the trailing \")\" of the diagnostic message is not noticed.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L447 string 'contract' emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "`r[\"contract\"]`->`r[\"\"]` would KeyError, but only if the comprehension over unapproved(data) executes; that iterable is provably empty at L447 (L418 compile gate guarantees every input contract is fully approved, which is exactly unapproved(data)==[]), so the subscript never runs.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L447 string 'requirement' emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "Identical to the 'contract'-key case: `r[\"requirement\"]`->`r[\"\"]` sits in the `for r in unapproved(data)` comprehension whose iterable is guaranteed empty at L447 by the compile gate, so no KeyError and no observable change.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L418 string 'contract ' emptied",
+    "category": "WEAK_ASSERT",
+    "rationale": "The compile-error path is exercised by test_v21_kills3_T03b.py::ContractThatDoesNotCompile (L189-204, via approvals=[]), but its refusal() helper asserts the contract id, the phrase \"does not compile\", and the cause's text (L184-186) — none of which is the literal \"contract \" prefix that was emptied.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L449 sorted() -> list()",
+    "category": "WEAK_ASSERT",
+    "rationale": "The gate f-string `sorted(lacks ^ owed)[:5]` is evaluated when test_b1gap2 (L57-62) hits the raise, but there the symmetric difference is a single element (sorted==list) and the test asserts only \"not what the withheld\", so the message ordering the swap would change for multi-element diffs is never pinned.",
+    "confidence": "medium"
+   }
+  ],
+  "summary": "Of 10 survivors on bundle_cli.py::migrate, 5 are clear EQUIVALENT_CANDIDATEs: the L432 tuple()->list() swap is absorbed by Plan.__post_init__'s tuple-normalization, and all four L447 mutations live inside `{... for r in unapproved(data)}`, a comprehension whose iterable is provably empty whenever L447 is reached because migrate's L416-L418 compile gate (require_approved) already rejects any input with an unapproved contract — the exact condition under which unapproved(data) is non-empty. The other 5 are WEAK_ASSERTs on diagnostic error strings: the compile-error raise (L418) and the accounting-gate raise (L449-450) are both exercised by kill tests (T03b ContractThatDoesNotCompile and test_b1gap2), but those tests assert only coarse substrings (\"does not compile\", \"not what the withheld\") and never pin the emptied prefixes/clauses, the trailing paren, or the sorted-vs-list ordering. No PRODUCT_DEFECT: the dead L447 term is harmless belt-and-suspenders and the lacks==owed invariant remains correct."
+ },
+ "aisef2/probe/process_effect.py::_watch": {
+  "n": 7,
+  "cats": {
+   "EQUIVALENT_CANDIDATE": 2,
+   "REAL_GAP": 5
+  },
+  "survivors": [
+   {
+    "desc": "L975 string 'RESULT' emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "_await's tag only governs its early return; _watch discards the returned state and re-derives everything from seen (the full _protocol dict, independent of tag), so emptying \"RESULT\"->\"\" merely makes _await poll until the window/exit instead of returning when RESULT arrives — the Observation is unchanged (T19b ResultReadDecides still asserts OBSERVED), only latency regresses (human should weigh the lost early-return).",
+    "confidence": "medium"
+   },
+   {
+    "desc": "L976 string 'RESULT' emptied",
+    "category": "EQUIVALENT_CANDIDATE",
+    "rationale": "Turns the outer guard L976 `if \"RESULT\" not in seen` into `if \"\" not in seen` (always true), forcing a redundant ci._protocol re-read at L977 even when RESULT is already present; the marker file is append-only so the re-read still contains RESULT and the ORIGINAL L978 check re-detects it, yielding an identical Observation (no kill-test distinguishes the extra read).",
+    "confidence": "medium"
+   },
+   {
+    "desc": "L978 string 'RESULT' emptied",
+    "category": "REAL_GAP",
+    "rationale": "Turns the inner guard L978 `if \"RESULT\" not in seen` into always-true, so a RESULT that becomes visible only on the L977 read-to-end (§9.4 \"landed at the bound\") while run.members() is truthy is wrongly reported SUBJECT_DEADLINE/HARNESS_FAILED instead of the RESULT; no kill-test drives a marker file that newly surfaces RESULT on the re-read (FakeRange writes the whole file at once, per T19b's docstring; real-harness tests never hit that micro-race).",
+    "confidence": "high"
+   },
+   {
+    "desc": "L995 ObservationKind.OBSERVED->HARNESS_FAILED",
+    "category": "REAL_GAP",
+    "rationale": "The guard decides whether _overran runs; with the swap an OBSERVED RESULT that overran would read OBSERVED (not SUBJECT_DEADLINE) and a HARNESS_FAILED RESULT would newly get _overran applied, but neither diverges in any kill-test because every RESULT reaching L995 has in-window stamps (units._stamped 0.0/0.1) so _overran is always None — the present-RESULT overrun path is never exercised.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L995 ObservationKind.OBSERVED->UNSUPPORTED",
+    "category": "REAL_GAP",
+    "rationale": "_concluded never returns UNSUPPORTED, so the mutated guard is always False and _overran is never applied; this differs from the original only for a present OBSERVED RESULT that overran (or has missing/out-of-order stamps), and no kill-test supplies one — every stamped RESULT is in-window (0.1s <= window>=0.2), so SUBJECT_DEADLINE via L995 is uncovered.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L995 ObservationKind.OBSERVED->SUBJECT_DEADLINE",
+    "category": "REAL_GAP",
+    "rationale": "_concluded never returns SUBJECT_DEADLINE, so the mutated guard is always False and _overran is never applied; a present OBSERVED RESULT that overran the window would be misreported OBSERVED instead of SUBJECT_DEADLINE, but the overrun is tested only through the no-RESULT L981 branch, never through a present RESULT at L995, so the mutant survives.",
+    "confidence": "high"
+   },
+   {
+    "desc": "L995 ObservationKind.OBSERVED->NON_CONTROLLER_SIGNAL",
+    "category": "REAL_GAP",
+    "rationale": "For an OBSERVED RESULT the mutant skips _overran (an overrunning OBSERVED RESULT would read OBSERVED not SUBJECT_DEADLINE), and for a NON_CONTROLLER_SIGNAL RESULT it would newly apply _overran and could mask the signal behind SUBJECT_DEADLINE; neither diverges because every RESULT's stamps are in-window (units._stamped), leaving _overran None at L995 in all kill-tests.",
+    "confidence": "high"
+   }
+  ],
+  "summary": "The _watch RESULT/deadline integration at L995 is systematically under-tested: every kill-test that reaches L995 feeds a RESULT with in-window DISPATCHED/COMPLETED stamps (units._stamped: 0.0/0.1s), so _overran never returns a non-None SUBJECT_DEADLINE where a RESULT is present — the core PE8 behavior \"a present-but-overran (or missing-stamp) OBSERVED RESULT becomes SUBJECT_DEADLINE\" is only ever tested via the no-RESULT L981 path, leaving all four L995 enum swaps and the L978 §9.4 re-read branch as REAL_GAPs. The two L975/L976 'RESULT' emptyings are output-equivalent (tag only affects _await's early-return/discarded state; the L976 re-read of an append-only file is redundant and L978 original re-detects RESULT)."
+ }
+}

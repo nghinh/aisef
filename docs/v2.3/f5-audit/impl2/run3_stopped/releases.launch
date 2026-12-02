@@ -1,0 +1,10 @@
+HEAD 8f2fa8202d1b03c9611ae54ce4303ada9ff28e67
+START 1796047627 2026-11-30 21:07:07 spent_before=6438.2 cap_for_run=9761
+RUNNER_PID 4269
+<SCRATCH>/fsreck/impl2/remeasure2.sh: line 22:  4269 Terminated: 15          PATH="$GUARDED_PATH" PYTHONPATH="$IW" python3 -P validation/v2/mutation.py --run-affected ${ORDER:+--order "$ORDER"} $(echo "$TGTS" | tr ',' ' ') > "$LOG" 2>&1
+END 1796049461 2026-11-30 21:37:41 rc=143 wall_s=1834
+<SCRATCH>/fsreck/impl2/remeasure2.sh: line 25:  4272 Terminated: 15          ( sleep "$CAP"; if kill -0 $PID 2> /dev/null; then
+    echo "BUDGET_EXHAUSTED at $CAP s — stopping the runner"; kill -TERM $PID; sleep 20; kill -KILL $PID 2> /dev/null;
+fi )
+leftover aisef-mut processes: 0
+REMEASURE2_DONE

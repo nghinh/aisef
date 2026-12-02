@@ -1,0 +1,967 @@
+diff --git a/.github/workflows/tests.yml b/.github/workflows/tests.yml
+index b76cf510..ea146028 100644
+--- a/.github/workflows/tests.yml
++++ b/.github/workflows/tests.yml
+@@ -102,9 +102,20 @@ jobs:
+       - uses: actions/setup-python@v5
+         with:
+           python-version: "3.12"
++      # OPTION A (prototype; needs the owner's ledger entry AISEF_V2_3_0_MUTATION_QUALIFICATION_POLICY): ONLY the exact
++      # `v2.3.0` tag runs the SAME suite through release_qualify.py — every raw FAIL is printed, and the one failure it
++      # may explain is RoundV23.test_MUTATION_historical's phase subTests, only while the committed target-level
++      # mutation policy is what the tree derives (validation/qualification/mutation_policy.py; fails closed without
++      # the owner's entry). Every other ref runs the raw discover, unchanged.
+       - name: sealing suite (record-currency tier, AISEF_SEALING=1)
+         shell: bash
+-        run: AISEF_SEALING=1 python -P validation/v2/owned_run.py -- python -m unittest discover -s tests -q
++        run: |
++          set -eu
++          if [ "${GITHUB_REF_TYPE:-}" = "tag" ] && [ "${GITHUB_REF_NAME:-}" = "v2.3.0" ]; then
++            AISEF_SEALING=1 python -P validation/v2/owned_run.py -- python -P validation/qualification/release_qualify.py --version 2.3.0
++          else
++            AISEF_SEALING=1 python -P validation/v2/owned_run.py -- python -m unittest discover -s tests -q
++          fi
+ 
+   # Cổng lint — bật 2026-09-12. Tập rule ở `[tool.ruff.lint]` của pyproject là
+   # cổng chứ không phải sở thích: F (pyflakes), B (bugbear), E9. Lượt bật đã bắt
+diff --git a/tests/v23/test_v23_mutation_policy.py b/tests/v23/test_v23_mutation_policy.py
+new file mode 100644
+index 00000000..98acb70a
+--- /dev/null
++++ b/tests/v23/test_v23_mutation_policy.py
+@@ -0,0 +1,486 @@
++"""OPTION A prototype — the v2.3.0 target-level mutation qualification policy fails closed (always run).
++
++validation/qualification/mutation_policy.py on a toy repository with a three-target registry: a transition successor
++measured only in round v2.3 (MEASURED_V23), a legacy target current under the v2.2 rule (CURRENT_V22_RULE) and a stale
++one (EXCEPTION). The positive case holds only with a committed policy, the owner's ruling entry pinning its sha256 and
++quoting its own ruling digest, and an authority on every exception; every doctored tree below is RED for its own named
++reason — the seven successor cut-over controls (docs/v2.3/PROPOSAL-V23-SUCCESSOR-CUTOVER-001.md), forged or rewritten
++evidence, edits after signing, and the policy's own. release_qualify lets the policy explain one sealing failure of the
++genuine bound method, and nothing else; on this tree, with no owner entry, the gate is RED.
++"""
++
++from __future__ import annotations
++
++import contextlib
++import copy
++import hashlib
++import io
++import json
++import os
++import pathlib
++import re
++import subprocess
++import sys
++import tempfile
++import types
++import unittest
++from unittest import mock
++
++ROOT = pathlib.Path(__file__).resolve().parents[2]
++if str(ROOT) not in sys.path:
++    sys.path.insert(0, str(ROOT))
++
++from tests.v2 import sealing_gate  # noqa: E402
++from tests.v23 import test_v23_b1_admissibility as b1  # noqa: E402  (its well-formed runner-2 entry, reused)
++from tests.v23 import test_v23_rounds as R  # noqa: E402
++from validation.qualification import mutation_policy as mp  # noqa: E402
++from validation.qualification import release_qualify as rq  # noqa: E402
++from validation.v2 import mutation as m  # noqa: E402
++from validation.v23 import ledger_digest as LD  # noqa: E402
++
++KILL = "tests/v2/p0/test_kill.py"
++T_NEW = "aisef2/journal/transitions.py::f"   # the successor: no historical entry, one round-v2.3 entry
++T_OLD, T_BAD, GONE = "pkg/old.py::g", "pkg/bad.py::h", "pkg/gone.py::_GONE"
++P3 = "rec/P3.json"
++REG = {T_NEW: [KILL], T_OLD: [KILL], T_BAD: [KILL]}
++SUB = f"{mp.BOUND_TEST} [P3]"
++
++
++def _git(root: pathlib.Path, *a: str) -> str:
++    return subprocess.run(["git", "-C", str(root), "-c", "user.email=t@t", "-c", "user.name=t", *a],
++                          capture_output=True, encoding="utf-8", check=True).stdout.strip()
++
++
++def _put(root: pathlib.Path, rel: str, text: str) -> None:
++    (root / rel).parent.mkdir(parents=True, exist_ok=True)
++    (root / rel).write_text(text, encoding="utf-8")
++
++
++def _sha(root: pathlib.Path, rel: str) -> str:
++    return hashlib.sha256((root / rel).read_bytes()).hexdigest()
++
++
++def _entry(root: pathlib.Path, target: str, head: str, dirty: bool) -> dict:
++    """A well-formed, admissible runner-2 round entry for `target` (test_v23_b1_admissibility's builder, reused), with
++    the generator's own mutant and the runner digest of the commit it names, as the real runner records them."""
++    c = b1.DirtyIdentityAdmissibility
++    e = c._entry(types.SimpleNamespace(SRC=target.split("::")[0], TGT=target, KILL=KILL, HDR=c.HDR), root, head, dirty)
++    rel, func = target.split("::")
++    ((desc, _),) = m.mutants((root / rel).read_text(encoding="utf-8"), func, {})
++    e["results"][0]["mutant"] = desc
++    e["identity"]["slice"]["func"] = func
++    e["identity"]["env"]["runner_sha256"] = _sha(root, mp.RUNNER_REL)
++    return e
++
++
++def _legacy(root: pathlib.Path, target: str, sha: str | None = None) -> dict:
++    src = (root / target.split("::")[0]).read_text(encoding="utf-8")
++    return {"target": target, "kill_tests": [KILL], "source_sha256": sha or m.source_digest(src), "mutants": 1,
++            "killed": 1, "survivors": []}
++
++
++class Policy(unittest.TestCase):
++    def setUp(self):
++        p = mock.patch.multiple(m, RECORDS={"P3": P3}, PHASE_TARGETS={"P3": REG}, TARGETS=dict(REG), V23_NEW_TARGETS={},
++                                V23_KILL_APPEND={}, V23_RETIRED={GONE: T_NEW}, SUPERSEDED={}, V21_RETIRED=())
++        p.start()
++        self.addCleanup(p.stop)
++        g = mock.patch.object(mp.REG, "check", lambda root: [])   # no v2.2.0 tag here; its own test is below
++        g.start()
++        self.addCleanup(g.stop)
++        self.root = root = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory(prefix="aisef-v23-policy-")))
++        _git(root, "init", "-q")
++        for rel, text in ((T_NEW, "def f():\n    return 1\n"), (T_OLD, "def g():\n    return 1\n"),
++                          (T_BAD, "def h():\n    return 1\n"), (GONE, "X = 1\n"), (KILL, "def test_kill():\n    pass\n"),
++                          (mp.RUNNER_REL, "# the runner\n")):
++            _put(root, rel.split("::")[0], text)
++        _put(root, P3, json.dumps({"targets": [_legacy(root, T_OLD), _legacy(root, T_BAD, "0" * 64),
++                                               _legacy(root, GONE)]}))
++        self.commit()
++        self.entry = _entry(root, T_NEW, _git(root, "rev-parse", "HEAD"), False)
++        self.record([self.entry])
++        self.commit()
++        rows, orphans = mp.derive(root)
++        self.assertEqual(({t: r["class"] for t, r in rows.items()}, orphans, rows[T_NEW]["check"]),
++                         ({T_NEW: "MEASURED_V23", T_OLD: "CURRENT_V22_RULE", T_BAD: "EXCEPTION"}, [],
++                          [f"{T_NEW} has no mutation result"]))   # the raw gate line stays, named in the row
++        self.doc = json.loads(mp.render(rows, root))
++        self.doc["targets"][T_BAD]["authority"] = mp.LEDGER_ID
++        self.pin()
++
++    def record(self, entries: list) -> None:
++        _put(self.root, m.V23_REL, json.dumps({"record": "r", "entries": entries}))
++
++    def commit(self, amend: bool = False) -> None:
++        _git(self.root, "add", "-A")
++        _git(self.root, "commit", "-qm", "c", *(["--amend"] if amend else []))
++
++    def owner(self, authority: str = "approved", **decision) -> dict:
++        """The owner's ruling entry for the policy as written now: its authority quotes the canonical ruling digest."""
++        text = json.dumps(self.doc, indent=1) + "\n"
++        d = {"VERSION": mp.VERSION, "POLICY_SHA256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
++             "CLASS_COUNTS": mp.counts(self.doc["targets"]), **decision}
++        e = {"seq": 15, "id": mp.LEDGER_ID, "decision": d, "subject_to": [], "cost": None}
++        return dict(e, approver="human:owner", authority=f"{authority} {LD.digest(e)}")
++
++    def ledger(self, entries: list) -> None:
++        _put(self.root, mp.LEDGER_REL, json.dumps({"entries": entries}))
++
++    def pin(self, entries: list | None = None, amend: bool = False, **decision) -> None:
++        """Write the policy, then the owner entry that pins its bytes and the class counts, and commit both."""
++        _put(self.root, mp.POLICY_REL, json.dumps(self.doc, indent=1) + "\n")
++        self.ledger([self.owner(**decision)] if entries is None else entries)
++        self.commit(amend)
++
++    def red(self, *needles: str) -> list[str]:
++        got = mp.problems(self.root)
++        for n in needles:
++            self.assertTrue(any(n in p for p in got), f"{n!r} not in {got}")
++        return got
++
++    def drifted(self, target: str, was: str, now: str = "EXCEPTION") -> str:
++        return f"{target}: the policy row is not what the tree derives (class {was}, the tree derives {now}"
++
++    # ---- the positive case, and what it stands on -------------------------------------------------------------
++    def test_a_committed_policy_the_owner_pinned_and_the_tree_derives_holds(self):
++        self.assertEqual(mp.problems(self.root), [])
++        self.assertEqual(mp.counts(self.doc["targets"]), {"MEASURED_V23": 1, "CURRENT_V22_RULE": 1, "EXCEPTION": 1})
++        self.assertIn(f"{T_NEW} has no mutation result", m.check(self.root))   # check() itself is untouched: still RED
++
++    def test_any_other_version_is_refused(self):
++        for v in ("2.3.1", "2.2.0", "2.3.0.dev0", ""):
++            self.assertEqual(mp.problems(self.root, v), [f"the mutation qualification policy serves 2.3.0 only, never {v}"])
++
++    def test_a_derived_policy_is_red_until_the_owner_fills_every_exception(self):
++        self.doc = json.loads(mp.render(mp.derive(self.root)[0], self.root))
++        self.assertIsNone(self.doc["targets"][T_BAD]["authority"])
++        self.pin(amend=True)
++        self.assertEqual(mp.problems(self.root), [f"{T_BAD}: EXCEPTION without the owner authority {mp.LEDGER_ID} (found None)"])
++
++    def test_the_policy_file_is_pinned_by_the_owners_digest_and_must_be_committed(self):
++        _put(self.root, mp.POLICY_REL, json.dumps(self.doc, indent=1) + "\n\n")
++        self.assertIn("missing, uncommitted or unreadable", self.red()[0])
++        self.commit()
++        self.red(f"is not the digest {mp.LEDGER_ID} pins")
++        (self.root / mp.POLICY_REL).write_bytes(b"")
++        self.commit()
++        self.assertEqual(len(self.red("missing, uncommitted or unreadable")), 1)
++
++    def test_the_ledger_entry_must_be_the_owners_single_ruling_quoting_its_digest_for_this_version_and_counts(self):
++        good = self.owner()
++        for name, kw, needle in (
++                ("none", {"entries": []}, "no single committed owner entry"),
++                ("agent", {"entries": [dict(good, approver="agent")]}, "no single committed owner entry"),
++                ("twice", {"entries": [good, dict(good, seq=16)]}, "no single committed owner entry"),
++                ("not a ruling entry", {"entries": [{k: v for k, v in good.items() if k != "cost"}]}, "is not a ruling entry"),
++                ("placeholder", {"entries": [dict(good, authority="<owner>")]}, "does not quote its ruling digest"),
++                ("a draft's placeholder, even quoting the digest",
++                 {"entries": [dict(good, authority=f"<the owner's words, quoting {LD.digest(good)}>")]}, "a placeholder"),
++                ("any words (L5)", {"entries": [dict(good, authority="x")]}, "does not quote its ruling digest"),
++                ("version", {"VERSION": "2.3.1"}, "rules version '2.3.1', not 2.3.0"),
++                ("counts", {"CLASS_COUNTS": {"MEASURED_V23": 3, "CURRENT_V22_RULE": 0, "EXCEPTION": 0}}, "states class counts")):
++            with self.subTest(name):
++                self.pin(amend=True, **kw)
++                self.red(needle)
++        _put(self.root, mp.LEDGER_REL, json.dumps({"entries": [good]})[:-1] + ', "entries": []}')   # L3: a 2nd key
++        self.commit(amend=True)
++        self.red("is unreadable or", "duplicate JSON key 'entries'")
++        _put(self.root, mp.LEDGER_REL, "{}")   # an uncommitted ledger authorizes nothing
++        self.red(f"{mp.LEDGER_REL} is not its committed bytes")
++
++    def test_the_owner_entry_is_never_rewritten_or_removed_once_committed(self):
++        self.pin(entries=[self.owner("approved, edited in place")])   # L2: same id, same pin, other bytes
++        self.red(f"ledger append-only rule (HEAD vs {_git(self.root, 'rev-parse', 'HEAD~1')[:12]}, where {mp.LEDGER_ID} "
++                 "was first committed)")
++        self.pin(entries=[])
++        self.pin(authority="approved again")   # removed, then committed again as new
++        self.red("a protected entry changed")
++
++    def test_a_target_missing_from_or_extra_in_the_policy_is_named(self):
++        with mock.patch.dict(m.TARGETS, {"pkg/old.py::new": [KILL]}):
++            self.red("pkg/old.py::new: a live target the policy does not list")
++        with mock.patch.dict(m.TARGETS, clear=True, values={T_NEW: [KILL], T_BAD: [KILL]}):
++            self.red(f"{T_OLD}: listed in the policy but not a live target")
++
++    def test_a_class_or_a_reason_that_is_no_longer_the_live_one_is_named(self):
++        self.doc["targets"][T_BAD]["class"] = "CURRENT_V22_RULE"   # an exception relabelled as current
++        self.doc.update(version="2.3.1", counts=mp.counts(self.doc["targets"]))
++        self.pin(amend=True)
++        self.red(f"{T_BAD}: the policy row is not what the tree derives (class CURRENT_V22_RULE, the tree derives EXCEPTION",
++                 f"{mp.POLICY_REL} states class counts", f"{mp.POLICY_REL} is for version '2.3.1', not 2.3.0")
++        _put(self.root, T_OLD.split("::")[0], "def g():\n    return 2\n")   # a current target's module moved
++        self.commit()
++        self.red(self.drifted(T_OLD, "CURRENT_V22_RULE"))
++
++    def test_a_raw_check_line_the_round_entry_does_not_explain_is_an_exception(self):
++        with mock.patch.object(m, "check", lambda root: [f"{T_NEW} belongs to P4, not P3"]):
++            self.red(self.drifted(T_NEW, "MEASURED_V23"), "belongs to P4, not P3")
++
++    def test_an_exception_whose_live_failure_signature_differs_is_named(self):
++        bad = dict(_legacy(self.root, T_BAD, "0" * 64), survivors=["L2 x"])   # the same target now also fails differently
++        _put(self.root, P3, json.dumps({"targets": [_legacy(self.root, T_OLD), bad, _legacy(self.root, GONE)]}))
++        self.commit()
++        self.assertIn(f"{T_BAD}: unaudited survivor 'L2 x'", mp.derive(self.root)[0][T_BAD]["check"])
++        self.red(f"{T_BAD}: the policy row is not what the tree derives (its recorded evidence or reason lines are not")
++
++    def test_an_inadmissible_round_entry_refuses_the_v22_rule_even_where_check_stays_silent(self):
++        self.record([self.entry, _entry(self.root, T_OLD, self.entry["identity"]["measured_on"], True)])
++        self.commit()
++        self.assertFalse([p for p in m.check(self.root) if p.startswith(T_OLD)])   # the v2.2 rule alone says nothing
++        self.red(self.drifted(T_OLD, "CURRENT_V22_RULE"), "measured on a dirty tree")
++
++    def test_has_no_mutation_result_is_accepted_for_a_registered_successor_only(self):
++        e = _entry(self.root, T_OLD, self.entry["identity"]["measured_on"], False)   # F10: the history entry is gone
++        _put(self.root, P3, json.dumps({"targets": [_legacy(self.root, T_BAD, "0" * 64), _legacy(self.root, GONE)]}))
++        self.record([self.entry, e])
++        self.commit()
++        row = mp.derive(self.root)[0][T_OLD]
++        self.assertEqual((row["class"], row["check"], row["round_problems"]),
++                         ("EXCEPTION", [f"{T_OLD} has no mutation result"], []))
++
++    # ---- the seven successor cut-over controls: each stays RED ------------------------------------------------
++    def test_control_1_a_missing_successor_entry(self):
++        self.record([])
++        self.commit()
++        self.red(self.drifted(T_NEW, "MEASURED_V23"))
++
++    def test_control_2_an_uncommitted_successor_entry(self):
++        self.record([self.entry, dict(self.entry, killed=1)])
++        self.red(self.drifted(T_NEW, "MEASURED_V23"), "UNRESOLVED (I7)", f"uncommitted evidence: {m.V23_REL}")
++
++    def test_control_3_a_dirty_entry(self):
++        for dirty in (True, None):
++            with self.subTest(dirty=dirty):
++                e = copy.deepcopy(self.entry)
++                e["identity"]["dirty"] = dirty
++                if dirty is None:
++                    del e["identity"]["dirty"]
++                self.record([self.entry, e])
++                self.commit()
++                self.red(self.drifted(T_NEW, "MEASURED_V23"), "dirty")
++
++    def test_control_4_inadmissible_or_malformed_provenance(self):
++        def no_runner(e):
++            del e["identity"]["env"]["runner_sha256"]
++
++        def no_identity(e):
++            del e["identity"]
++
++        def bad_t0(e):
++            e["t0"][0]["outcome"] = "FAIL"
++
++        def malformed(e):
++            e["results"] = "x"
++
++        def other_kill_set(e):
++            e["kill_tests"] = [KILL, KILL]
++
++        def fabricated_runner(e):   # C4f: present, well-formed, not the runner at measured_on
++            e["identity"]["env"]["runner_sha256"] = "f" * 64
++
++        def no_such_commit(e):
++            e["identity"]["measured_on"] = "e" * 40
++
++        def edited_mutant_list(e):   # F6: a consistent hand edit of the committed results
++            e["results"][0]["mutant"] = "L2 x"
++
++        orphan = _git(self.root, "commit-tree", "HEAD^{tree}", "-m", "same bytes, not in HEAD's history")
++
++        def not_an_ancestor(e):
++            e["identity"]["measured_on"] = orphan
++        for doctor, needle in ((no_runner, "identity.env.runner_sha256 is missing"), (no_identity, "no measurement identity"),
++                               (bad_t0, "T0 missing or not all PASS"), (malformed, "malformed round entry"),
++                               (other_kill_set, "not the declared kill set"),
++                               (fabricated_runner, "identity.env.runner_sha256 is not validation/v2/mutation.py"),
++                               (no_such_commit, f"at measured_on {'e' * 40!r}"),
++                               (edited_mutant_list, "mutants are not the generator's 1 for the live source"),
++                               (not_an_ancestor, f"at measured_on {orphan!r}, an ancestor of HEAD")):
++            with self.subTest(doctor.__name__):
++                e = copy.deepcopy(self.entry)
++                doctor(e)
++                self.record([self.entry, e])
++                self.commit()
++                self.red(self.drifted(T_NEW, "MEASURED_V23"), needle)
++        self.record([self.entry])
++        _put(self.root, KILL, "def test_kill():\n    assert True\n")   # the kill-file bytes moved after the measurement
++        self.commit()
++        self.red(self.drifted(T_NEW, "MEASURED_V23"), f"identity.kill_files[{KILL}] no longer matches the tree")
++
++    def test_control_5_an_unaudited_survivor_on_a_successor(self):
++        e = copy.deepcopy(self.entry)
++        r = e["results"][0]
++        r.update({"class": "SURVIVED", "killed": False, "files": [dict(r["files"][1], role=None)]})
++        del r["killed_by"], r["files"][0]["role"]
++        e.update(killed=0, survivors=[r["mutant"]])
++        self.record([self.entry, e])
++        self.commit()
++        self.red(self.drifted(T_NEW, "MEASURED_V23"), f"{T_NEW}: unaudited survivor")
++
++    def test_control_6_a_resurrected_retired_symbol(self):
++        _put(self.root, GONE.split("::")[0], "_GONE = 1\n")
++        self.commit()
++        self.red(f"check() line no live target owns: v2.3 retirement: {GONE} is a resurrected legacy symbol")
++
++    def test_control_7_the_v22_replay_and_its_pins_are_untouched(self):
++        self.assertTrue(sealing_gate.V23_PINS_HOLD)   # the 11 v2.2 tests + Q0 stay replayed at v2.2.0, byte-identical
++        self.assertEqual(mp.BOUND_SUBTESTS, tuple(R.V22_HISTORICAL))   # exactly the phases the pinned test reads
++
++    # ---- forged or rewritten evidence, and edits after signing ------------------------------------------------
++    def test_an_entry_copied_from_another_target_is_not_its_measurement(self):
++        e = copy.deepcopy(self.entry)   # F1: relabelled and made consistent, but the slice is another function's
++        src = T_OLD.split("::")[0]
++        e.update(target=T_OLD, source_sha256=m.source_digest((self.root / src).read_text(encoding="utf-8")))
++        e["identity"].update(closure={src: b1._lf(self.root, src)}, enum_modules={src: b1._lf(self.root, src)})
++        self.record([self.entry, e])
++        self.commit()
++        self.assertEqual(m.v23_admissible(e, self.root), [])   # the shared rule alone would count it
++        self.red(self.drifted(T_OLD, "CURRENT_V22_RULE"), f"{T_OLD}: the round entry's mutants are not the generator's")
++
++    def test_committed_round_evidence_is_append_only_across_history(self):
++        audit = {"target": T_NEW, "index": 0, "mutant": "L2 returns None", "class": "AUDITED", "group": "g",
++                 "grounds": "real", "source_sha256": "0" * 64, "consumers_checked": ["c"], "exceptions_checked": ["e"]}
++        self.record([self.entry, self.entry])
++        _put(self.root, m.V23_AUDITS_REL, json.dumps({"record": "a", "entries": [audit]}))
++        self.commit()
++        for name, doctor, rel in (("F7 rewrite", lambda es: es[0].update(killed=0), m.V23_REL),
++                                  ("F7b delete", lambda es: es.pop(0), m.V23_REL),
++                                  ("F8 audit content", lambda es: es[0].update(grounds="replaced", **{"class": "EQUIVALENT"}),
++                                   m.V23_AUDITS_REL)):
++            with self.subTest(name):
++                doc = json.loads((self.root / rel).read_text(encoding="utf-8"))
++                doctor(doc["entries"])
++                _put(self.root, rel, json.dumps(doc))
++                self.commit()
++                self.red(f"{rel}: an entry committed at")
++                _git(self.root, "reset", "-q", "--hard", "HEAD~1")
++        with self.subTest("F7 rewrite, history cut by a grafts file"):
++            doc = json.loads((self.root / m.V23_REL).read_text(encoding="utf-8"))
++            doc["entries"][0].update(killed=0)
++            _put(self.root, m.V23_REL, json.dumps(doc))
++            self.commit()
++            _put(self.root, ".git/info/grafts", _git(self.root, "rev-parse", "HEAD") + "\n")   # HEAD made a root
++            self.red(f"{m.V23_REL}: an entry committed at")
++
++    def test_any_byte_a_verdict_reads_that_moves_after_signing_is_red(self):
++        _put(self.root, KILL, "def test_kill():\n    pass\n\n\ndef test_more():\n    pass\n")   # F11-like
++        self.commit()
++        self.red("tests/v2: moved since the policy was derived")
++        _git(self.root, "reset", "-q", "--hard", "HEAD~1")
++        _put(self.root, m.V23_AUDITS_REL, json.dumps({"record": "a", "entries": []}))   # F5a: an inert evidence edit
++        self.commit()
++        self.assertEqual(self.red(), [f"{m.V23_AUDITS_REL}: moved since the policy was derived (None -> "
++                                      f"{_git(self.root, 'rev-parse', 'HEAD:' + m.V23_AUDITS_REL)})"])
++
++    def test_uncommitted_evidence_bytes_are_red_whatever_git_status_says(self):
++        p = self.root / P3
++        p.write_bytes(p.read_bytes() + b"\n")   # W2: a phase record, no live entry changed
++        self.assertEqual(self.red(), [f"uncommitted evidence: {P3}"])
++        _git(self.root, "update-index", "--assume-unchanged", P3)   # L4/D1: hidden from status, or status broken
++        self.assertEqual(self.red(), [f"uncommitted evidence: {P3}"])
++        with mock.patch.dict(os.environ, {"GIT_INDEX_FILE": str(self.root / "corrupt.index")}):
++            (self.root / "corrupt.index").write_bytes(b"not an index")
++            self.assertEqual(self.red(), [f"uncommitted evidence: {P3}"])
++
++    def test_replace_refs_or_a_shallow_clone_fail_closed(self):
++        _git(self.root, "replace", _git(self.root, "rev-parse", f"HEAD:{P3}"), _git(self.root, "rev-parse", f"HEAD:{KILL}"))
++        self.assertEqual(len(self.red("git replace refs")), 1)
++        _git(self.root, "replace", "-d", _git(self.root, "rev-parse", f"HEAD:{P3}"))
++        shallow = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory(prefix="aisef-v23-policy-shallow-")))
++        _git(shallow, "clone", "-q", "--depth", "1", self.root.as_uri(), "c")
++        self.assertEqual(len(mp.problems(shallow / "c")), 1)
++        self.assertIn("a shallow clone", mp.problems(shallow / "c")[0])
++
++    def test_the_released_evidence_guard_is_part_of_the_policy(self):
++        with mock.patch.object(mp.REG, "check", lambda root: ["committed mutation of released evidence: x"]):
++            self.assertEqual(self.red(), ["released evidence guard: committed mutation of released evidence: x"])
++
++        def broken(root):
++            raise subprocess.CalledProcessError(128, ["git", "ls-files"])
++        with mock.patch.object(mp.REG, "check", broken):   # D1 on the real tree: a corrupt index breaks the guard's git
++            self.assertEqual(len(self.red("released evidence guard could not run (fail closed)")), 1)
++
++
++class Decide(unittest.TestCase):
++    """release_qualify: the policy explains the bound test's phase subTests, only for 2.3.0, only while it holds."""
++
++    def q(self, failing, policy, version="2.3.0", unbound=frozenset()):
++        return rq.decide(version, set(failing), {}, "linux", [], [], set(), policy, unbound)
++
++    def test_the_bound_subtests_are_explained_only_while_the_policy_holds(self):
++        d = self.q({SUB, f"{mp.BOUND_TEST} [C2-P10]"}, [])
++        self.assertEqual((d["qualification"], d["excepted_and_observed"], d["exceptions"][0]["category"], d["raw_fail_count"]),
++                         ("PASS", [mp.BOUND_TEST], "mutation-policy", 2))   # the raw verdict is kept, both subTests
++        d = self.q({SUB}, ["x: EXCEPTION without the owner authority"])
++        self.assertEqual((d["qualification"], d["unexpected"]), ("FAIL", [mp.BOUND_TEST]))
++        self.assertIn("mutation policy: x: EXCEPTION without the owner authority", d["problems"])
++
++    def test_nothing_else_is_ever_explained(self):
++        for name, d in (("no policy consulted", self.q({SUB}, None)),
++                        ("another version", self.q({SUB}, [], version="2.3.1")),
++                        ("the method itself failed", self.q({SUB, mp.BOUND_TEST}, [])),
++                        ("an unknown subTest", self.q({f"{mp.BOUND_TEST} [V2.1]"}, [])),
++                        ("an error or an impostor, not the method's own assertion failure", self.q({SUB}, [], unbound={SUB})),
++                        ("another sealing test", self.q({SUB, "v23.test_v23_q0_round.Q0RoundV23.test_x"}, []))):
++            with self.subTest(name):
++                self.assertEqual(d["qualification"], "FAIL")
++        self.assertEqual(self.q({"v23.test_v23_q0_round.Q0RoundV23.test_x", SUB}, [])["unexpected"],
++                         ["v23.test_v23_q0_round.Q0RoundV23.test_x"])
++
++    def test_only_the_genuine_bound_method_is_bound_never_a_test_that_claims_its_id(self):
++        class Impostor(unittest.TestCase):
++            def id(self):
++                return SUB
++
++            def runTest(self):
++                self.fail("a product assertion")
++        res = unittest.TextTestRunner(stream=io.StringIO(), resultclass=rq.Result).run(Impostor())
++        self.assertEqual((len(res.failures), res.unbound), (1, {SUB}))
++        with mock.patch.object(unittest.TestLoader, "discover", lambda self, start: unittest.TestSuite([Impostor()])), \
++                contextlib.redirect_stderr(io.StringIO()):
++            self.assertEqual(rq.run_suite(), ({SUB}, set(), {SUB}))   # what main() hands decide()
++        with mock.patch.object(mp, "BOUND_TEST", f"{R.__name__}.RoundV23.test_MUTATION_historical"):
++            case = R.RoundV23("test_MUTATION_historical")   # the class discovered from its own module
++            res = rq.Result(unittest.runner._WritelnDecorator(io.StringIO()), True, 1)
++            for exc in (AssertionError, KeyError):
++                try:
++                    raise exc("x")
++                except exc:
++                    res.addSubTest(case, unittest.case._SubTest(case, "P3", {}), sys.exc_info())
++            self.assertEqual((len(res.failures), len(res.errors), res.unbound), (1, 1, {f"{case.id()} [P3]"}))
++
++    def test_main_reads_the_policy_after_the_suite_and_the_sealing_tier_honours_no_marker(self):
++        for sealing, policy, code, calls in (("1", [], 0, ["suite", "policy"]), ("1", ["p"], 1, ["suite", "policy"]),
++                                             ("", [], 0, ["markers", "suite", "policy"])):
++            got, out = [], io.StringIO()
++            with mock.patch.object(rq, "run_suite", lambda got=got: got.append("suite") or ({SUB}, set(), set())), \
++                    mock.patch.object(rq.test_markers, "collect", lambda root, got=got: got.append("markers") or ([], [])), \
++                    mock.patch.object(mp, "problems", lambda root, version, policy=policy, got=got: got.append("policy") or policy), \
++                    mock.patch.dict(os.environ, {"AISEF_SEALING": sealing}), contextlib.redirect_stdout(out):
++                self.assertEqual(rq.main(["--version", "2.3.0"]), code)
++            self.assertEqual(got, calls)
++            self.assertIn(f"  FAIL  {SUB}\n", out.getvalue())   # the raw verdict, named, whatever is decided
++            self.assertIn("  EXCEPTED  " + mp.BOUND_TEST if not policy else "  BLOCKER  mutation policy: p", out.getvalue())
++
++
++class ThisTree(unittest.TestCase):
++    def test_without_the_owners_committed_policy_the_gate_is_red(self):
++        if (ROOT / mp.POLICY_REL).is_file():
++            self.skipTest("the owner's policy is committed: the v2.3.0 tag's sealing run decides it")
++        got = mp.problems(ROOT)   # the owner's act; until then the prototype fails closed
++        self.assertEqual(len(got), 1)
++        self.assertIn(f"{mp.POLICY_REL} is missing, uncommitted or unreadable (fail closed)", got[0])
++
++    def test_only_the_v2_3_0_tag_runs_the_sealing_suite_through_the_policy(self):
++        text = (ROOT / ".github/workflows/tests.yml").read_text(encoding="utf-8")
++        job = re.search(r"\n  sealing:\n(.*?)(?=\n  [A-Za-z_][\w-]*:|\Z)", text, re.S).group(1)
++        code = [ln.strip() for ln in job.split("\n") if not ln.lstrip().startswith("#")]
++        i = code.index('if [ "${GITHUB_REF_TYPE:-}" = "tag" ] && [ "${GITHUB_REF_NAME:-}" = "v2.3.0" ]; then')
++        self.assertEqual(code[i + 1:i + 5], [
++            "AISEF_SEALING=1 python -P validation/v2/owned_run.py -- python -P validation/qualification/release_qualify.py --version 2.3.0",
++            "else",
++            "AISEF_SEALING=1 python -P validation/v2/owned_run.py -- python -m unittest discover -s tests -q",
++            "fi"])
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/validation/qualification/mutation_policy.py b/validation/qualification/mutation_policy.py
+new file mode 100644
+index 00000000..2f271f25
+--- /dev/null
++++ b/validation/qualification/mutation_policy.py
+@@ -0,0 +1,293 @@
++"""v2.3.0 release qualification, mutation leg: a target-level evidence policy (OPTION A — prototype, not merged).
++
++    python3 -P validation/qualification/mutation_policy.py --derive            # the policy this tree derives (stdout)
++    python3 -P validation/qualification/mutation_policy.py --check [--version X.Y.Z]   # exit 1 on any problem
++
++No gate is switched off and no rule is re-implemented: `mutation.check()` runs unchanged and every line it prints is
++kept (`check` in each row). The policy is a committed record that names EVERY live mutation target with exactly one
++class, and this module re-derives all of it from the tree at gate time:
++
++  MEASURED_V23      the newest round-v2.3 entry is committed at HEAD and `v23_admissible == []` (clean identity, closure /
++                    kill-file / enum bytes current, T0 green, every mutant KILLED or its survivor audited), it ran the
++                    declared kill set, its mutants are exactly the generator's for the live source, its runner digest is
++                    validation/v2/mutation.py at the commit it names (an ancestor of HEAD), and the only line `check()`
++                    may still print for the target is "has no mutation result" — for a registered successor of a v2.3
++                    retirement only (V23_RETIRED; PROPOSAL-V23-SUCCESSOR-CUTOVER-001): the round entry IS its measurement.
++  CURRENT_V22_RULE  NOT measured in v2.3. No round-v2.3 entry exists and the historical entry passes the v2.2 rule:
++                    the target's module bytes are those the run mutated, mutants were generated, every survivor is
++                    audited. It does NOT prove the kill tests are unchanged (F5 I4), the platform (I6), the code the
++                    target calls in other modules (I2), the generator (I5) or the runner settings (I9).
++  EXCEPTION         NOT qualified. Everything else, with the exact live reason lines (`check`, `round_problems`) and an
++                    owner `authority` reference per row; `--derive` writes `null` there, so a derived policy is RED.
++
++The policy also pins (`pins`) the git object id at HEAD of every COPY part a verdict can read except closure-evidence
++(code, kill tests and their helpers) and of every evidence file it reads: any later byte moves it RED until re-derived.
++Fail closed (`problems`): a version other than VERSION; a policy that is missing, uncommitted, not strict JSON or not
++the bytes the owner's ledger entry LEDGER_ID pins by sha256; a ledger entry that is not a single ruling entry whose
++authority quotes its canonical ruling digest (validation/v23/ledger_digest.py), or that was edited or removed after it
++was first committed; class counts the entry does not state; a target missing from or extra in the policy; a row that
++is not what the tree derives; an EXCEPTION whose authority is not that entry; a `check()` line no target owns;
++uncommitted evidence bytes; a moved pin; a round-v2.3 record or audit entry rewritten or removed in git history; a
++released-evidence guard problem; git replace refs; a shallow clone. Nothing here writes the ledger entry.
++The F5 engine's states (impact.classify) are not read: they are 0 current by construction at any HEAD whose COPY roots
++differ from v2.2.0, stay raw-RED in their own gates, and are what this policy stands in for — for VERSION only.
++"""
++
++from __future__ import annotations
++
++import collections
++import hashlib
++import json
++import os
++import pathlib
++import re
++import subprocess
++import sys
++
++ROOT = pathlib.Path(__file__).resolve().parents[2]
++if str(ROOT) not in sys.path:
++    sys.path.insert(0, str(ROOT))
++
++from validation.v2 import mutation as m  # noqa: E402
++from validation.v23 import ledger_digest as LD  # noqa: E402
++from validation.v23 import released_evidence_guard as REG  # noqa: E402
++
++VERSION = "2.3.0"   # the one version this policy serves; like the 2.1.0 allowlist it is never reused
++POLICY_REL = "closure-evidence/v2/release/V2.3.0-MUTATION-QUALIFICATION-POLICY.json"
++LEDGER_REL = "closure-evidence/v2/cycle2/RELEASE-DECISIONS.json"
++LEDGER_ID = "AISEF_V2_3_0_MUTATION_QUALIFICATION_POLICY"
++CLASSES = ("MEASURED_V23", "CURRENT_V22_RULE", "EXCEPTION")
++RUNNER_REL = "validation/v2/mutation.py"
++#: the one raw sealing failure the policy explains, and the only subTests of it (the 8 historical phases). A failure of
++#: the method itself (its structural assertions), of any other subTest or of any other test is never explained here.
++BOUND_TEST = "v23.test_v23_rounds.RoundV23.test_MUTATION_historical"
++BOUND_SUBTESTS = ("P1", "P2", "P3", "P4", "P5", "P6", "C2-ORCH", "C2-P10")
++_GIT_ENV = {"GIT_GRAFT_FILE": os.devnull}   # git's real history: a grafts file cannot hide a commit (replace refs: RED)
++
++
++def _git(root: pathlib.Path, *args: str) -> subprocess.CompletedProcess:
++    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, env=dict(os.environ, **_GIT_ENV))
++
++
++def _lf(b: bytes) -> bytes:
++    return b.replace(b"\r\n", b"\n")
++
++
++def _strict(b: bytes):
++    return json.loads(b, object_pairs_hook=REG._strict)   # a duplicate key at any depth is refused
++
++
++def universe() -> set[str]:
++    return set(m.TARGETS) | set(m.V23_NEW_TARGETS)
++
++
++def evidence() -> list[str]:
++    return sorted({m.V23_REL, m.AUDITS_REL, m.V23_AUDITS_REL, *m.RECORDS.values()})
++
++
++def pins(root: pathlib.Path = ROOT) -> dict[str, str | None]:
++    """HEAD's git object id of each COPY part except closure-evidence (everything a kill test can read) and of each
++    evidence file; None where absent."""
++    parts = [p for p in m.COPY if p != "closure-evidence/v2"] + evidence()
++    return {p: _git(root, "rev-parse", "--verify", "--quiet", f"HEAD:{p}").stdout.decode().strip() or None
++            for p in parts}
++
++
++def provenance_problems(t: str, e: dict, root: pathlib.Path) -> list[str]:
++    """What v23_admissible takes on trust (presence only) and the tree can refute: the declared kill set, the
++    generator's own mutant list for the live source (a copied or hand-edited entry), the runner bytes at the commit the
++    entry names. A forged kill bracket is NOT refutable here — only re-executing the mutant refutes it."""
++    out = [] if e.get("kill_tests") == m._v23_kills(t) else \
++        [f"{t}: the round entry ran {e.get('kill_tests')}, not the declared kill set"]
++    rel, func = t.split("::")
++    try:
++        src = (root / rel).read_text(encoding="utf-8")
++        want = [d for d, _ in m.mutants(src, func, m._enum_members(src, root))]
++    except (OSError, SyntaxError, SystemExit) as x:
++        want = [f"(generator failed: {x})"]
++    ident = e["identity"]
++    if [r.get("mutant") for r in e["results"]] != want or not isinstance(ident["slice"], dict) \
++            or ident["slice"].get("func") != func:
++        out.append(f"{t}: the round entry's mutants are not the generator's {len(want)} for the live source")
++    c, env = str(ident["measured_on"]), ident["env"]
++    blob = _git(root, "show", f"{c}:{RUNNER_REL}") if re.fullmatch(r"[0-9a-f]{40}", c) else None
++    if blob is None or blob.returncode or hashlib.sha256(_lf(blob.stdout)).hexdigest() != env.get("runner_sha256") \
++            or _git(root, "merge-base", "--is-ancestor", c, "HEAD").returncode:
++        out.append(f"{t}: identity.env.runner_sha256 is not {RUNNER_REL} at measured_on {c[:40]!r}, an ancestor of HEAD")
++    return out
++
++
++def derive(root: pathlib.Path = ROOT) -> tuple[dict[str, dict], list[str]]:
++    """(row per live target, the problems no target owns) — every fact read from the tree by mutation.py's own rules."""
++    live = universe()
++    successors = set(m.V23_RETIRED.values())
++    raw: dict[str, list[str]] = collections.defaultdict(list)
++    orphans: list[str] = []
++    for line in m.check(root):   # the raw gate, unchanged: each line is a target's (its first token) or nobody's
++        owner = line.split(" ", 1)[0].rstrip(":")
++        (raw[owner] if owner in live else orphans).append(line)
++    v23, _ = m.v23_newest(root)   # its own problems are already in check()'s lines
++    legacy: dict[str, list[list[str]]] = collections.defaultdict(list)
++    for phase, rel in m.RECORDS.items():
++        if m.PHASE_TARGETS[phase] and (root / rel).is_file():
++            record = json.loads((root / rel).read_text(encoding="utf-8"))
++            old = set(m.superseded(record, phase, root))
++            for t in record["targets"]:
++                if t["target"] not in old:
++                    legacy[t["target"]].append([rel, m.entry_sha256(t)])
++    rows = {}
++    for t in sorted(live):
++        e = v23.get(t)
++        bad = None if e is None else m.v23_admissible(e, root) or provenance_problems(t, e, root)
++        silent = ([], [f"{t} has no mutation result"]) if t in successors else ([],)
++        if e is not None and not bad and raw[t] in silent:
++            cls = "MEASURED_V23"
++        elif e is None and not raw[t] and legacy[t]:
++            cls = "CURRENT_V22_RULE"
++        else:
++            cls = "EXCEPTION"
++        rows[t] = {"class": cls, "round": None if e is None or e.get("error") else m.entry_sha256(e),
++                   "legacy": legacy[t], "check": raw[t], "round_problems": bad or []}
++    return rows, orphans
++
++
++def counts(rows: dict[str, dict]) -> dict[str, int]:
++    return {c: sum(r.get("class") == c for r in rows.values()) for c in CLASSES}
++
++
++def render(rows: dict[str, dict], root: pathlib.Path = ROOT) -> str:
++    """The policy `--derive` prints. Every EXCEPTION carries `authority: null`: only the owner can fill it."""
++    doc = {"record": f"AISEF {VERSION} — mutation qualification policy (target-level; honoured for {VERSION} only)",
++           "version": VERSION, "authority": {"ledger": LEDGER_REL, "id": LEDGER_ID}, "counts": counts(rows),
++           "not_measured_in_v2.3": "every CURRENT_V22_RULE and EXCEPTION target", "pins": pins(root),
++           "targets": {t: dict(r, authority=None) if r["class"] == "EXCEPTION" else r for t, r in rows.items()}}
++    return json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
++
++
++def history_problems(root: pathlib.Path) -> list[str]:
++    """The round-v2.3 record and audits are append-only across history: every committed revision's entries are a
++    prefix of HEAD's (an entry rewritten or removed after it was committed — before or after signing — is RED)."""
++    out = []
++    for rel in (m.V23_REL, m.V23_AUDITS_REL):
++        def at(rev: str, rel: str = rel) -> list[str]:
++            b = _git(root, "show", f"{rev}:{rel}")
++            return [m.entry_sha256(x) for x in _strict(b.stdout)["entries"]] if b.returncode == 0 else []
++        try:
++            head = at("HEAD")
++            for c in _git(root, "log", "--full-history", "--no-renames", "--format=%H", "HEAD", "--", rel
++                          ).stdout.decode().split():
++                old = at(c)
++                if head[:len(old)] != old:
++                    out.append(f"{rel}: an entry committed at {c[:12]} was rewritten or removed (append-only history)")
++        except (ValueError, KeyError, TypeError) as x:
++            out.append(f"{rel}: a committed revision is unreadable (fail closed): {x}")
++    return out
++
++
++def authority_problems(root: pathlib.Path, raw: bytes, n: dict[str, int]) -> list[str]:
++    """Why the committed owner ledger does not authorize exactly this policy file ([] = it does)."""
++    blob = _git(root, "show", f"HEAD:{LEDGER_REL}")
++    try:
++        if blob.returncode != 0 or _lf((root / LEDGER_REL).read_bytes()) != _lf(blob.stdout):
++            return [f"{LEDGER_REL} is not its committed bytes"]
++        found = [e for e in _strict(blob.stdout)["entries"] if isinstance(e, dict) and e.get("id") == LEDGER_ID]
++        d = found[0].get("decision") if len(found) == 1 else None
++        if not (isinstance(d, dict) and found[0].get("approver") == "human:owner"):
++            return [f"the ledger holds no single committed owner entry {LEDGER_ID}: the policy has no authority"]
++        ruling = LD.digest(found[0])
++    except (OSError, ValueError, KeyError, TypeError) as e:
++        return [f"{LEDGER_REL} is unreadable or {LEDGER_ID} is not a ruling entry (fail closed): {type(e).__name__} {e}"]
++    a = found[0].get("authority")
++    a = a.strip() if isinstance(a, str) else ""
++    out = [] if a and ruling in a and not (a.startswith("<") and a.endswith(">")) else \
++        [f"{LEDGER_ID}: authority is empty, a placeholder or does not quote its ruling digest {ruling}"]
++    if d.get("VERSION") != VERSION:
++        out.append(f"{LEDGER_ID} rules version {d.get('VERSION')!r}, not {VERSION}")
++    if d.get("POLICY_SHA256") != (got := hashlib.sha256(_lf(raw)).hexdigest()):
++        out.append(f"{POLICY_REL} sha256 {got} is not the digest {LEDGER_ID} pins ({d.get('POLICY_SHA256')})")
++    if d.get("CLASS_COUNTS") != n:
++        out.append(f"{LEDGER_ID} states class counts {d.get('CLASS_COUNTS')}, the tree derives {n}")
++    # never rewritten or removed once committed: the ledger blob that first held the entry stays a byte prefix of HEAD's
++    for c in _git(root, "log", "--reverse", "--full-history", "--no-renames", "--format=%H", "HEAD", "--", LEDGER_REL
++                  ).stdout.decode().split():
++        first = _git(root, "show", f"{c}:{LEDGER_REL}").stdout
++        try:
++            held = any(isinstance(e, dict) and e.get("id") == LEDGER_ID for e in _strict(first)["entries"])
++        except (ValueError, KeyError, TypeError):
++            held = False
++        if held:
++            out += REG.ledger_problems(first, blob.stdout, f"HEAD vs {c[:12]}, where {LEDGER_ID} was first committed")
++            break
++    return out
++
++
++def problems(root: pathlib.Path = ROOT, version: str = VERSION) -> list[str]:
++    """Why this tree does not satisfy the committed policy ([] = it does). Everything is recomputed; nothing is cached."""
++    if version != VERSION:
++        return [f"the mutation qualification policy serves {VERSION} only, never {version}"]
++    if _git(root, "rev-parse", "--is-shallow-repository").stdout.strip() != b"false" or \
++            _git(root, "replace", "-l").stdout.strip():
++        return ["a shallow clone, git replace refs or no git: history and committed bytes are unverifiable (fail closed)"]
++    blob = _git(root, "show", f"HEAD:{POLICY_REL}")
++    try:
++        raw = (root / POLICY_REL).read_bytes()
++        doc = _strict(raw)
++        listed = doc["targets"]
++        if blob.returncode != 0 or _lf(raw) != _lf(blob.stdout) or not isinstance(listed, dict):
++            raise ValueError("not its committed bytes, or no target map")
++    except (OSError, ValueError, KeyError, TypeError) as e:
++        return [f"{POLICY_REL} is missing, uncommitted or unreadable (fail closed): {e}"]
++    rows, orphans = derive(root)
++    out = [f"check() line no live target owns: {p}" for p in orphans]
++    if doc.get("version") != VERSION:
++        out.append(f"{POLICY_REL} is for version {doc.get('version')!r}, not {VERSION}")
++    if doc.get("counts") != counts(rows):
++        out.append(f"{POLICY_REL} states class counts {doc.get('counts')}, the tree derives {counts(rows)}")
++    out += authority_problems(root, raw, counts(rows))
++    for rel in evidence():   # bytes, not `git status`: an index flag or a broken index cannot hide an edit
++        b = _git(root, "show", f"HEAD:{rel}")
++        p = root / rel
++        if (_lf(b.stdout) if b.returncode == 0 else None) != (_lf(p.read_bytes()) if p.is_file() else None):
++            out.append(f"uncommitted evidence: {rel}")
++    old, now = doc.get("pins") if isinstance(doc.get("pins"), dict) else {}, pins(root)
++    out += [f"{p}: moved since the policy was derived ({old.get(p)} -> {now.get(p)})"
++            for p in sorted(set(old) | set(now)) if old.get(p) != now.get(p)]
++    out += history_problems(root)
++    try:
++        out += [f"released evidence guard: {p}" for p in REG.check(root)]
++    except (subprocess.CalledProcessError, OSError) as e:   # e.g. a broken index: the guard cannot run
++        out.append(f"released evidence guard could not run (fail closed): {e}")
++    out += [f"{t}: a live target the policy does not list" for t in sorted(set(rows) - set(listed))]
++    out += [f"{t}: listed in the policy but not a live target" for t in sorted(set(listed) - set(rows))]
++    for t in sorted(set(rows) & set(listed)):
++        r = listed[t] if isinstance(listed[t], dict) else {}
++        if {k: v for k, v in r.items() if k != "authority"} != rows[t]:
++            what = ("its recorded evidence or reason lines are not the live ones" if r.get("class") == rows[t]["class"]
++                    else f"class {r.get('class')}, the tree derives {rows[t]['class']}: "
++                         + "; ".join(rows[t]["check"] + rows[t]["round_problems"]))
++            out.append(f"{t}: the policy row is not what the tree derives ({what})")
++        if rows[t]["class"] == "EXCEPTION" and r.get("authority") != LEDGER_ID:
++            out.append(f"{t}: EXCEPTION without the owner authority {LEDGER_ID} (found {r.get('authority')!r})")
++    return out
++
++
++def main(argv: list[str] | None = None) -> int:
++    argv = sys.argv[1:] if argv is None else argv
++    if argv[:1] == ["--derive"]:
++        rows, orphans = derive()
++        sys.stdout.write(render(rows))
++        for p in orphans:
++            print(f"FAIL  check() line no live target owns: {p}", file=sys.stderr)
++        return 1 if orphans else 0
++    if argv[:1] != ["--check"]:
++        raise SystemExit(__doc__)
++    bad = problems(ROOT, argv[argv.index("--version") + 1] if "--version" in argv else VERSION)
++    for p in bad:
++        print(f"FAIL  {p}")
++    print("mutation qualification policy: " + ("FAIL" if bad else f"PASS for {VERSION} — CURRENT_V22_RULE and EXCEPTION "
++                                               "targets are NOT measured in v2.3"))
++    return 1 if bad else 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/validation/qualification/release_qualify.py b/validation/qualification/release_qualify.py
+index 5f27e1e5..4e3e03fa 100644
+--- a/validation/qualification/release_qualify.py
++++ b/validation/qualification/release_qualify.py
+@@ -21,6 +21,11 @@ Where the exceptions come from depends on the version (raw verdicts are printed
+     outside a sealing run, and inside one its verdict is never masked (RELEASE-CHARTER §2).
+ For every version other than 2.1.0, an exception in a hand-authored V<version>-QUALIFICATION-ALLOWLIST.json is an
+ unmarked exception: a blocker, never honoured.
++  * 2.3.0 only (OPTION A prototype): the mutation qualification policy (validation/qualification/mutation_policy.py)
++    explains ONE sealing-tier failure, mutation_policy.BOUND_TEST, and only its historical-phase subTest assertion
++    failures, and only while the committed policy is exactly what the tree derives under the owner's ledger entry. Any
++    policy problem, an error instead of a failure, a failing test that only claims the bound id, or a failure of the
++    method itself is a blocker. Run in the sealing tier (AISEF_SEALING=1), no test marker is honoured.
+ 
+ The mandatory build / install / integrity / release checks (lint, wheel, staging, v2_release_gate) stay their
+ own jobs and must pass on their own — this gate covers the unit suite only.
+@@ -30,6 +35,7 @@ from __future__ import annotations
+ 
+ import dataclasses
+ import json
++import os
+ import pathlib
+ import re
+ import sys
+@@ -40,7 +46,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
+ if str(ROOT) not in sys.path:
+     sys.path.insert(0, str(ROOT))
+ 
+-from validation.qualification import test_markers  # noqa: E402
++from validation.qualification import mutation_policy, test_markers  # noqa: E402
+ 
+ SAFETY_CATEGORIES = {"security", "isolation", "destructive-authority", "process-safety"}
+ HISTORY = "2.1.0"   # the one hand-authored allowlist (RELEASE-DECISIONS seq 7)
+@@ -81,9 +87,11 @@ def load_allowlist(version: str, root: pathlib.Path = ROOT) -> dict:
+ 
+ 
+ def decide(version: str, measured_fail: set[str], manifest: dict, token: str, markers=(), marker_problems=(),
+-           passed: set[str] = frozenset()) -> dict:
++           passed: set[str] = frozenset(), policy: list[str] | None = None, unbound: set[str] = frozenset()) -> dict:
+     """The release-qualification decision for one platform. Pure, so it is unit-testable without running the suite.
+-    `markers`/`marker_problems` are test_markers.collect()'s result, `passed` the test ids that ran and passed."""
++    `markers`/`marker_problems` are test_markers.collect()'s result, `passed` the test ids that ran and passed,
++    `policy` mutation_policy.problems() (None: no policy is consulted) and `unbound` the failing ids that raised, or
++    whose test object is not the bound RoundV23 method's own subTest (Result.unbound)."""
+     scoped = manifest.get("version") == version          # the allowlist is honoured only for its own version
+     exceptions = manifest.get("exceptions", []) if scoped else []
+     measured_base = {base_id(t) for t in measured_fail}  # a failing subTest is matched by its method identity
+@@ -102,6 +110,18 @@ def decide(version: str, measured_fail: set[str], manifest: dict, token: str, ma
+                           if token in m.platforms and m.category == "platform-harness"]
+             blockers += [f"positive assertion {e['positive']} of the excepted {e['test']} did not pass in this run"
+                          for e in applicable if e["test"] in measured_base and e["positive"] not in passed]
++    bound = {t for t in measured_fail if base_id(t) == mutation_policy.BOUND_TEST}
++    if bound and policy is not None and version == mutation_policy.VERSION:
++        explained = {f"{mutation_policy.BOUND_TEST} [{p}]" for p in mutation_policy.BOUND_SUBTESTS}
++        why = [f"mutation policy: {p}" for p in policy] + [
++            f"mutation policy: {t} is not an assertion failure of a historical-phase subTest — never explained"
++            for t in sorted((bound - explained) | (bound & set(unbound)))]
++        blockers += why
++        if not why:
++            applicable.append({"test": mutation_policy.BOUND_TEST, "category": "mutation-policy",
++                               "id": mutation_policy.LEDGER_ID, "platforms": [token],
++                               "reason": f"F5 leg replaced by the committed target-level policy for {version}; "
++                                         "CURRENT_V22_RULE and EXCEPTION targets are NOT measured in v2.3"})
+     allowed = {e["test"] for e in applicable}
+ 
+     unexpected = sorted(measured_base - allowed)
+@@ -129,26 +149,50 @@ def decide(version: str, measured_fail: set[str], manifest: dict, token: str, ma
+ 
+ class Result(unittest.TextTestResult):
+     """TextTestResult that also records each test that ran to the end and passed (a failing subTest, a skip or an
+-    unrun test is never in `passed`)."""
++    unrun test is never in `passed`), and each failing id that is mutation_policy.BOUND_TEST's by id() but not a
++    subTest of that very method of the class discovered from its own module, or that raised (`unbound`)."""
+ 
+     def __init__(self, *args, **kwargs):
+         super().__init__(*args, **kwargs)
+         self.passed: set[str] = set()
++        self.unbound: set[str] = set()
+ 
+     def addSuccess(self, test):
+         super().addSuccess(test)
+         self.passed.add(test.id())
+ 
++    def _bind(self, test, raised: bool = False):
++        # ponytail: class identity defeats an id() impostor; a test that monkeypatches the module in process is not
++        # stoppable from inside the same process (the ceiling of any in-process qualifier)
++        if base_id(test.id()) == mutation_policy.BOUND_TEST:
++            mod, cls, meth = mutation_policy.BOUND_TEST.rsplit(".", 2)
++            case = getattr(test, "test_case", None)
++            if raised or type(case) is not getattr(sys.modules.get(mod), cls, None) or case._testMethodName != meth:
++                self.unbound.add(test.id())
+ 
+-def run_suite() -> tuple[set[str], set[str]]:
+-    """Run the suite in process, exactly as the CI unit step does; return the authentic failing-test id set and the
+-    ids that passed."""
++    def addFailure(self, test, err):
++        super().addFailure(test, err)
++        self._bind(test)
++
++    def addError(self, test, err):   # never a subTest: those come through addSubTest
++        super().addError(test, err)
++        self._bind(test)
++
++    def addSubTest(self, test, subtest, err):
++        super().addSubTest(test, subtest, err)
++        if err is not None:
++            self._bind(subtest, raised=not issubclass(err[0], test.failureException))
++
++
++def run_suite() -> tuple[set[str], set[str], set[str]]:
++    """Run the suite in process, exactly as the CI unit step does; return the authentic failing-test id set, the
++    ids that passed and Result.unbound (a subset of the failing ones)."""
+     sys.path.insert(0, str(ROOT))
+     suite = unittest.TestLoader().discover(str(ROOT / "tests"))
+     res = unittest.TextTestRunner(verbosity=1, resultclass=Result).run(suite)
+     return ({tc.id() for tc, _ in res.failures}
+             | {tc.id() for tc, _ in res.errors}
+-            | {tc.id() for tc in getattr(res, "unexpectedSuccesses", [])}), res.passed
++            | {tc.id() for tc in getattr(res, "unexpectedSuccesses", [])}), res.passed, res.unbound
+ 
+ 
+ def main(argv: list[str] | None = None) -> int:
+@@ -158,9 +202,13 @@ def main(argv: list[str] | None = None) -> int:
+ 
+     token = platform_token()
+     manifest = load_allowlist(version)
+-    markers, marker_problems = test_markers.collect(ROOT) if markers_apply(version) else ([], [])
+-    measured_fail, passed = run_suite()
+-    d = decide(version, measured_fail, manifest, token, markers, marker_problems, passed)
++    # the sealing tier honours no marker (its verdict is never masked, RELEASE-CHARTER §2); only the policy below explains
++    sealing = os.environ.get("AISEF_SEALING") == "1"
++    markers, marker_problems = test_markers.collect(ROOT) if markers_apply(version) and not sealing else ([], [])
++    measured_fail, passed, unbound = run_suite()
++    # AFTER the suite, from the tree as the suite left it: the policy is never read from a cache or an earlier state
++    policy = mutation_policy.problems(ROOT, version) if version == mutation_policy.VERSION else None
++    d = decide(version, measured_fail, manifest, token, markers, marker_problems, passed, policy, unbound)
+ 
+     print("\n=== RAW SUITE VERDICT (authentic, never rewritten) ===")
+     print(f"failing/errored tests: {d['raw_fail_count']}")
+@@ -175,6 +223,10 @@ def main(argv: list[str] | None = None) -> int:
+     print(f"failing methods: {d['failing_method_count']} (from {d['raw_fail_count']} failing tests/subTests)  "
+           f"excepted & observed: {len(d['excepted_and_observed'])}  "
+           f"excepted but now passing: {len(d['excepted_but_passed'])}  unexpected: {len(d['unexpected'])}")
++    if policy is not None:   # always shown for its version, whether or not the bound test failed
++        print(f"mutation qualification policy ({mutation_policy.POLICY_REL}): "
++              + ("holds — CURRENT_V22_RULE and EXCEPTION targets are NOT measured in v2.3" if not policy
++                 else f"{len(policy)} problem(s), explains nothing"))
+     for p in d["problems"]:
+         print(f"  BLOCKER  {p}")
+     print(f"RELEASE QUALIFICATION for {version}: {d['qualification']}"

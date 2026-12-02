@@ -1,0 +1,19 @@
+test_the_stamp_rules_hold_and_an_entry_without_the_key_is_untouched (v2.test_v23_execution_order_rule2.AcceptanceReader.test_the_stamp_rules_hold_and_an_entry_without_the_key_is_untouched) ... ok
+test_a_mismatched_entry_is_not_an_execution_order_of_the_kill_set (v2.test_v23_execution_order_rule2.FreqTable.test_a_mismatched_entry_is_not_an_execution_order_of_the_kill_set) ... ok
+test_a_phase_shaped_record_derives_too_and_a_non_record_is_refused (v2.test_v23_execution_order_rule2.FreqTable.test_a_phase_shaped_record_derives_too_and_a_non_record_is_refused) ... ok
+test_missing_stale_tampered_and_unknown_rule_are_each_named (v2.test_v23_execution_order_rule2.FreqTable.test_missing_stale_tampered_and_unknown_rule_are_each_named) ... ok
+test_the_same_committed_record_derives_byte_identical_tables (v2.test_v23_execution_order_rule2.FreqTable.test_the_same_committed_record_derives_byte_identical_tables) ... ok
+test_the_table_follows_rule_2_from_a_committed_record_and_check_re_derives_it (v2.test_v23_execution_order_rule2.FreqTable.test_the_table_follows_rule_2_from_a_committed_record_and_check_re_derives_it) ... ok
+test_a_committed_table_is_stamped_and_an_uncommitted_one_carries_no_commit (v2.test_v23_execution_order_rule2.RoundOrderTable.test_a_committed_table_is_stamped_and_an_uncommitted_one_carries_no_commit) ... ok
+test_every_refusal_happens_before_anything_runs (v2.test_v23_execution_order_rule2.RoundOrderTable.test_every_refusal_happens_before_anything_runs) ... ok
+test_misuse_is_refused_before_anything_runs (v2.test_v23_execution_order_rule2.RoundWriter.test_misuse_is_refused_before_anything_runs) ... ok
+test_the_table_is_validated_against_the_round_kill_set_not_the_declared_one (v2.test_v23_execution_order_rule2.RoundWriter.test_the_table_is_validated_against_the_round_kill_set_not_the_declared_one) ... ok
+test_with_order_the_round_entry_carries_execution_order_and_the_table_stamp_verbatim (v2.test_v23_execution_order_rule2.RoundWriter.test_with_order_the_round_entry_carries_execution_order_and_the_table_stamp_verbatim) ... ok
+test_without_an_order_the_appended_entry_shape_is_unchanged (v2.test_v23_execution_order_rule2.RoundWriter.test_without_an_order_the_appended_entry_shape_is_unchanged) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 1.048s
+
+OK
+owned processes: before=0 at_exit=0 after=0 escaped=0 released_empty=True ladder=[] harness_orphans=0->0 (posix-session-and-group, 2s)
+rc=0

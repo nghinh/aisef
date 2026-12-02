@@ -1,0 +1,1325 @@
+[
+ {
+  "worker": "b0",
+  "index": 0,
+  "target": "aisef2/probe/process_effect.py::_watch",
+  "desc": "L995 ObservationKind.OBSERVED->HARNESS_FAILED",
+  "why": "REAL_GAP(confirmed)",
+  "regen_sha256": "f94da5c4463361e2f0d0a67439c07901fbc839e6b0c72b9723df6d3cc19d1f28",
+  "recorded_sha256": "f94da5c4463361e2f0d0a67439c07901fbc839e6b0c72b9723df6d3cc19d1f28",
+  "generator_exact": true,
+  "base_vs_null_ast_identical": true,
+  "base_vs_null_note": null,
+  "null_vs_mutant_ast_diff": [],
+  "null_vs_mutant_changed_lines": 2,
+  "full_killer_count": 27,
+  "killer_modules": [
+   "v2/test_c2_delivery_experiment.py",
+   "v2/test_c2_p5_acceptance.py",
+   "v2/test_p5_plan_v22_proposal.py",
+   "v2/test_qualification_release_mode.py",
+   "v2/test_v21_conformance_ruling.py",
+   "v2/test_v21_identity_bytes.py",
+   "v23/test_v23_calibration_rows.py",
+   "v23/test_v23_version_bump.py"
+  ],
+  "null_sha256": "1445364aafe39582d946426843eea02683ae4192a2b5b4eef2b7e866b29c5369",
+  "null_runs": [
+   {
+    "module": "v2/test_c2_delivery_experiment.py",
+    "rc": 1,
+    "ran": 87,
+    "n_fail": 3,
+    "fail_ids": [
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_a_mapping_the_engine_cannot_admit_is_refused.test_a_mapping_the_engine_cannot_admit_is_refused",
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_static_admission_is_nine_of_nine_and_needs_the_approvals.test_static_admission_is_nine_of_nine_and_needs_the_approvals",
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_the_identity_mapping_is_backed_by_the_v2_1_falsifiability_record.test_the_identity_mapping_is_backed_by_the_v2_1_falsifiability_record"
+    ]
+   },
+   {
+    "module": "v2/test_c2_p5_acceptance.py",
+    "rc": 1,
+    "ran": 30,
+    "n_fail": 9,
+    "fail_ids": [
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_contract_hash_change_is_refused.test_a_contract_hash_change_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_mapped_back_hash_that_is_not_the_committed_is_refused.test_a_mapped_back_hash_that_is_not_the_committed_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_probe_id_change_is_refused.test_a_probe_id_change_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_re_derived_digest_that_is_not_this_tree_s_catalog_digest_is_refused.test_a_re_derived_digest_that_is_not_this_tree_s_catalog_digest_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_the_re_binding_alone_is_current.test_the_re_binding_alone_is_current",
+     "v2.test_c2_p5_acceptance.V21Records.test_each_re_verification_check_refuses_for_its_own_reason.test_each_re_verification_check_refuses_for_its_own_reason",
+     "v2.test_c2_p5_acceptance.V21Records.test_the_committed_re_verification_is_current_only_exactly_with_every_guard_run.test_the_committed_re_verification_is_current_only_exactly_with_every_guard_run"
+    ]
+   },
+   {
+    "module": "v2/test_p5_plan_v22_proposal.py",
+    "rc": 1,
+    "ran": 10,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_p5_plan_v22_proposal.Admission.test_P5_2_compiles_and_admits_only_with_the_synthetic_approvals.test_P5_2_compiles_and_admits_only_with_the_synthetic_approvals"
+    ]
+   },
+   {
+    "module": "v2/test_qualification_release_mode.py",
+    "rc": 1,
+    "ran": 11,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_qualification_release_mode.Subject.test_release_q2_reads_the_calibrations_the_rc_ships.test_release_q2_reads_the_calibrations_the_rc_ships"
+    ]
+   },
+   {
+    "module": "v2/test_v21_conformance_ruling.py",
+    "rc": 1,
+    "ran": 13,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_v21_conformance_ruling.Derivation.test_this_tree_derives_a_ruling_with_no_problem.test_this_tree_derives_a_ruling_with_no_problem"
+    ]
+   },
+   {
+    "module": "v2/test_v21_identity_bytes.py",
+    "rc": 1,
+    "ran": 4,
+    "n_fail": 2,
+    "fail_ids": [
+     "v2.test_v21_identity_bytes.ThreeIdentities.test_calibrations_of_other_bytes_admit_nothing.test_calibrations_of_other_bytes_admit_nothing",
+     "v2.test_v21_identity_bytes.ThreeIdentities.test_the_shipped_calibrations_name_every_class_at_the_bytes_that_run_now.test_the_shipped_calibrations_name_every_class_at_the_bytes_that_run_now"
+    ]
+   },
+   {
+    "module": "v23/test_v23_calibration_rows.py",
+    "rc": 1,
+    "ran": 11,
+    "n_fail": 7,
+    "fail_ids": [
+     "v23.test_v23_calibration_rows.Resolve.test_a_record_write_demonstrates_in_full_is_measured_only_committed_once_and_from_a_clean_tree.test_a_record_write_demonstrates_in_full_is_measured_only_committed_once_and_from_a_clean_tree",
+     "v23.test_v23_calibration_rows.Resolve.test_one_negative_fixture_byte_invalidates_that_row_only_and_calibrations_py_is_untouched.test_one_negative_fixture_byte_invalidates_that_row_only_and_calibrations_py_is_untouched",
+     "v23.test_v23_calibration_rows.Resolve.test_this_tree_cites_the_v2_3_record_it_measured_as_verified_reuse_never_measured.test_this_tree_cites_the_v2_3_record_it_measured_as_verified_reuse_never_measured",
+     "v23.test_v23_calibration_rows.ShippedRows.test_red_before_an_extra_hand_added_row_passes_the_one_way_test_and_fails_the_two_way_check.test_red_before_an_extra_hand_added_row_passes_the_one_way_test_and_fails_the_two_way_check",
+     "v23.test_v23_calibration_rows.ShippedRows.test_the_shipped_rows_are_the_catalog_s_in_both_directions.test_the_shipped_rows_are_the_catalog_s_in_both_directions",
+     "v23.test_v23_calibration_rows.Write.test_one_changed_fixture_re_demonstrates_that_row_only_and_carries_the_others.test_one_changed_fixture_re_demonstrates_that_row_only_and_carries_the_others",
+     "v23.test_v23_calibration_rows.Write.test_write_writes_nothing_while_the_record_is_current.test_write_writes_nothing_while_the_record_is_current"
+    ]
+   },
+   {
+    "module": "v23/test_v23_version_bump.py",
+    "rc": 1,
+    "ran": 8,
+    "n_fail": 5,
+    "fail_ids": [
+     "v23.test_v23_version_bump.Bump.test_N11_a_scratch_pyproject_bump_resolves_by_identity_to_the_record_already_cited.test_N11_a_scratch_pyproject_bump_resolves_by_identity_to_the_record_already_cited",
+     "v23.test_v23_version_bump.Bump.test_N11_every_consumer_and_the_M5_tests_are_unmoved_by_the_bump_and_calibrations_py_is_untouched.test_N11_every_consumer_and_the_M5_tests_are_unmoved_by_the_bump_and_calibrations_py_is_untouched",
+     "v23.test_v23_version_bump.Bump.test_N11_the_import_time_binding_under_the_bump.test_N11_the_import_time_binding_under_the_bump",
+     "v23.test_v23_version_bump.Bump.test_N12_the_bump_and_one_fixture_byte_invalidate_and_every_consumer_fails_for_that_reason.test_N12_the_bump_and_one_fixture_byte_invalidate_and_every_consumer_fails_for_that_reason",
+     "v23.test_v23_version_bump.Bump.test_N34_the_v2_2_era_record_named_by_the_current_version_is_never_measured.test_N34_the_v2_2_era_record_named_by_the_current_version_is_never_measured"
+    ]
+   }
+  ],
+  "mutant_runs": [
+   {
+    "module": "v2/test_c2_delivery_experiment.py",
+    "rc": 1,
+    "ran": 87,
+    "n_fail": 3,
+    "fail_ids": [
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_a_mapping_the_engine_cannot_admit_is_refused.test_a_mapping_the_engine_cannot_admit_is_refused",
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_static_admission_is_nine_of_nine_and_needs_the_approvals.test_static_admission_is_nine_of_nine_and_needs_the_approvals",
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_the_identity_mapping_is_backed_by_the_v2_1_falsifiability_record.test_the_identity_mapping_is_backed_by_the_v2_1_falsifiability_record"
+    ]
+   },
+   {
+    "module": "v2/test_c2_p5_acceptance.py",
+    "rc": 1,
+    "ran": 30,
+    "n_fail": 9,
+    "fail_ids": [
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_contract_hash_change_is_refused.test_a_contract_hash_change_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_mapped_back_hash_that_is_not_the_committed_is_refused.test_a_mapped_back_hash_that_is_not_the_committed_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_probe_id_change_is_refused.test_a_probe_id_change_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_re_derived_digest_that_is_not_this_tree_s_catalog_digest_is_refused.test_a_re_derived_digest_that_is_not_this_tree_s_catalog_digest_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_the_re_binding_alone_is_current.test_the_re_binding_alone_is_current",
+     "v2.test_c2_p5_acceptance.V21Records.test_each_re_verification_check_refuses_for_its_own_reason.test_each_re_verification_check_refuses_for_its_own_reason",
+     "v2.test_c2_p5_acceptance.V21Records.test_the_committed_re_verification_is_current_only_exactly_with_every_guard_run.test_the_committed_re_verification_is_current_only_exactly_with_every_guard_run"
+    ]
+   },
+   {
+    "module": "v2/test_p5_plan_v22_proposal.py",
+    "rc": 1,
+    "ran": 10,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_p5_plan_v22_proposal.Admission.test_P5_2_compiles_and_admits_only_with_the_synthetic_approvals.test_P5_2_compiles_and_admits_only_with_the_synthetic_approvals"
+    ]
+   },
+   {
+    "module": "v2/test_qualification_release_mode.py",
+    "rc": 1,
+    "ran": 11,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_qualification_release_mode.Subject.test_release_q2_reads_the_calibrations_the_rc_ships.test_release_q2_reads_the_calibrations_the_rc_ships"
+    ]
+   },
+   {
+    "module": "v2/test_v21_conformance_ruling.py",
+    "rc": 1,
+    "ran": 13,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_v21_conformance_ruling.Derivation.test_this_tree_derives_a_ruling_with_no_problem.test_this_tree_derives_a_ruling_with_no_problem"
+    ]
+   },
+   {
+    "module": "v2/test_v21_identity_bytes.py",
+    "rc": 1,
+    "ran": 4,
+    "n_fail": 2,
+    "fail_ids": [
+     "v2.test_v21_identity_bytes.ThreeIdentities.test_calibrations_of_other_bytes_admit_nothing.test_calibrations_of_other_bytes_admit_nothing",
+     "v2.test_v21_identity_bytes.ThreeIdentities.test_the_shipped_calibrations_name_every_class_at_the_bytes_that_run_now.test_the_shipped_calibrations_name_every_class_at_the_bytes_that_run_now"
+    ]
+   },
+   {
+    "module": "v23/test_v23_calibration_rows.py",
+    "rc": 1,
+    "ran": 11,
+    "n_fail": 7,
+    "fail_ids": [
+     "v23.test_v23_calibration_rows.Resolve.test_a_record_write_demonstrates_in_full_is_measured_only_committed_once_and_from_a_clean_tree.test_a_record_write_demonstrates_in_full_is_measured_only_committed_once_and_from_a_clean_tree",
+     "v23.test_v23_calibration_rows.Resolve.test_one_negative_fixture_byte_invalidates_that_row_only_and_calibrations_py_is_untouched.test_one_negative_fixture_byte_invalidates_that_row_only_and_calibrations_py_is_untouched",
+     "v23.test_v23_calibration_rows.Resolve.test_this_tree_cites_the_v2_3_record_it_measured_as_verified_reuse_never_measured.test_this_tree_cites_the_v2_3_record_it_measured_as_verified_reuse_never_measured",
+     "v23.test_v23_calibration_rows.ShippedRows.test_red_before_an_extra_hand_added_row_passes_the_one_way_test_and_fails_the_two_way_check.test_red_before_an_extra_hand_added_row_passes_the_one_way_test_and_fails_the_two_way_check",
+     "v23.test_v23_calibration_rows.ShippedRows.test_the_shipped_rows_are_the_catalog_s_in_both_directions.test_the_shipped_rows_are_the_catalog_s_in_both_directions",
+     "v23.test_v23_calibration_rows.Write.test_one_changed_fixture_re_demonstrates_that_row_only_and_carries_the_others.test_one_changed_fixture_re_demonstrates_that_row_only_and_carries_the_others",
+     "v23.test_v23_calibration_rows.Write.test_write_writes_nothing_while_the_record_is_current.test_write_writes_nothing_while_the_record_is_current"
+    ]
+   },
+   {
+    "module": "v23/test_v23_version_bump.py",
+    "rc": 1,
+    "ran": 8,
+    "n_fail": 5,
+    "fail_ids": [
+     "v23.test_v23_version_bump.Bump.test_N11_a_scratch_pyproject_bump_resolves_by_identity_to_the_record_already_cited.test_N11_a_scratch_pyproject_bump_resolves_by_identity_to_the_record_already_cited",
+     "v23.test_v23_version_bump.Bump.test_N11_every_consumer_and_the_M5_tests_are_unmoved_by_the_bump_and_calibrations_py_is_untouched.test_N11_every_consumer_and_the_M5_tests_are_unmoved_by_the_bump_and_calibrations_py_is_untouched",
+     "v23.test_v23_version_bump.Bump.test_N11_the_import_time_binding_under_the_bump.test_N11_the_import_time_binding_under_the_bump",
+     "v23.test_v23_version_bump.Bump.test_N12_the_bump_and_one_fixture_byte_invalidate_and_every_consumer_fails_for_that_reason.test_N12_the_bump_and_one_fixture_byte_invalidate_and_every_consumer_fails_for_that_reason",
+     "v23.test_v23_version_bump.Bump.test_N34_the_v2_2_era_record_named_by_the_current_version_is_never_measured.test_N34_the_v2_2_era_record_named_by_the_current_version_is_never_measured"
+    ]
+   }
+  ],
+  "classification": {
+   "v2/test_c2_delivery_experiment.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v2/test_c2_p5_acceptance.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v2/test_p5_plan_v22_proposal.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v2/test_qualification_release_mode.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v2/test_v21_conformance_ruling.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v2/test_v21_identity_bytes.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v23/test_v23_calibration_rows.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v23/test_v23_version_bump.py": "REWRITE_CONFOUNDED (fails on null render alone)"
+  }
+ },
+ {
+  "worker": "b0",
+  "index": 1,
+  "target": "aisef2/probe/process_effect.py::_watch",
+  "desc": "L995 ObservationKind.OBSERVED->SUBJECT_DEADLINE",
+  "why": "REAL_GAP(confirmed)",
+  "regen_sha256": "a307d1e2aedf8262a2056115237d55639b52ce8f3c149719985c81c3c4ba9044",
+  "recorded_sha256": "a307d1e2aedf8262a2056115237d55639b52ce8f3c149719985c81c3c4ba9044",
+  "generator_exact": true,
+  "base_vs_null_ast_identical": true,
+  "base_vs_null_note": null,
+  "null_vs_mutant_ast_diff": [],
+  "null_vs_mutant_changed_lines": 2,
+  "full_killer_count": 27,
+  "killer_modules": [
+   "v2/test_c2_delivery_experiment.py",
+   "v2/test_c2_p5_acceptance.py",
+   "v2/test_p5_plan_v22_proposal.py",
+   "v2/test_qualification_release_mode.py",
+   "v2/test_v21_conformance_ruling.py",
+   "v2/test_v21_identity_bytes.py",
+   "v23/test_v23_calibration_rows.py",
+   "v23/test_v23_version_bump.py"
+  ],
+  "null_sha256": "1445364aafe39582d946426843eea02683ae4192a2b5b4eef2b7e866b29c5369",
+  "null_runs": [
+   {
+    "module": "v2/test_c2_delivery_experiment.py",
+    "rc": 1,
+    "ran": 87,
+    "n_fail": 3,
+    "fail_ids": [
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_a_mapping_the_engine_cannot_admit_is_refused.test_a_mapping_the_engine_cannot_admit_is_refused",
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_static_admission_is_nine_of_nine_and_needs_the_approvals.test_static_admission_is_nine_of_nine_and_needs_the_approvals",
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_the_identity_mapping_is_backed_by_the_v2_1_falsifiability_record.test_the_identity_mapping_is_backed_by_the_v2_1_falsifiability_record"
+    ]
+   },
+   {
+    "module": "v2/test_c2_p5_acceptance.py",
+    "rc": 1,
+    "ran": 30,
+    "n_fail": 9,
+    "fail_ids": [
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_contract_hash_change_is_refused.test_a_contract_hash_change_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_mapped_back_hash_that_is_not_the_committed_is_refused.test_a_mapped_back_hash_that_is_not_the_committed_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_probe_id_change_is_refused.test_a_probe_id_change_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_re_derived_digest_that_is_not_this_tree_s_catalog_digest_is_refused.test_a_re_derived_digest_that_is_not_this_tree_s_catalog_digest_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_the_re_binding_alone_is_current.test_the_re_binding_alone_is_current",
+     "v2.test_c2_p5_acceptance.V21Records.test_each_re_verification_check_refuses_for_its_own_reason.test_each_re_verification_check_refuses_for_its_own_reason",
+     "v2.test_c2_p5_acceptance.V21Records.test_the_committed_re_verification_is_current_only_exactly_with_every_guard_run.test_the_committed_re_verification_is_current_only_exactly_with_every_guard_run"
+    ]
+   },
+   {
+    "module": "v2/test_p5_plan_v22_proposal.py",
+    "rc": 1,
+    "ran": 10,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_p5_plan_v22_proposal.Admission.test_P5_2_compiles_and_admits_only_with_the_synthetic_approvals.test_P5_2_compiles_and_admits_only_with_the_synthetic_approvals"
+    ]
+   },
+   {
+    "module": "v2/test_qualification_release_mode.py",
+    "rc": 1,
+    "ran": 11,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_qualification_release_mode.Subject.test_release_q2_reads_the_calibrations_the_rc_ships.test_release_q2_reads_the_calibrations_the_rc_ships"
+    ]
+   },
+   {
+    "module": "v2/test_v21_conformance_ruling.py",
+    "rc": 1,
+    "ran": 13,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_v21_conformance_ruling.Derivation.test_this_tree_derives_a_ruling_with_no_problem.test_this_tree_derives_a_ruling_with_no_problem"
+    ]
+   },
+   {
+    "module": "v2/test_v21_identity_bytes.py",
+    "rc": 1,
+    "ran": 4,
+    "n_fail": 2,
+    "fail_ids": [
+     "v2.test_v21_identity_bytes.ThreeIdentities.test_calibrations_of_other_bytes_admit_nothing.test_calibrations_of_other_bytes_admit_nothing",
+     "v2.test_v21_identity_bytes.ThreeIdentities.test_the_shipped_calibrations_name_every_class_at_the_bytes_that_run_now.test_the_shipped_calibrations_name_every_class_at_the_bytes_that_run_now"
+    ]
+   },
+   {
+    "module": "v23/test_v23_calibration_rows.py",
+    "rc": 1,
+    "ran": 11,
+    "n_fail": 7,
+    "fail_ids": [
+     "v23.test_v23_calibration_rows.Resolve.test_a_record_write_demonstrates_in_full_is_measured_only_committed_once_and_from_a_clean_tree.test_a_record_write_demonstrates_in_full_is_measured_only_committed_once_and_from_a_clean_tree",
+     "v23.test_v23_calibration_rows.Resolve.test_one_negative_fixture_byte_invalidates_that_row_only_and_calibrations_py_is_untouched.test_one_negative_fixture_byte_invalidates_that_row_only_and_calibrations_py_is_untouched",
+     "v23.test_v23_calibration_rows.Resolve.test_this_tree_cites_the_v2_3_record_it_measured_as_verified_reuse_never_measured.test_this_tree_cites_the_v2_3_record_it_measured_as_verified_reuse_never_measured",
+     "v23.test_v23_calibration_rows.ShippedRows.test_red_before_an_extra_hand_added_row_passes_the_one_way_test_and_fails_the_two_way_check.test_red_before_an_extra_hand_added_row_passes_the_one_way_test_and_fails_the_two_way_check",
+     "v23.test_v23_calibration_rows.ShippedRows.test_the_shipped_rows_are_the_catalog_s_in_both_directions.test_the_shipped_rows_are_the_catalog_s_in_both_directions",
+     "v23.test_v23_calibration_rows.Write.test_one_changed_fixture_re_demonstrates_that_row_only_and_carries_the_others.test_one_changed_fixture_re_demonstrates_that_row_only_and_carries_the_others",
+     "v23.test_v23_calibration_rows.Write.test_write_writes_nothing_while_the_record_is_current.test_write_writes_nothing_while_the_record_is_current"
+    ]
+   },
+   {
+    "module": "v23/test_v23_version_bump.py",
+    "rc": 1,
+    "ran": 8,
+    "n_fail": 5,
+    "fail_ids": [
+     "v23.test_v23_version_bump.Bump.test_N11_a_scratch_pyproject_bump_resolves_by_identity_to_the_record_already_cited.test_N11_a_scratch_pyproject_bump_resolves_by_identity_to_the_record_already_cited",
+     "v23.test_v23_version_bump.Bump.test_N11_every_consumer_and_the_M5_tests_are_unmoved_by_the_bump_and_calibrations_py_is_untouched.test_N11_every_consumer_and_the_M5_tests_are_unmoved_by_the_bump_and_calibrations_py_is_untouched",
+     "v23.test_v23_version_bump.Bump.test_N11_the_import_time_binding_under_the_bump.test_N11_the_import_time_binding_under_the_bump",
+     "v23.test_v23_version_bump.Bump.test_N12_the_bump_and_one_fixture_byte_invalidate_and_every_consumer_fails_for_that_reason.test_N12_the_bump_and_one_fixture_byte_invalidate_and_every_consumer_fails_for_that_reason",
+     "v23.test_v23_version_bump.Bump.test_N34_the_v2_2_era_record_named_by_the_current_version_is_never_measured.test_N34_the_v2_2_era_record_named_by_the_current_version_is_never_measured"
+    ]
+   }
+  ],
+  "mutant_runs": [
+   {
+    "module": "v2/test_c2_delivery_experiment.py",
+    "rc": 1,
+    "ran": 87,
+    "n_fail": 3,
+    "fail_ids": [
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_a_mapping_the_engine_cannot_admit_is_refused.test_a_mapping_the_engine_cannot_admit_is_refused",
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_static_admission_is_nine_of_nine_and_needs_the_approvals.test_static_admission_is_nine_of_nine_and_needs_the_approvals",
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_the_identity_mapping_is_backed_by_the_v2_1_falsifiability_record.test_the_identity_mapping_is_backed_by_the_v2_1_falsifiability_record"
+    ]
+   },
+   {
+    "module": "v2/test_c2_p5_acceptance.py",
+    "rc": 1,
+    "ran": 30,
+    "n_fail": 9,
+    "fail_ids": [
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_contract_hash_change_is_refused.test_a_contract_hash_change_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_mapped_back_hash_that_is_not_the_committed_is_refused.test_a_mapped_back_hash_that_is_not_the_committed_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_probe_id_change_is_refused.test_a_probe_id_change_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_re_derived_digest_that_is_not_this_tree_s_catalog_digest_is_refused.test_a_re_derived_digest_that_is_not_this_tree_s_catalog_digest_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_the_re_binding_alone_is_current.test_the_re_binding_alone_is_current",
+     "v2.test_c2_p5_acceptance.V21Records.test_each_re_verification_check_refuses_for_its_own_reason.test_each_re_verification_check_refuses_for_its_own_reason",
+     "v2.test_c2_p5_acceptance.V21Records.test_the_committed_re_verification_is_current_only_exactly_with_every_guard_run.test_the_committed_re_verification_is_current_only_exactly_with_every_guard_run"
+    ]
+   },
+   {
+    "module": "v2/test_p5_plan_v22_proposal.py",
+    "rc": 1,
+    "ran": 10,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_p5_plan_v22_proposal.Admission.test_P5_2_compiles_and_admits_only_with_the_synthetic_approvals.test_P5_2_compiles_and_admits_only_with_the_synthetic_approvals"
+    ]
+   },
+   {
+    "module": "v2/test_qualification_release_mode.py",
+    "rc": 1,
+    "ran": 11,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_qualification_release_mode.Subject.test_release_q2_reads_the_calibrations_the_rc_ships.test_release_q2_reads_the_calibrations_the_rc_ships"
+    ]
+   },
+   {
+    "module": "v2/test_v21_conformance_ruling.py",
+    "rc": 1,
+    "ran": 13,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_v21_conformance_ruling.Derivation.test_this_tree_derives_a_ruling_with_no_problem.test_this_tree_derives_a_ruling_with_no_problem"
+    ]
+   },
+   {
+    "module": "v2/test_v21_identity_bytes.py",
+    "rc": 1,
+    "ran": 4,
+    "n_fail": 2,
+    "fail_ids": [
+     "v2.test_v21_identity_bytes.ThreeIdentities.test_calibrations_of_other_bytes_admit_nothing.test_calibrations_of_other_bytes_admit_nothing",
+     "v2.test_v21_identity_bytes.ThreeIdentities.test_the_shipped_calibrations_name_every_class_at_the_bytes_that_run_now.test_the_shipped_calibrations_name_every_class_at_the_bytes_that_run_now"
+    ]
+   },
+   {
+    "module": "v23/test_v23_calibration_rows.py",
+    "rc": 1,
+    "ran": 11,
+    "n_fail": 7,
+    "fail_ids": [
+     "v23.test_v23_calibration_rows.Resolve.test_a_record_write_demonstrates_in_full_is_measured_only_committed_once_and_from_a_clean_tree.test_a_record_write_demonstrates_in_full_is_measured_only_committed_once_and_from_a_clean_tree",
+     "v23.test_v23_calibration_rows.Resolve.test_one_negative_fixture_byte_invalidates_that_row_only_and_calibrations_py_is_untouched.test_one_negative_fixture_byte_invalidates_that_row_only_and_calibrations_py_is_untouched",
+     "v23.test_v23_calibration_rows.Resolve.test_this_tree_cites_the_v2_3_record_it_measured_as_verified_reuse_never_measured.test_this_tree_cites_the_v2_3_record_it_measured_as_verified_reuse_never_measured",
+     "v23.test_v23_calibration_rows.ShippedRows.test_red_before_an_extra_hand_added_row_passes_the_one_way_test_and_fails_the_two_way_check.test_red_before_an_extra_hand_added_row_passes_the_one_way_test_and_fails_the_two_way_check",
+     "v23.test_v23_calibration_rows.ShippedRows.test_the_shipped_rows_are_the_catalog_s_in_both_directions.test_the_shipped_rows_are_the_catalog_s_in_both_directions",
+     "v23.test_v23_calibration_rows.Write.test_one_changed_fixture_re_demonstrates_that_row_only_and_carries_the_others.test_one_changed_fixture_re_demonstrates_that_row_only_and_carries_the_others",
+     "v23.test_v23_calibration_rows.Write.test_write_writes_nothing_while_the_record_is_current.test_write_writes_nothing_while_the_record_is_current"
+    ]
+   },
+   {
+    "module": "v23/test_v23_version_bump.py",
+    "rc": 1,
+    "ran": 8,
+    "n_fail": 5,
+    "fail_ids": [
+     "v23.test_v23_version_bump.Bump.test_N11_a_scratch_pyproject_bump_resolves_by_identity_to_the_record_already_cited.test_N11_a_scratch_pyproject_bump_resolves_by_identity_to_the_record_already_cited",
+     "v23.test_v23_version_bump.Bump.test_N11_every_consumer_and_the_M5_tests_are_unmoved_by_the_bump_and_calibrations_py_is_untouched.test_N11_every_consumer_and_the_M5_tests_are_unmoved_by_the_bump_and_calibrations_py_is_untouched",
+     "v23.test_v23_version_bump.Bump.test_N11_the_import_time_binding_under_the_bump.test_N11_the_import_time_binding_under_the_bump",
+     "v23.test_v23_version_bump.Bump.test_N12_the_bump_and_one_fixture_byte_invalidate_and_every_consumer_fails_for_that_reason.test_N12_the_bump_and_one_fixture_byte_invalidate_and_every_consumer_fails_for_that_reason",
+     "v23.test_v23_version_bump.Bump.test_N34_the_v2_2_era_record_named_by_the_current_version_is_never_measured.test_N34_the_v2_2_era_record_named_by_the_current_version_is_never_measured"
+    ]
+   }
+  ],
+  "classification": {
+   "v2/test_c2_delivery_experiment.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v2/test_c2_p5_acceptance.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v2/test_p5_plan_v22_proposal.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v2/test_qualification_release_mode.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v2/test_v21_conformance_ruling.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v2/test_v21_identity_bytes.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v23/test_v23_calibration_rows.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v23/test_v23_version_bump.py": "REWRITE_CONFOUNDED (fails on null render alone)"
+  }
+ },
+ {
+  "worker": "b0",
+  "index": 2,
+  "target": "aisef2/app/bundle_cli.py::main",
+  "desc": "L1111 string \"The project bundle's own tools (no run, no provider).\" emptied",
+  "why": "EQ_CANDIDATE(representative)",
+  "regen_sha256": "5318ee40d726584c6ecb5bd57ab224b10e6bf2bb76f5015dfdcd7955097ebc8f",
+  "recorded_sha256": "5318ee40d726584c6ecb5bd57ab224b10e6bf2bb76f5015dfdcd7955097ebc8f",
+  "generator_exact": true,
+  "base_vs_null_ast_identical": true,
+  "base_vs_null_note": null,
+  "null_vs_mutant_ast_diff": [
+   {
+    "const": [
+     "\"The project bundle's own tools (no run, no provider).\"",
+     "''"
+    ],
+    "null_line": 847
+   }
+  ],
+  "null_vs_mutant_changed_lines": 2,
+  "full_killer_count": 15,
+  "killer_modules": [
+   "v2/test_v21_authority_limits.py"
+  ],
+  "null_sha256": "dd2d5f2dcd414df20fef001c9babd45b4f91317255e4ebc2bb1e1720738829b0",
+  "null_runs": [
+   {
+    "module": "v2/test_v21_authority_limits.py",
+    "rc": 1,
+    "ran": 37,
+    "n_fail": 44,
+    "fail_ids": [
+     "v2.test_v21_authority_limits.Calibration.test_the_q0_checker_rejects_its_known_bad_fixture_and_an_always_pass_mutant_fails_calibration.test_the_q0_checker_rejects_its_known_bad_fixture_and_an_always_pass_mutant_fails_calibration",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_filtered_list_is_still_the_approvals_for_what_is_written_into_it.test_a_filtered_list_is_still_the_approvals_for_what_is_written_into_it",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_helper_given_the_approvals_writes_them_and_one_that_reads_them_does_not.test_a_helper_given_the_approvals_writes_them_and_one_that_reads_them_does_not",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_write_into_an_approval_already_there_is_caught.test_a_write_into_an_approval_already_there_is_caught",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approval_copied_with_changes_or_re_loaded_from_a_rebindable_name_is_caught.test_an_approval_copied_with_changes_or_re_loaded_from_a_rebindable_name_is_caught",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approval_created_rather_than_re_loaded_is_caught.test_an_approval_created_rather_than_re_loaded_is_caught",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_anything_else_in_the_key_is_caught_where_it_is_written.test_anything_else_in_the_key_is_caught_where_it_is_written"
+    ]
+   }
+  ],
+  "mutant_runs": [
+   {
+    "module": "v2/test_v21_authority_limits.py",
+    "rc": 1,
+    "ran": 37,
+    "n_fail": 44,
+    "fail_ids": [
+     "v2.test_v21_authority_limits.Calibration.test_the_q0_checker_rejects_its_known_bad_fixture_and_an_always_pass_mutant_fails_calibration.test_the_q0_checker_rejects_its_known_bad_fixture_and_an_always_pass_mutant_fails_calibration",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_filtered_list_is_still_the_approvals_for_what_is_written_into_it.test_a_filtered_list_is_still_the_approvals_for_what_is_written_into_it",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_helper_given_the_approvals_writes_them_and_one_that_reads_them_does_not.test_a_helper_given_the_approvals_writes_them_and_one_that_reads_them_does_not",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_write_into_an_approval_already_there_is_caught.test_a_write_into_an_approval_already_there_is_caught",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approval_copied_with_changes_or_re_loaded_from_a_rebindable_name_is_caught.test_an_approval_copied_with_changes_or_re_loaded_from_a_rebindable_name_is_caught",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approval_created_rather_than_re_loaded_is_caught.test_an_approval_created_rather_than_re_loaded_is_caught",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_anything_else_in_the_key_is_caught_where_it_is_written.test_anything_else_in_the_key_is_caught_where_it_is_written"
+    ]
+   }
+  ],
+  "classification": {
+   "v2/test_v21_authority_limits.py": "REWRITE_CONFOUNDED (fails on null render alone)"
+  }
+ },
+ {
+  "worker": "b0",
+  "index": 3,
+  "target": "aisef2/app/bundle_cli.py::seal",
+  "desc": "L553 tuple() -> list()",
+  "why": "EQ_CANDIDATE(representative)",
+  "regen_sha256": "7f8272bd85e32192113f3344b4bf1b5d45f462d259e712f3ff39b29da865c657",
+  "recorded_sha256": "7f8272bd85e32192113f3344b4bf1b5d45f462d259e712f3ff39b29da865c657",
+  "generator_exact": true,
+  "base_vs_null_ast_identical": true,
+  "base_vs_null_note": null,
+  "null_vs_mutant_ast_diff": [],
+  "null_vs_mutant_changed_lines": 2,
+  "full_killer_count": 15,
+  "killer_modules": [
+   "v2/test_v21_authority_limits.py"
+  ],
+  "null_sha256": "dd2d5f2dcd414df20fef001c9babd45b4f91317255e4ebc2bb1e1720738829b0",
+  "null_runs": [
+   {
+    "module": "v2/test_v21_authority_limits.py",
+    "rc": 1,
+    "ran": 37,
+    "n_fail": 44,
+    "fail_ids": [
+     "v2.test_v21_authority_limits.Calibration.test_the_q0_checker_rejects_its_known_bad_fixture_and_an_always_pass_mutant_fails_calibration.test_the_q0_checker_rejects_its_known_bad_fixture_and_an_always_pass_mutant_fails_calibration",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_filtered_list_is_still_the_approvals_for_what_is_written_into_it.test_a_filtered_list_is_still_the_approvals_for_what_is_written_into_it",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_helper_given_the_approvals_writes_them_and_one_that_reads_them_does_not.test_a_helper_given_the_approvals_writes_them_and_one_that_reads_them_does_not",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_write_into_an_approval_already_there_is_caught.test_a_write_into_an_approval_already_there_is_caught",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approval_copied_with_changes_or_re_loaded_from_a_rebindable_name_is_caught.test_an_approval_copied_with_changes_or_re_loaded_from_a_rebindable_name_is_caught",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approval_created_rather_than_re_loaded_is_caught.test_an_approval_created_rather_than_re_loaded_is_caught",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_anything_else_in_the_key_is_caught_where_it_is_written.test_anything_else_in_the_key_is_caught_where_it_is_written"
+    ]
+   }
+  ],
+  "mutant_runs": [
+   {
+    "module": "v2/test_v21_authority_limits.py",
+    "rc": 1,
+    "ran": 37,
+    "n_fail": 44,
+    "fail_ids": [
+     "v2.test_v21_authority_limits.Calibration.test_the_q0_checker_rejects_its_known_bad_fixture_and_an_always_pass_mutant_fails_calibration.test_the_q0_checker_rejects_its_known_bad_fixture_and_an_always_pass_mutant_fails_calibration",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_filtered_list_is_still_the_approvals_for_what_is_written_into_it.test_a_filtered_list_is_still_the_approvals_for_what_is_written_into_it",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_helper_given_the_approvals_writes_them_and_one_that_reads_them_does_not.test_a_helper_given_the_approvals_writes_them_and_one_that_reads_them_does_not",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_write_into_an_approval_already_there_is_caught.test_a_write_into_an_approval_already_there_is_caught",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approval_copied_with_changes_or_re_loaded_from_a_rebindable_name_is_caught.test_an_approval_copied_with_changes_or_re_loaded_from_a_rebindable_name_is_caught",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approval_created_rather_than_re_loaded_is_caught.test_an_approval_created_rather_than_re_loaded_is_caught",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_anything_else_in_the_key_is_caught_where_it_is_written.test_anything_else_in_the_key_is_caught_where_it_is_written"
+    ]
+   }
+  ],
+  "classification": {
+   "v2/test_v21_authority_limits.py": "REWRITE_CONFOUNDED (fails on null render alone)"
+  }
+ },
+ {
+  "worker": "b1",
+  "index": 0,
+  "target": "aisef2/probe/process_effect.py::_watch",
+  "desc": "L995 ObservationKind.OBSERVED->UNSUPPORTED",
+  "why": "REAL_GAP(confirmed)",
+  "regen_sha256": "a6adb8348f22eeb2b35417ac5e5d22cc703d77ab330b4cf937064ee8399a895a",
+  "recorded_sha256": "a6adb8348f22eeb2b35417ac5e5d22cc703d77ab330b4cf937064ee8399a895a",
+  "generator_exact": true,
+  "base_vs_null_ast_identical": true,
+  "base_vs_null_note": null,
+  "null_vs_mutant_ast_diff": [],
+  "null_vs_mutant_changed_lines": 2,
+  "full_killer_count": 27,
+  "killer_modules": [
+   "v2/test_c2_delivery_experiment.py",
+   "v2/test_c2_p5_acceptance.py",
+   "v2/test_p5_plan_v22_proposal.py",
+   "v2/test_qualification_release_mode.py",
+   "v2/test_v21_conformance_ruling.py",
+   "v2/test_v21_identity_bytes.py",
+   "v23/test_v23_calibration_rows.py",
+   "v23/test_v23_version_bump.py"
+  ],
+  "null_sha256": "1445364aafe39582d946426843eea02683ae4192a2b5b4eef2b7e866b29c5369",
+  "null_runs": [
+   {
+    "module": "v2/test_c2_delivery_experiment.py",
+    "rc": 1,
+    "ran": 87,
+    "n_fail": 3,
+    "fail_ids": [
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_a_mapping_the_engine_cannot_admit_is_refused.test_a_mapping_the_engine_cannot_admit_is_refused",
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_static_admission_is_nine_of_nine_and_needs_the_approvals.test_static_admission_is_nine_of_nine_and_needs_the_approvals",
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_the_identity_mapping_is_backed_by_the_v2_1_falsifiability_record.test_the_identity_mapping_is_backed_by_the_v2_1_falsifiability_record"
+    ]
+   },
+   {
+    "module": "v2/test_c2_p5_acceptance.py",
+    "rc": 1,
+    "ran": 30,
+    "n_fail": 9,
+    "fail_ids": [
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_contract_hash_change_is_refused.test_a_contract_hash_change_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_mapped_back_hash_that_is_not_the_committed_is_refused.test_a_mapped_back_hash_that_is_not_the_committed_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_probe_id_change_is_refused.test_a_probe_id_change_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_re_derived_digest_that_is_not_this_tree_s_catalog_digest_is_refused.test_a_re_derived_digest_that_is_not_this_tree_s_catalog_digest_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_the_re_binding_alone_is_current.test_the_re_binding_alone_is_current",
+     "v2.test_c2_p5_acceptance.V21Records.test_each_re_verification_check_refuses_for_its_own_reason.test_each_re_verification_check_refuses_for_its_own_reason",
+     "v2.test_c2_p5_acceptance.V21Records.test_the_committed_re_verification_is_current_only_exactly_with_every_guard_run.test_the_committed_re_verification_is_current_only_exactly_with_every_guard_run"
+    ]
+   },
+   {
+    "module": "v2/test_p5_plan_v22_proposal.py",
+    "rc": 1,
+    "ran": 10,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_p5_plan_v22_proposal.Admission.test_P5_2_compiles_and_admits_only_with_the_synthetic_approvals.test_P5_2_compiles_and_admits_only_with_the_synthetic_approvals"
+    ]
+   },
+   {
+    "module": "v2/test_qualification_release_mode.py",
+    "rc": 1,
+    "ran": 11,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_qualification_release_mode.Subject.test_release_q2_reads_the_calibrations_the_rc_ships.test_release_q2_reads_the_calibrations_the_rc_ships"
+    ]
+   },
+   {
+    "module": "v2/test_v21_conformance_ruling.py",
+    "rc": 1,
+    "ran": 13,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_v21_conformance_ruling.Derivation.test_this_tree_derives_a_ruling_with_no_problem.test_this_tree_derives_a_ruling_with_no_problem"
+    ]
+   },
+   {
+    "module": "v2/test_v21_identity_bytes.py",
+    "rc": 1,
+    "ran": 4,
+    "n_fail": 2,
+    "fail_ids": [
+     "v2.test_v21_identity_bytes.ThreeIdentities.test_calibrations_of_other_bytes_admit_nothing.test_calibrations_of_other_bytes_admit_nothing",
+     "v2.test_v21_identity_bytes.ThreeIdentities.test_the_shipped_calibrations_name_every_class_at_the_bytes_that_run_now.test_the_shipped_calibrations_name_every_class_at_the_bytes_that_run_now"
+    ]
+   },
+   {
+    "module": "v23/test_v23_calibration_rows.py",
+    "rc": 1,
+    "ran": 11,
+    "n_fail": 7,
+    "fail_ids": [
+     "v23.test_v23_calibration_rows.Resolve.test_a_record_write_demonstrates_in_full_is_measured_only_committed_once_and_from_a_clean_tree.test_a_record_write_demonstrates_in_full_is_measured_only_committed_once_and_from_a_clean_tree",
+     "v23.test_v23_calibration_rows.Resolve.test_one_negative_fixture_byte_invalidates_that_row_only_and_calibrations_py_is_untouched.test_one_negative_fixture_byte_invalidates_that_row_only_and_calibrations_py_is_untouched",
+     "v23.test_v23_calibration_rows.Resolve.test_this_tree_cites_the_v2_3_record_it_measured_as_verified_reuse_never_measured.test_this_tree_cites_the_v2_3_record_it_measured_as_verified_reuse_never_measured",
+     "v23.test_v23_calibration_rows.ShippedRows.test_red_before_an_extra_hand_added_row_passes_the_one_way_test_and_fails_the_two_way_check.test_red_before_an_extra_hand_added_row_passes_the_one_way_test_and_fails_the_two_way_check",
+     "v23.test_v23_calibration_rows.ShippedRows.test_the_shipped_rows_are_the_catalog_s_in_both_directions.test_the_shipped_rows_are_the_catalog_s_in_both_directions",
+     "v23.test_v23_calibration_rows.Write.test_one_changed_fixture_re_demonstrates_that_row_only_and_carries_the_others.test_one_changed_fixture_re_demonstrates_that_row_only_and_carries_the_others",
+     "v23.test_v23_calibration_rows.Write.test_write_writes_nothing_while_the_record_is_current.test_write_writes_nothing_while_the_record_is_current"
+    ]
+   },
+   {
+    "module": "v23/test_v23_version_bump.py",
+    "rc": 1,
+    "ran": 8,
+    "n_fail": 5,
+    "fail_ids": [
+     "v23.test_v23_version_bump.Bump.test_N11_a_scratch_pyproject_bump_resolves_by_identity_to_the_record_already_cited.test_N11_a_scratch_pyproject_bump_resolves_by_identity_to_the_record_already_cited",
+     "v23.test_v23_version_bump.Bump.test_N11_every_consumer_and_the_M5_tests_are_unmoved_by_the_bump_and_calibrations_py_is_untouched.test_N11_every_consumer_and_the_M5_tests_are_unmoved_by_the_bump_and_calibrations_py_is_untouched",
+     "v23.test_v23_version_bump.Bump.test_N11_the_import_time_binding_under_the_bump.test_N11_the_import_time_binding_under_the_bump",
+     "v23.test_v23_version_bump.Bump.test_N12_the_bump_and_one_fixture_byte_invalidate_and_every_consumer_fails_for_that_reason.test_N12_the_bump_and_one_fixture_byte_invalidate_and_every_consumer_fails_for_that_reason",
+     "v23.test_v23_version_bump.Bump.test_N34_the_v2_2_era_record_named_by_the_current_version_is_never_measured.test_N34_the_v2_2_era_record_named_by_the_current_version_is_never_measured"
+    ]
+   }
+  ],
+  "mutant_runs": [
+   {
+    "module": "v2/test_c2_delivery_experiment.py",
+    "rc": 1,
+    "ran": 87,
+    "n_fail": 3,
+    "fail_ids": [
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_a_mapping_the_engine_cannot_admit_is_refused.test_a_mapping_the_engine_cannot_admit_is_refused",
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_static_admission_is_nine_of_nine_and_needs_the_approvals.test_static_admission_is_nine_of_nine_and_needs_the_approvals",
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_the_identity_mapping_is_backed_by_the_v2_1_falsifiability_record.test_the_identity_mapping_is_backed_by_the_v2_1_falsifiability_record"
+    ]
+   },
+   {
+    "module": "v2/test_c2_p5_acceptance.py",
+    "rc": 1,
+    "ran": 30,
+    "n_fail": 9,
+    "fail_ids": [
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_contract_hash_change_is_refused.test_a_contract_hash_change_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_mapped_back_hash_that_is_not_the_committed_is_refused.test_a_mapped_back_hash_that_is_not_the_committed_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_probe_id_change_is_refused.test_a_probe_id_change_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_re_derived_digest_that_is_not_this_tree_s_catalog_digest_is_refused.test_a_re_derived_digest_that_is_not_this_tree_s_catalog_digest_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_the_re_binding_alone_is_current.test_the_re_binding_alone_is_current",
+     "v2.test_c2_p5_acceptance.V21Records.test_each_re_verification_check_refuses_for_its_own_reason.test_each_re_verification_check_refuses_for_its_own_reason",
+     "v2.test_c2_p5_acceptance.V21Records.test_the_committed_re_verification_is_current_only_exactly_with_every_guard_run.test_the_committed_re_verification_is_current_only_exactly_with_every_guard_run"
+    ]
+   },
+   {
+    "module": "v2/test_p5_plan_v22_proposal.py",
+    "rc": 1,
+    "ran": 10,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_p5_plan_v22_proposal.Admission.test_P5_2_compiles_and_admits_only_with_the_synthetic_approvals.test_P5_2_compiles_and_admits_only_with_the_synthetic_approvals"
+    ]
+   },
+   {
+    "module": "v2/test_qualification_release_mode.py",
+    "rc": 1,
+    "ran": 11,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_qualification_release_mode.Subject.test_release_q2_reads_the_calibrations_the_rc_ships.test_release_q2_reads_the_calibrations_the_rc_ships"
+    ]
+   },
+   {
+    "module": "v2/test_v21_conformance_ruling.py",
+    "rc": 1,
+    "ran": 13,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_v21_conformance_ruling.Derivation.test_this_tree_derives_a_ruling_with_no_problem.test_this_tree_derives_a_ruling_with_no_problem"
+    ]
+   },
+   {
+    "module": "v2/test_v21_identity_bytes.py",
+    "rc": 1,
+    "ran": 4,
+    "n_fail": 2,
+    "fail_ids": [
+     "v2.test_v21_identity_bytes.ThreeIdentities.test_calibrations_of_other_bytes_admit_nothing.test_calibrations_of_other_bytes_admit_nothing",
+     "v2.test_v21_identity_bytes.ThreeIdentities.test_the_shipped_calibrations_name_every_class_at_the_bytes_that_run_now.test_the_shipped_calibrations_name_every_class_at_the_bytes_that_run_now"
+    ]
+   },
+   {
+    "module": "v23/test_v23_calibration_rows.py",
+    "rc": 1,
+    "ran": 11,
+    "n_fail": 7,
+    "fail_ids": [
+     "v23.test_v23_calibration_rows.Resolve.test_a_record_write_demonstrates_in_full_is_measured_only_committed_once_and_from_a_clean_tree.test_a_record_write_demonstrates_in_full_is_measured_only_committed_once_and_from_a_clean_tree",
+     "v23.test_v23_calibration_rows.Resolve.test_one_negative_fixture_byte_invalidates_that_row_only_and_calibrations_py_is_untouched.test_one_negative_fixture_byte_invalidates_that_row_only_and_calibrations_py_is_untouched",
+     "v23.test_v23_calibration_rows.Resolve.test_this_tree_cites_the_v2_3_record_it_measured_as_verified_reuse_never_measured.test_this_tree_cites_the_v2_3_record_it_measured_as_verified_reuse_never_measured",
+     "v23.test_v23_calibration_rows.ShippedRows.test_red_before_an_extra_hand_added_row_passes_the_one_way_test_and_fails_the_two_way_check.test_red_before_an_extra_hand_added_row_passes_the_one_way_test_and_fails_the_two_way_check",
+     "v23.test_v23_calibration_rows.ShippedRows.test_the_shipped_rows_are_the_catalog_s_in_both_directions.test_the_shipped_rows_are_the_catalog_s_in_both_directions",
+     "v23.test_v23_calibration_rows.Write.test_one_changed_fixture_re_demonstrates_that_row_only_and_carries_the_others.test_one_changed_fixture_re_demonstrates_that_row_only_and_carries_the_others",
+     "v23.test_v23_calibration_rows.Write.test_write_writes_nothing_while_the_record_is_current.test_write_writes_nothing_while_the_record_is_current"
+    ]
+   },
+   {
+    "module": "v23/test_v23_version_bump.py",
+    "rc": 1,
+    "ran": 8,
+    "n_fail": 5,
+    "fail_ids": [
+     "v23.test_v23_version_bump.Bump.test_N11_a_scratch_pyproject_bump_resolves_by_identity_to_the_record_already_cited.test_N11_a_scratch_pyproject_bump_resolves_by_identity_to_the_record_already_cited",
+     "v23.test_v23_version_bump.Bump.test_N11_every_consumer_and_the_M5_tests_are_unmoved_by_the_bump_and_calibrations_py_is_untouched.test_N11_every_consumer_and_the_M5_tests_are_unmoved_by_the_bump_and_calibrations_py_is_untouched",
+     "v23.test_v23_version_bump.Bump.test_N11_the_import_time_binding_under_the_bump.test_N11_the_import_time_binding_under_the_bump",
+     "v23.test_v23_version_bump.Bump.test_N12_the_bump_and_one_fixture_byte_invalidate_and_every_consumer_fails_for_that_reason.test_N12_the_bump_and_one_fixture_byte_invalidate_and_every_consumer_fails_for_that_reason",
+     "v23.test_v23_version_bump.Bump.test_N34_the_v2_2_era_record_named_by_the_current_version_is_never_measured.test_N34_the_v2_2_era_record_named_by_the_current_version_is_never_measured"
+    ]
+   }
+  ],
+  "classification": {
+   "v2/test_c2_delivery_experiment.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v2/test_c2_p5_acceptance.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v2/test_p5_plan_v22_proposal.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v2/test_qualification_release_mode.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v2/test_v21_conformance_ruling.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v2/test_v21_identity_bytes.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v23/test_v23_calibration_rows.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v23/test_v23_version_bump.py": "REWRITE_CONFOUNDED (fails on null render alone)"
+  }
+ },
+ {
+  "worker": "b1",
+  "index": 1,
+  "target": "aisef2/probe/process_effect.py::_watch",
+  "desc": "L995 ObservationKind.OBSERVED->NON_CONTROLLER_SIGNAL",
+  "why": "REAL_GAP(confirmed)",
+  "regen_sha256": "0dfa9c817507e79e53abc40cfbb2014ec81e4ead09d575db9fd8127990a913f0",
+  "recorded_sha256": "0dfa9c817507e79e53abc40cfbb2014ec81e4ead09d575db9fd8127990a913f0",
+  "generator_exact": true,
+  "base_vs_null_ast_identical": true,
+  "base_vs_null_note": null,
+  "null_vs_mutant_ast_diff": [],
+  "null_vs_mutant_changed_lines": 2,
+  "full_killer_count": 27,
+  "killer_modules": [
+   "v2/test_c2_delivery_experiment.py",
+   "v2/test_c2_p5_acceptance.py",
+   "v2/test_p5_plan_v22_proposal.py",
+   "v2/test_qualification_release_mode.py",
+   "v2/test_v21_conformance_ruling.py",
+   "v2/test_v21_identity_bytes.py",
+   "v23/test_v23_calibration_rows.py",
+   "v23/test_v23_version_bump.py"
+  ],
+  "null_sha256": "1445364aafe39582d946426843eea02683ae4192a2b5b4eef2b7e866b29c5369",
+  "null_runs": [
+   {
+    "module": "v2/test_c2_delivery_experiment.py",
+    "rc": 1,
+    "ran": 87,
+    "n_fail": 3,
+    "fail_ids": [
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_a_mapping_the_engine_cannot_admit_is_refused.test_a_mapping_the_engine_cannot_admit_is_refused",
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_static_admission_is_nine_of_nine_and_needs_the_approvals.test_static_admission_is_nine_of_nine_and_needs_the_approvals",
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_the_identity_mapping_is_backed_by_the_v2_1_falsifiability_record.test_the_identity_mapping_is_backed_by_the_v2_1_falsifiability_record"
+    ]
+   },
+   {
+    "module": "v2/test_c2_p5_acceptance.py",
+    "rc": 1,
+    "ran": 30,
+    "n_fail": 9,
+    "fail_ids": [
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_contract_hash_change_is_refused.test_a_contract_hash_change_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_mapped_back_hash_that_is_not_the_committed_is_refused.test_a_mapped_back_hash_that_is_not_the_committed_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_probe_id_change_is_refused.test_a_probe_id_change_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_re_derived_digest_that_is_not_this_tree_s_catalog_digest_is_refused.test_a_re_derived_digest_that_is_not_this_tree_s_catalog_digest_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_the_re_binding_alone_is_current.test_the_re_binding_alone_is_current",
+     "v2.test_c2_p5_acceptance.V21Records.test_each_re_verification_check_refuses_for_its_own_reason.test_each_re_verification_check_refuses_for_its_own_reason",
+     "v2.test_c2_p5_acceptance.V21Records.test_the_committed_re_verification_is_current_only_exactly_with_every_guard_run.test_the_committed_re_verification_is_current_only_exactly_with_every_guard_run"
+    ]
+   },
+   {
+    "module": "v2/test_p5_plan_v22_proposal.py",
+    "rc": 1,
+    "ran": 10,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_p5_plan_v22_proposal.Admission.test_P5_2_compiles_and_admits_only_with_the_synthetic_approvals.test_P5_2_compiles_and_admits_only_with_the_synthetic_approvals"
+    ]
+   },
+   {
+    "module": "v2/test_qualification_release_mode.py",
+    "rc": 1,
+    "ran": 11,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_qualification_release_mode.Subject.test_release_q2_reads_the_calibrations_the_rc_ships.test_release_q2_reads_the_calibrations_the_rc_ships"
+    ]
+   },
+   {
+    "module": "v2/test_v21_conformance_ruling.py",
+    "rc": 1,
+    "ran": 13,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_v21_conformance_ruling.Derivation.test_this_tree_derives_a_ruling_with_no_problem.test_this_tree_derives_a_ruling_with_no_problem"
+    ]
+   },
+   {
+    "module": "v2/test_v21_identity_bytes.py",
+    "rc": 1,
+    "ran": 4,
+    "n_fail": 2,
+    "fail_ids": [
+     "v2.test_v21_identity_bytes.ThreeIdentities.test_calibrations_of_other_bytes_admit_nothing.test_calibrations_of_other_bytes_admit_nothing",
+     "v2.test_v21_identity_bytes.ThreeIdentities.test_the_shipped_calibrations_name_every_class_at_the_bytes_that_run_now.test_the_shipped_calibrations_name_every_class_at_the_bytes_that_run_now"
+    ]
+   },
+   {
+    "module": "v23/test_v23_calibration_rows.py",
+    "rc": 1,
+    "ran": 11,
+    "n_fail": 7,
+    "fail_ids": [
+     "v23.test_v23_calibration_rows.Resolve.test_a_record_write_demonstrates_in_full_is_measured_only_committed_once_and_from_a_clean_tree.test_a_record_write_demonstrates_in_full_is_measured_only_committed_once_and_from_a_clean_tree",
+     "v23.test_v23_calibration_rows.Resolve.test_one_negative_fixture_byte_invalidates_that_row_only_and_calibrations_py_is_untouched.test_one_negative_fixture_byte_invalidates_that_row_only_and_calibrations_py_is_untouched",
+     "v23.test_v23_calibration_rows.Resolve.test_this_tree_cites_the_v2_3_record_it_measured_as_verified_reuse_never_measured.test_this_tree_cites_the_v2_3_record_it_measured_as_verified_reuse_never_measured",
+     "v23.test_v23_calibration_rows.ShippedRows.test_red_before_an_extra_hand_added_row_passes_the_one_way_test_and_fails_the_two_way_check.test_red_before_an_extra_hand_added_row_passes_the_one_way_test_and_fails_the_two_way_check",
+     "v23.test_v23_calibration_rows.ShippedRows.test_the_shipped_rows_are_the_catalog_s_in_both_directions.test_the_shipped_rows_are_the_catalog_s_in_both_directions",
+     "v23.test_v23_calibration_rows.Write.test_one_changed_fixture_re_demonstrates_that_row_only_and_carries_the_others.test_one_changed_fixture_re_demonstrates_that_row_only_and_carries_the_others",
+     "v23.test_v23_calibration_rows.Write.test_write_writes_nothing_while_the_record_is_current.test_write_writes_nothing_while_the_record_is_current"
+    ]
+   },
+   {
+    "module": "v23/test_v23_version_bump.py",
+    "rc": 1,
+    "ran": 8,
+    "n_fail": 5,
+    "fail_ids": [
+     "v23.test_v23_version_bump.Bump.test_N11_a_scratch_pyproject_bump_resolves_by_identity_to_the_record_already_cited.test_N11_a_scratch_pyproject_bump_resolves_by_identity_to_the_record_already_cited",
+     "v23.test_v23_version_bump.Bump.test_N11_every_consumer_and_the_M5_tests_are_unmoved_by_the_bump_and_calibrations_py_is_untouched.test_N11_every_consumer_and_the_M5_tests_are_unmoved_by_the_bump_and_calibrations_py_is_untouched",
+     "v23.test_v23_version_bump.Bump.test_N11_the_import_time_binding_under_the_bump.test_N11_the_import_time_binding_under_the_bump",
+     "v23.test_v23_version_bump.Bump.test_N12_the_bump_and_one_fixture_byte_invalidate_and_every_consumer_fails_for_that_reason.test_N12_the_bump_and_one_fixture_byte_invalidate_and_every_consumer_fails_for_that_reason",
+     "v23.test_v23_version_bump.Bump.test_N34_the_v2_2_era_record_named_by_the_current_version_is_never_measured.test_N34_the_v2_2_era_record_named_by_the_current_version_is_never_measured"
+    ]
+   }
+  ],
+  "mutant_runs": [
+   {
+    "module": "v2/test_c2_delivery_experiment.py",
+    "rc": 1,
+    "ran": 87,
+    "n_fail": 3,
+    "fail_ids": [
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_a_mapping_the_engine_cannot_admit_is_refused.test_a_mapping_the_engine_cannot_admit_is_refused",
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_static_admission_is_nine_of_nine_and_needs_the_approvals.test_static_admission_is_nine_of_nine_and_needs_the_approvals",
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_the_identity_mapping_is_backed_by_the_v2_1_falsifiability_record.test_the_identity_mapping_is_backed_by_the_v2_1_falsifiability_record"
+    ]
+   },
+   {
+    "module": "v2/test_c2_p5_acceptance.py",
+    "rc": 1,
+    "ran": 30,
+    "n_fail": 9,
+    "fail_ids": [
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_contract_hash_change_is_refused.test_a_contract_hash_change_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_mapped_back_hash_that_is_not_the_committed_is_refused.test_a_mapped_back_hash_that_is_not_the_committed_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_probe_id_change_is_refused.test_a_probe_id_change_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_re_derived_digest_that_is_not_this_tree_s_catalog_digest_is_refused.test_a_re_derived_digest_that_is_not_this_tree_s_catalog_digest_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_the_re_binding_alone_is_current.test_the_re_binding_alone_is_current",
+     "v2.test_c2_p5_acceptance.V21Records.test_each_re_verification_check_refuses_for_its_own_reason.test_each_re_verification_check_refuses_for_its_own_reason",
+     "v2.test_c2_p5_acceptance.V21Records.test_the_committed_re_verification_is_current_only_exactly_with_every_guard_run.test_the_committed_re_verification_is_current_only_exactly_with_every_guard_run"
+    ]
+   },
+   {
+    "module": "v2/test_p5_plan_v22_proposal.py",
+    "rc": 1,
+    "ran": 10,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_p5_plan_v22_proposal.Admission.test_P5_2_compiles_and_admits_only_with_the_synthetic_approvals.test_P5_2_compiles_and_admits_only_with_the_synthetic_approvals"
+    ]
+   },
+   {
+    "module": "v2/test_qualification_release_mode.py",
+    "rc": 1,
+    "ran": 11,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_qualification_release_mode.Subject.test_release_q2_reads_the_calibrations_the_rc_ships.test_release_q2_reads_the_calibrations_the_rc_ships"
+    ]
+   },
+   {
+    "module": "v2/test_v21_conformance_ruling.py",
+    "rc": 1,
+    "ran": 13,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_v21_conformance_ruling.Derivation.test_this_tree_derives_a_ruling_with_no_problem.test_this_tree_derives_a_ruling_with_no_problem"
+    ]
+   },
+   {
+    "module": "v2/test_v21_identity_bytes.py",
+    "rc": 1,
+    "ran": 4,
+    "n_fail": 2,
+    "fail_ids": [
+     "v2.test_v21_identity_bytes.ThreeIdentities.test_calibrations_of_other_bytes_admit_nothing.test_calibrations_of_other_bytes_admit_nothing",
+     "v2.test_v21_identity_bytes.ThreeIdentities.test_the_shipped_calibrations_name_every_class_at_the_bytes_that_run_now.test_the_shipped_calibrations_name_every_class_at_the_bytes_that_run_now"
+    ]
+   },
+   {
+    "module": "v23/test_v23_calibration_rows.py",
+    "rc": 1,
+    "ran": 11,
+    "n_fail": 7,
+    "fail_ids": [
+     "v23.test_v23_calibration_rows.Resolve.test_a_record_write_demonstrates_in_full_is_measured_only_committed_once_and_from_a_clean_tree.test_a_record_write_demonstrates_in_full_is_measured_only_committed_once_and_from_a_clean_tree",
+     "v23.test_v23_calibration_rows.Resolve.test_one_negative_fixture_byte_invalidates_that_row_only_and_calibrations_py_is_untouched.test_one_negative_fixture_byte_invalidates_that_row_only_and_calibrations_py_is_untouched",
+     "v23.test_v23_calibration_rows.Resolve.test_this_tree_cites_the_v2_3_record_it_measured_as_verified_reuse_never_measured.test_this_tree_cites_the_v2_3_record_it_measured_as_verified_reuse_never_measured",
+     "v23.test_v23_calibration_rows.ShippedRows.test_red_before_an_extra_hand_added_row_passes_the_one_way_test_and_fails_the_two_way_check.test_red_before_an_extra_hand_added_row_passes_the_one_way_test_and_fails_the_two_way_check",
+     "v23.test_v23_calibration_rows.ShippedRows.test_the_shipped_rows_are_the_catalog_s_in_both_directions.test_the_shipped_rows_are_the_catalog_s_in_both_directions",
+     "v23.test_v23_calibration_rows.Write.test_one_changed_fixture_re_demonstrates_that_row_only_and_carries_the_others.test_one_changed_fixture_re_demonstrates_that_row_only_and_carries_the_others",
+     "v23.test_v23_calibration_rows.Write.test_write_writes_nothing_while_the_record_is_current.test_write_writes_nothing_while_the_record_is_current"
+    ]
+   },
+   {
+    "module": "v23/test_v23_version_bump.py",
+    "rc": 1,
+    "ran": 8,
+    "n_fail": 5,
+    "fail_ids": [
+     "v23.test_v23_version_bump.Bump.test_N11_a_scratch_pyproject_bump_resolves_by_identity_to_the_record_already_cited.test_N11_a_scratch_pyproject_bump_resolves_by_identity_to_the_record_already_cited",
+     "v23.test_v23_version_bump.Bump.test_N11_every_consumer_and_the_M5_tests_are_unmoved_by_the_bump_and_calibrations_py_is_untouched.test_N11_every_consumer_and_the_M5_tests_are_unmoved_by_the_bump_and_calibrations_py_is_untouched",
+     "v23.test_v23_version_bump.Bump.test_N11_the_import_time_binding_under_the_bump.test_N11_the_import_time_binding_under_the_bump",
+     "v23.test_v23_version_bump.Bump.test_N12_the_bump_and_one_fixture_byte_invalidate_and_every_consumer_fails_for_that_reason.test_N12_the_bump_and_one_fixture_byte_invalidate_and_every_consumer_fails_for_that_reason",
+     "v23.test_v23_version_bump.Bump.test_N34_the_v2_2_era_record_named_by_the_current_version_is_never_measured.test_N34_the_v2_2_era_record_named_by_the_current_version_is_never_measured"
+    ]
+   }
+  ],
+  "classification": {
+   "v2/test_c2_delivery_experiment.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v2/test_c2_p5_acceptance.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v2/test_p5_plan_v22_proposal.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v2/test_qualification_release_mode.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v2/test_v21_conformance_ruling.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v2/test_v21_identity_bytes.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v23/test_v23_calibration_rows.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v23/test_v23_version_bump.py": "REWRITE_CONFOUNDED (fails on null render alone)"
+  }
+ },
+ {
+  "worker": "b1",
+  "index": 2,
+  "target": "aisef2/probe/process_effect.py::HARNESS/main",
+  "desc": "HARNESS L285 dict entry 0 dropped",
+  "why": "EQ_CANDIDATE(representative)",
+  "regen_sha256": "d5deaef04910c5c8d7cdd1a6304d88d665062723c0fe7bab30b36a39e596799e",
+  "recorded_sha256": "d5deaef04910c5c8d7cdd1a6304d88d665062723c0fe7bab30b36a39e596799e",
+  "generator_exact": true,
+  "base_vs_null_ast_identical": false,
+  "base_vs_null_note": {
+   "outer_diff": [
+    {
+     "const": [
+      "'\\nimport hashlib, hmac, json, os, queue, subprocess, sys, threading, time\\nfrom importlib",
+      "'import hashlib, hmac, json, os, queue, subprocess, sys, threading, time\\nfrom importlib.m"
+     ],
+     "null_line": 487,
+     "child_diff": []
+    }
+   ],
+   "child_ast_identical": true
+  },
+  "null_vs_mutant_ast_diff": [
+   {
+    "const": [
+     "'import hashlib, hmac, json, os, queue, subprocess, sys, threading, time\\nfrom importlib.m",
+     "'import hashlib, hmac, json, os, queue, subprocess, sys, threading, time\\nfrom importlib.m"
+    ],
+    "null_line": 321,
+    "child_diff": [
+     {
+      "shape": "node-count 3382 vs 3379 (structural mutation, see unified diff)"
+     }
+    ]
+   }
+  ],
+  "null_vs_mutant_changed_lines": 2,
+  "full_killer_count": 28,
+  "killer_modules": [
+   "v2/test_c2_delivery_experiment.py",
+   "v2/test_c2_p5_acceptance.py",
+   "v2/test_p5_plan_v22_proposal.py",
+   "v2/test_qualification_release_mode.py",
+   "v2/test_v21_conformance_ruling.py",
+   "v2/test_v21_identity_bytes.py",
+   "v23/test_v23_calibration_rows.py",
+   "v23/test_v23_version_bump.py"
+  ],
+  "null_sha256": "f286d60269d13b8c4a5935ef41ffb685039413eb660acdb296af00dbf9040f71",
+  "null_runs": [
+   {
+    "module": "v2/test_c2_delivery_experiment.py",
+    "rc": 1,
+    "ran": 87,
+    "n_fail": 3,
+    "fail_ids": [
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_a_mapping_the_engine_cannot_admit_is_refused.test_a_mapping_the_engine_cannot_admit_is_refused",
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_static_admission_is_nine_of_nine_and_needs_the_approvals.test_static_admission_is_nine_of_nine_and_needs_the_approvals",
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_the_identity_mapping_is_backed_by_the_v2_1_falsifiability_record.test_the_identity_mapping_is_backed_by_the_v2_1_falsifiability_record"
+    ]
+   },
+   {
+    "module": "v2/test_c2_p5_acceptance.py",
+    "rc": 1,
+    "ran": 30,
+    "n_fail": 9,
+    "fail_ids": [
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_contract_hash_change_is_refused.test_a_contract_hash_change_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_mapped_back_hash_that_is_not_the_committed_is_refused.test_a_mapped_back_hash_that_is_not_the_committed_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_probe_id_change_is_refused.test_a_probe_id_change_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_re_derived_digest_that_is_not_this_tree_s_catalog_digest_is_refused.test_a_re_derived_digest_that_is_not_this_tree_s_catalog_digest_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_the_re_binding_alone_is_current.test_the_re_binding_alone_is_current",
+     "v2.test_c2_p5_acceptance.V21Records.test_each_re_verification_check_refuses_for_its_own_reason.test_each_re_verification_check_refuses_for_its_own_reason",
+     "v2.test_c2_p5_acceptance.V21Records.test_the_committed_re_verification_is_current_only_exactly_with_every_guard_run.test_the_committed_re_verification_is_current_only_exactly_with_every_guard_run"
+    ]
+   },
+   {
+    "module": "v2/test_p5_plan_v22_proposal.py",
+    "rc": 1,
+    "ran": 10,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_p5_plan_v22_proposal.Admission.test_P5_2_compiles_and_admits_only_with_the_synthetic_approvals.test_P5_2_compiles_and_admits_only_with_the_synthetic_approvals"
+    ]
+   },
+   {
+    "module": "v2/test_qualification_release_mode.py",
+    "rc": 1,
+    "ran": 11,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_qualification_release_mode.Subject.test_release_q2_reads_the_calibrations_the_rc_ships.test_release_q2_reads_the_calibrations_the_rc_ships"
+    ]
+   },
+   {
+    "module": "v2/test_v21_conformance_ruling.py",
+    "rc": 1,
+    "ran": 13,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_v21_conformance_ruling.Derivation.test_this_tree_derives_a_ruling_with_no_problem.test_this_tree_derives_a_ruling_with_no_problem"
+    ]
+   },
+   {
+    "module": "v2/test_v21_identity_bytes.py",
+    "rc": 1,
+    "ran": 4,
+    "n_fail": 3,
+    "fail_ids": [
+     "v2.test_v21_identity_bytes.PthChannel.test_every_active_probe_launch_carries_minus_S.test_every_active_probe_launch_carries_minus_S",
+     "v2.test_v21_identity_bytes.ThreeIdentities.test_calibrations_of_other_bytes_admit_nothing.test_calibrations_of_other_bytes_admit_nothing",
+     "v2.test_v21_identity_bytes.ThreeIdentities.test_the_shipped_calibrations_name_every_class_at_the_bytes_that_run_now.test_the_shipped_calibrations_name_every_class_at_the_bytes_that_run_now"
+    ]
+   },
+   {
+    "module": "v23/test_v23_calibration_rows.py",
+    "rc": 1,
+    "ran": 11,
+    "n_fail": 7,
+    "fail_ids": [
+     "v23.test_v23_calibration_rows.Resolve.test_a_record_write_demonstrates_in_full_is_measured_only_committed_once_and_from_a_clean_tree.test_a_record_write_demonstrates_in_full_is_measured_only_committed_once_and_from_a_clean_tree",
+     "v23.test_v23_calibration_rows.Resolve.test_one_negative_fixture_byte_invalidates_that_row_only_and_calibrations_py_is_untouched.test_one_negative_fixture_byte_invalidates_that_row_only_and_calibrations_py_is_untouched",
+     "v23.test_v23_calibration_rows.Resolve.test_this_tree_cites_the_v2_3_record_it_measured_as_verified_reuse_never_measured.test_this_tree_cites_the_v2_3_record_it_measured_as_verified_reuse_never_measured",
+     "v23.test_v23_calibration_rows.ShippedRows.test_red_before_an_extra_hand_added_row_passes_the_one_way_test_and_fails_the_two_way_check.test_red_before_an_extra_hand_added_row_passes_the_one_way_test_and_fails_the_two_way_check",
+     "v23.test_v23_calibration_rows.ShippedRows.test_the_shipped_rows_are_the_catalog_s_in_both_directions.test_the_shipped_rows_are_the_catalog_s_in_both_directions",
+     "v23.test_v23_calibration_rows.Write.test_one_changed_fixture_re_demonstrates_that_row_only_and_carries_the_others.test_one_changed_fixture_re_demonstrates_that_row_only_and_carries_the_others",
+     "v23.test_v23_calibration_rows.Write.test_write_writes_nothing_while_the_record_is_current.test_write_writes_nothing_while_the_record_is_current"
+    ]
+   },
+   {
+    "module": "v23/test_v23_version_bump.py",
+    "rc": 1,
+    "ran": 8,
+    "n_fail": 5,
+    "fail_ids": [
+     "v23.test_v23_version_bump.Bump.test_N11_a_scratch_pyproject_bump_resolves_by_identity_to_the_record_already_cited.test_N11_a_scratch_pyproject_bump_resolves_by_identity_to_the_record_already_cited",
+     "v23.test_v23_version_bump.Bump.test_N11_every_consumer_and_the_M5_tests_are_unmoved_by_the_bump_and_calibrations_py_is_untouched.test_N11_every_consumer_and_the_M5_tests_are_unmoved_by_the_bump_and_calibrations_py_is_untouched",
+     "v23.test_v23_version_bump.Bump.test_N11_the_import_time_binding_under_the_bump.test_N11_the_import_time_binding_under_the_bump",
+     "v23.test_v23_version_bump.Bump.test_N12_the_bump_and_one_fixture_byte_invalidate_and_every_consumer_fails_for_that_reason.test_N12_the_bump_and_one_fixture_byte_invalidate_and_every_consumer_fails_for_that_reason",
+     "v23.test_v23_version_bump.Bump.test_N34_the_v2_2_era_record_named_by_the_current_version_is_never_measured.test_N34_the_v2_2_era_record_named_by_the_current_version_is_never_measured"
+    ]
+   }
+  ],
+  "mutant_runs": [
+   {
+    "module": "v2/test_c2_delivery_experiment.py",
+    "rc": 1,
+    "ran": 87,
+    "n_fail": 3,
+    "fail_ids": [
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_a_mapping_the_engine_cannot_admit_is_refused.test_a_mapping_the_engine_cannot_admit_is_refused",
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_static_admission_is_nine_of_nine_and_needs_the_approvals.test_static_admission_is_nine_of_nine_and_needs_the_approvals",
+     "v2.test_c2_delivery_experiment.PlanCorrection.test_the_identity_mapping_is_backed_by_the_v2_1_falsifiability_record.test_the_identity_mapping_is_backed_by_the_v2_1_falsifiability_record"
+    ]
+   },
+   {
+    "module": "v2/test_c2_p5_acceptance.py",
+    "rc": 1,
+    "ran": 30,
+    "n_fail": 9,
+    "fail_ids": [
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_contract_hash_change_is_refused.test_a_contract_hash_change_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_mapped_back_hash_that_is_not_the_committed_is_refused.test_a_mapped_back_hash_that_is_not_the_committed_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_probe_id_change_is_refused.test_a_probe_id_change_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_re_derived_digest_that_is_not_this_tree_s_catalog_digest_is_refused.test_a_re_derived_digest_that_is_not_this_tree_s_catalog_digest_is_refused",
+     "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_the_re_binding_alone_is_current.test_the_re_binding_alone_is_current",
+     "v2.test_c2_p5_acceptance.V21Records.test_each_re_verification_check_refuses_for_its_own_reason.test_each_re_verification_check_refuses_for_its_own_reason",
+     "v2.test_c2_p5_acceptance.V21Records.test_the_committed_re_verification_is_current_only_exactly_with_every_guard_run.test_the_committed_re_verification_is_current_only_exactly_with_every_guard_run"
+    ]
+   },
+   {
+    "module": "v2/test_p5_plan_v22_proposal.py",
+    "rc": 1,
+    "ran": 10,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_p5_plan_v22_proposal.Admission.test_P5_2_compiles_and_admits_only_with_the_synthetic_approvals.test_P5_2_compiles_and_admits_only_with_the_synthetic_approvals"
+    ]
+   },
+   {
+    "module": "v2/test_qualification_release_mode.py",
+    "rc": 1,
+    "ran": 11,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_qualification_release_mode.Subject.test_release_q2_reads_the_calibrations_the_rc_ships.test_release_q2_reads_the_calibrations_the_rc_ships"
+    ]
+   },
+   {
+    "module": "v2/test_v21_conformance_ruling.py",
+    "rc": 1,
+    "ran": 13,
+    "n_fail": 1,
+    "fail_ids": [
+     "v2.test_v21_conformance_ruling.Derivation.test_this_tree_derives_a_ruling_with_no_problem.test_this_tree_derives_a_ruling_with_no_problem"
+    ]
+   },
+   {
+    "module": "v2/test_v21_identity_bytes.py",
+    "rc": 1,
+    "ran": 4,
+    "n_fail": 3,
+    "fail_ids": [
+     "v2.test_v21_identity_bytes.PthChannel.test_every_active_probe_launch_carries_minus_S.test_every_active_probe_launch_carries_minus_S",
+     "v2.test_v21_identity_bytes.ThreeIdentities.test_calibrations_of_other_bytes_admit_nothing.test_calibrations_of_other_bytes_admit_nothing",
+     "v2.test_v21_identity_bytes.ThreeIdentities.test_the_shipped_calibrations_name_every_class_at_the_bytes_that_run_now.test_the_shipped_calibrations_name_every_class_at_the_bytes_that_run_now"
+    ]
+   },
+   {
+    "module": "v23/test_v23_calibration_rows.py",
+    "rc": 1,
+    "ran": 11,
+    "n_fail": 7,
+    "fail_ids": [
+     "v23.test_v23_calibration_rows.Resolve.test_a_record_write_demonstrates_in_full_is_measured_only_committed_once_and_from_a_clean_tree.test_a_record_write_demonstrates_in_full_is_measured_only_committed_once_and_from_a_clean_tree",
+     "v23.test_v23_calibration_rows.Resolve.test_one_negative_fixture_byte_invalidates_that_row_only_and_calibrations_py_is_untouched.test_one_negative_fixture_byte_invalidates_that_row_only_and_calibrations_py_is_untouched",
+     "v23.test_v23_calibration_rows.Resolve.test_this_tree_cites_the_v2_3_record_it_measured_as_verified_reuse_never_measured.test_this_tree_cites_the_v2_3_record_it_measured_as_verified_reuse_never_measured",
+     "v23.test_v23_calibration_rows.ShippedRows.test_red_before_an_extra_hand_added_row_passes_the_one_way_test_and_fails_the_two_way_check.test_red_before_an_extra_hand_added_row_passes_the_one_way_test_and_fails_the_two_way_check",
+     "v23.test_v23_calibration_rows.ShippedRows.test_the_shipped_rows_are_the_catalog_s_in_both_directions.test_the_shipped_rows_are_the_catalog_s_in_both_directions",
+     "v23.test_v23_calibration_rows.Write.test_one_changed_fixture_re_demonstrates_that_row_only_and_carries_the_others.test_one_changed_fixture_re_demonstrates_that_row_only_and_carries_the_others",
+     "v23.test_v23_calibration_rows.Write.test_write_writes_nothing_while_the_record_is_current.test_write_writes_nothing_while_the_record_is_current"
+    ]
+   },
+   {
+    "module": "v23/test_v23_version_bump.py",
+    "rc": 1,
+    "ran": 8,
+    "n_fail": 5,
+    "fail_ids": [
+     "v23.test_v23_version_bump.Bump.test_N11_a_scratch_pyproject_bump_resolves_by_identity_to_the_record_already_cited.test_N11_a_scratch_pyproject_bump_resolves_by_identity_to_the_record_already_cited",
+     "v23.test_v23_version_bump.Bump.test_N11_every_consumer_and_the_M5_tests_are_unmoved_by_the_bump_and_calibrations_py_is_untouched.test_N11_every_consumer_and_the_M5_tests_are_unmoved_by_the_bump_and_calibrations_py_is_untouched",
+     "v23.test_v23_version_bump.Bump.test_N11_the_import_time_binding_under_the_bump.test_N11_the_import_time_binding_under_the_bump",
+     "v23.test_v23_version_bump.Bump.test_N12_the_bump_and_one_fixture_byte_invalidate_and_every_consumer_fails_for_that_reason.test_N12_the_bump_and_one_fixture_byte_invalidate_and_every_consumer_fails_for_that_reason",
+     "v23.test_v23_version_bump.Bump.test_N34_the_v2_2_era_record_named_by_the_current_version_is_never_measured.test_N34_the_v2_2_era_record_named_by_the_current_version_is_never_measured"
+    ]
+   }
+  ],
+  "classification": {
+   "v2/test_c2_delivery_experiment.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v2/test_c2_p5_acceptance.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v2/test_p5_plan_v22_proposal.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v2/test_qualification_release_mode.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v2/test_v21_conformance_ruling.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v2/test_v21_identity_bytes.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v23/test_v23_calibration_rows.py": "REWRITE_CONFOUNDED (fails on null render alone)",
+   "v23/test_v23_version_bump.py": "REWRITE_CONFOUNDED (fails on null render alone)"
+  }
+ },
+ {
+  "worker": "b1",
+  "index": 3,
+  "target": "aisef2/app/bundle_cli.py::_group",
+  "desc": "L312 returns None",
+  "why": "EQ_CANDIDATE(representative)",
+  "regen_sha256": "86146d1a119931cc329f844a0436cce977d34588dcb4e1c16a6bb23bfc8e98d7",
+  "recorded_sha256": "86146d1a119931cc329f844a0436cce977d34588dcb4e1c16a6bb23bfc8e98d7",
+  "generator_exact": true,
+  "base_vs_null_ast_identical": true,
+  "base_vs_null_note": null,
+  "null_vs_mutant_ast_diff": [
+   {
+    "shape": "node-count 10788 vs 10786 (structural mutation, see unified diff)"
+   }
+  ],
+  "null_vs_mutant_changed_lines": 2,
+  "full_killer_count": 15,
+  "killer_modules": [
+   "v2/test_v21_authority_limits.py"
+  ],
+  "null_sha256": "dd2d5f2dcd414df20fef001c9babd45b4f91317255e4ebc2bb1e1720738829b0",
+  "null_runs": [
+   {
+    "module": "v2/test_v21_authority_limits.py",
+    "rc": 1,
+    "ran": 37,
+    "n_fail": 44,
+    "fail_ids": [
+     "v2.test_v21_authority_limits.Calibration.test_the_q0_checker_rejects_its_known_bad_fixture_and_an_always_pass_mutant_fails_calibration.test_the_q0_checker_rejects_its_known_bad_fixture_and_an_always_pass_mutant_fails_calibration",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_filtered_list_is_still_the_approvals_for_what_is_written_into_it.test_a_filtered_list_is_still_the_approvals_for_what_is_written_into_it",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_helper_given_the_approvals_writes_them_and_one_that_reads_them_does_not.test_a_helper_given_the_approvals_writes_them_and_one_that_reads_them_does_not",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_write_into_an_approval_already_there_is_caught.test_a_write_into_an_approval_already_there_is_caught",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approval_copied_with_changes_or_re_loaded_from_a_rebindable_name_is_caught.test_an_approval_copied_with_changes_or_re_loaded_from_a_rebindable_name_is_caught",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approval_created_rather_than_re_loaded_is_caught.test_an_approval_created_rather_than_re_loaded_is_caught",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_anything_else_in_the_key_is_caught_where_it_is_written.test_anything_else_in_the_key_is_caught_where_it_is_written"
+    ]
+   }
+  ],
+  "mutant_runs": [
+   {
+    "module": "v2/test_v21_authority_limits.py",
+    "rc": 1,
+    "ran": 37,
+    "n_fail": 44,
+    "fail_ids": [
+     "v2.test_v21_authority_limits.Calibration.test_the_q0_checker_rejects_its_known_bad_fixture_and_an_always_pass_mutant_fails_calibration.test_the_q0_checker_rejects_its_known_bad_fixture_and_an_always_pass_mutant_fails_calibration",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_filtered_list_is_still_the_approvals_for_what_is_written_into_it.test_a_filtered_list_is_still_the_approvals_for_what_is_written_into_it",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_helper_given_the_approvals_writes_them_and_one_that_reads_them_does_not.test_a_helper_given_the_approvals_writes_them_and_one_that_reads_them_does_not",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_write_into_an_approval_already_there_is_caught.test_a_write_into_an_approval_already_there_is_caught",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approval_copied_with_changes_or_re_loaded_from_a_rebindable_name_is_caught.test_an_approval_copied_with_changes_or_re_loaded_from_a_rebindable_name_is_caught",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approval_created_rather_than_re_loaded_is_caught.test_an_approval_created_rather_than_re_loaded_is_caught",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written",
+     "v2.test_v21_authority_limits.MigrateNeverApproves.test_anything_else_in_the_key_is_caught_where_it_is_written.test_anything_else_in_the_key_is_caught_where_it_is_written"
+    ]
+   }
+  ],
+  "classification": {
+   "v2/test_v21_authority_limits.py": "REWRITE_CONFOUNDED (fails on null render alone)"
+  }
+ }
+]

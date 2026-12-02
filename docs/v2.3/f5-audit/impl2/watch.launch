@@ -1,0 +1,9 @@
+HEAD df4fde2ceec35b692e32b669d2881af875ea5d48
+START 1796044513 2026-11-30 20:15:13 spent_before=2740.1 cap_for_run=13459
+RUNNER_PID 45501
+END 1796047471 2026-11-30 21:04:31 rc=1 wall_s=2958
+<SCRATCH>/fsreck/impl2/remeasure2.sh: line 25: 45504 Terminated: 15          ( sleep "$CAP"; if kill -0 $PID 2> /dev/null; then
+    echo "BUDGET_EXHAUSTED at $CAP s — stopping the runner"; kill -TERM $PID; sleep 20; kill -KILL $PID 2> /dev/null;
+fi )
+leftover aisef-mut processes: 1
+REMEASURE2_DONE

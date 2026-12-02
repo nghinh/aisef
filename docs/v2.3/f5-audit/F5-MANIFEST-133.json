@@ -1,0 +1,2185 @@
+{
+ "base": "2682d1ba",
+ "generated_for": "owner F5 campaign 2026-11-28",
+ "manifest": "F5 133-target frozen manifest",
+ "targets": {
+  "aisef2/app/bundle.py::Project.order": {
+   "capability": "bundle",
+   "kill_test_sha256": {
+    "tests/v2/test_app_run.py": "410b5df37c978c7d6620a4a461b8add750168d90804b0fe89f9aebb1a00ba8aa",
+    "tests/v2/test_app_units.py": "143063ce244e9a93f079fa00c0a3a979c448e4303d589bb19377e6d7635ea79b",
+    "tests/v2/test_s2_kills_k.py": "2d9a708457308ddb6d2cf3905ce50a47c3a3f9e9e16cfda0bc92802df957b410",
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_inputs.py": "f25694614f16c5b09bb912a1b353f500a8c50c272bcfbb9ded09138f272b5887",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20",
+    "tests/v2/test_v21_review_chain.py": "4df3872f3f538d7c3e690c2ba8eb5fb7304207b3cd2213f8cb2bc022860d25a7"
+   },
+   "kill_tests": [
+    "tests/v2/test_app_run.py",
+    "tests/v2/test_app_units.py",
+    "tests/v2/test_s2_kills_k.py",
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_inputs.py",
+    "tests/v2/test_v21_review.py",
+    "tests/v2/test_v21_review_chain.py"
+   ],
+   "mutants": 10,
+   "target_file_sha256": "7065fedf32f1741bde3c81a107a58056bc1637fd3c2bd9b868d04e48c958ea75"
+  },
+  "aisef2/app/bundle.py::_HEX64": {
+   "capability": "bundle",
+   "kill_test_sha256": {
+    "tests/v2/test_app_run.py": "410b5df37c978c7d6620a4a461b8add750168d90804b0fe89f9aebb1a00ba8aa",
+    "tests/v2/test_app_units.py": "143063ce244e9a93f079fa00c0a3a979c448e4303d589bb19377e6d7635ea79b",
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_inputs.py": "f25694614f16c5b09bb912a1b353f500a8c50c272bcfbb9ded09138f272b5887",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20",
+    "tests/v2/test_v21_review_chain.py": "4df3872f3f538d7c3e690c2ba8eb5fb7304207b3cd2213f8cb2bc022860d25a7"
+   },
+   "kill_tests": [
+    "tests/v2/test_app_run.py",
+    "tests/v2/test_app_units.py",
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_inputs.py",
+    "tests/v2/test_v21_review.py",
+    "tests/v2/test_v21_review_chain.py"
+   ],
+   "mutants": 1,
+   "target_file_sha256": "7065fedf32f1741bde3c81a107a58056bc1637fd3c2bd9b868d04e48c958ea75"
+  },
+  "aisef2/app/bundle.py::_strings": {
+   "capability": "bundle",
+   "kill_test_sha256": {
+    "tests/v2/test_app_run.py": "410b5df37c978c7d6620a4a461b8add750168d90804b0fe89f9aebb1a00ba8aa",
+    "tests/v2/test_app_units.py": "143063ce244e9a93f079fa00c0a3a979c448e4303d589bb19377e6d7635ea79b",
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_inputs.py": "f25694614f16c5b09bb912a1b353f500a8c50c272bcfbb9ded09138f272b5887",
+    "tests/v2/test_v21_kills_bundle.py": "76f3804eb4f0c5f57543d87711e8198529e9b4dfcc73d906f2be908a5cbf6559",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20",
+    "tests/v2/test_v21_review_chain.py": "4df3872f3f538d7c3e690c2ba8eb5fb7304207b3cd2213f8cb2bc022860d25a7"
+   },
+   "kill_tests": [
+    "tests/v2/test_app_run.py",
+    "tests/v2/test_app_units.py",
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_inputs.py",
+    "tests/v2/test_v21_kills_bundle.py",
+    "tests/v2/test_v21_review.py",
+    "tests/v2/test_v21_review_chain.py"
+   ],
+   "mutants": 14,
+   "target_file_sha256": "7065fedf32f1741bde3c81a107a58056bc1637fd3c2bd9b868d04e48c958ea75"
+  },
+  "aisef2/app/bundle.py::load": {
+   "capability": "bundle",
+   "kill_test_sha256": {
+    "tests/v2/test_app_run.py": "410b5df37c978c7d6620a4a461b8add750168d90804b0fe89f9aebb1a00ba8aa",
+    "tests/v2/test_app_units.py": "143063ce244e9a93f079fa00c0a3a979c448e4303d589bb19377e6d7635ea79b",
+    "tests/v2/test_b1gap2_bundle_load.py": "9af323f958719523d9b47d026d5f02bc32faa47f638d20875371884e65039e3a",
+    "tests/v2/test_s2_kills.py": "75ec36056a53e9c4f8a66c5972de8c875167aa395cf953233a5b1493a706679c",
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_inputs.py": "f25694614f16c5b09bb912a1b353f500a8c50c272bcfbb9ded09138f272b5887",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20",
+    "tests/v2/test_v21_review_chain.py": "4df3872f3f538d7c3e690c2ba8eb5fb7304207b3cd2213f8cb2bc022860d25a7",
+    "tests/v2/test_v22_authoring_lint.py": "08c405147b2b14c30d27f6cff28d0d72496eb945d91526a06673bcdc8dc6adaf"
+   },
+   "kill_tests": [
+    "tests/v2/test_app_run.py",
+    "tests/v2/test_app_units.py",
+    "tests/v2/test_b1gap2_bundle_load.py",
+    "tests/v2/test_s2_kills.py",
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_inputs.py",
+    "tests/v2/test_v21_review.py",
+    "tests/v2/test_v21_review_chain.py",
+    "tests/v2/test_v22_authoring_lint.py"
+   ],
+   "mutants": 103,
+   "target_file_sha256": "7065fedf32f1741bde3c81a107a58056bc1637fd3c2bd9b868d04e48c958ea75"
+  },
+  "aisef2/app/bundle.py::read": {
+   "capability": "bundle",
+   "kill_test_sha256": {
+    "tests/v2/test_app_run.py": "410b5df37c978c7d6620a4a461b8add750168d90804b0fe89f9aebb1a00ba8aa",
+    "tests/v2/test_app_units.py": "143063ce244e9a93f079fa00c0a3a979c448e4303d589bb19377e6d7635ea79b",
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_inputs.py": "f25694614f16c5b09bb912a1b353f500a8c50c272bcfbb9ded09138f272b5887",
+    "tests/v2/test_v21_kills_bundle.py": "76f3804eb4f0c5f57543d87711e8198529e9b4dfcc73d906f2be908a5cbf6559",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20",
+    "tests/v2/test_v21_review_chain.py": "4df3872f3f538d7c3e690c2ba8eb5fb7304207b3cd2213f8cb2bc022860d25a7"
+   },
+   "kill_tests": [
+    "tests/v2/test_app_run.py",
+    "tests/v2/test_app_units.py",
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_inputs.py",
+    "tests/v2/test_v21_kills_bundle.py",
+    "tests/v2/test_v21_review.py",
+    "tests/v2/test_v21_review_chain.py"
+   ],
+   "mutants": 9,
+   "target_file_sha256": "7065fedf32f1741bde3c81a107a58056bc1637fd3c2bd9b868d04e48c958ea75"
+  },
+  "aisef2/app/bundle.py::shape_problems": {
+   "capability": "bundle",
+   "kill_test_sha256": {
+    "tests/v2/test_app_run.py": "410b5df37c978c7d6620a4a461b8add750168d90804b0fe89f9aebb1a00ba8aa",
+    "tests/v2/test_app_units.py": "143063ce244e9a93f079fa00c0a3a979c448e4303d589bb19377e6d7635ea79b",
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_defects_bundleshape.py": "8f89d41c6cd71706c1d66d078401e0a1c561a4dca595660b82cfc320010534ce",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_inputs.py": "f25694614f16c5b09bb912a1b353f500a8c50c272bcfbb9ded09138f272b5887",
+    "tests/v2/test_v21_kills3_A24.py": "e035116eedb385f95f9874be79e49c2d509d6ff46c08fc29950b36a711162ddd",
+    "tests/v2/test_v21_kills3_T24a.py": "3c0b7986919497e0ce5c1aeae45df95e32d346dc3532d81f5fb929917e2ee968",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20",
+    "tests/v2/test_v21_review_chain.py": "4df3872f3f538d7c3e690c2ba8eb5fb7304207b3cd2213f8cb2bc022860d25a7"
+   },
+   "kill_tests": [
+    "tests/v2/test_app_run.py",
+    "tests/v2/test_app_units.py",
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_defects_bundleshape.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_inputs.py",
+    "tests/v2/test_v21_kills3_A24.py",
+    "tests/v2/test_v21_kills3_T24a.py",
+    "tests/v2/test_v21_review.py",
+    "tests/v2/test_v21_review_chain.py"
+   ],
+   "mutants": 114,
+   "target_file_sha256": "7065fedf32f1741bde3c81a107a58056bc1637fd3c2bd9b868d04e48c958ea75"
+  },
+  "aisef2/app/bundle_cli.py::APPROVAL_KEY": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_migrate_semantics.py": "2902d01a42cb06ff77c67ed17e97974ff4740da07b9a750e6aefb08ae969cb43"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_migrate_semantics.py"
+   ],
+   "mutants": 6,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::AUTHORING_KEYS": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_review.py"
+   ],
+   "mutants": 9,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::CONTRACT_KEYS": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_review.py"
+   ],
+   "mutants": 8,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::CRITERION_KEYS": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_review.py"
+   ],
+   "mutants": 6,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::EXAMPLES": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_review.py"
+   ],
+   "mutants": 1,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::JournalRefused.__init__": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_pw_lineage_continue.py": "e8e6e6872f10b3d6fcaf282de32ba593d5ff88d3376d14ed613223e7d05c61ad"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_pw_lineage_continue.py"
+   ],
+   "mutants": 1,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::LIMITS": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_migrate_semantics.py": "2902d01a42cb06ff77c67ed17e97974ff4740da07b9a750e6aefb08ae969cb43"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_migrate_semantics.py"
+   ],
+   "mutants": 3,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::RELEASES": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_migrate_semantics.py": "2902d01a42cb06ff77c67ed17e97974ff4740da07b9a750e6aefb08ae969cb43",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_migrate_semantics.py",
+    "tests/v2/test_v21_review.py"
+   ],
+   "mutants": 92,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::_INTEGRITY": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_pw_lineage_continue.py": "e8e6e6872f10b3d6fcaf282de32ba593d5ff88d3376d14ed613223e7d05c61ad"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_pw_lineage_continue.py"
+   ],
+   "mutants": 2,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::_assess": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_migrate_semantics.py": "2902d01a42cb06ff77c67ed17e97974ff4740da07b9a750e6aefb08ae969cb43"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_migrate_semantics.py"
+   ],
+   "mutants": 125,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::_authentic": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_b1gap_bundle_cli__authentic.py": "561fea79e12c85cf82fe4fbf63b5aeab2e6da36cdc2288653cf39b3f5afd89dc",
+    "tests/v2/test_v21_pw_lineage_continue.py": "e8e6e6872f10b3d6fcaf282de32ba593d5ff88d3376d14ed613223e7d05c61ad"
+   },
+   "kill_tests": [
+    "tests/v2/test_b1gap_bundle_cli__authentic.py",
+    "tests/v2/test_v21_pw_lineage_continue.py"
+   ],
+   "mutants": 39,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::_binds": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_migrate_semantics.py": "2902d01a42cb06ff77c67ed17e97974ff4740da07b9a750e6aefb08ae969cb43"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_migrate_semantics.py"
+   ],
+   "mutants": 9,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::_closed": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_A04.py": "330083f726dfba83315e3d7661b37a89d3cdb8827f96e1298d0f6d39e8890a61",
+    "tests/v2/test_v21_kills3_T04a.py": "14f881eee0328d21a5fa2c0d7e76c8d7136bbd7c6b16b3acedcaf51497715f48",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_A04.py",
+    "tests/v2/test_v21_kills3_T04a.py",
+    "tests/v2/test_v21_review.py"
+   ],
+   "mutants": 11,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::_create": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_review.py"
+   ],
+   "mutants": 3,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::_declared": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_migrate_semantics.py": "2902d01a42cb06ff77c67ed17e97974ff4740da07b9a750e6aefb08ae969cb43"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_migrate_semantics.py"
+   ],
+   "mutants": 60,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::_earlier": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_review.py"
+   ],
+   "mutants": 7,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::_earliest": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_migrate_semantics.py": "2902d01a42cb06ff77c67ed17e97974ff4740da07b9a750e6aefb08ae969cb43"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_migrate_semantics.py"
+   ],
+   "mutants": 4,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::_exposure": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_migrate_semantics.py": "2902d01a42cb06ff77c67ed17e97974ff4740da07b9a750e6aefb08ae969cb43"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_migrate_semantics.py"
+   ],
+   "mutants": 1,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::_ground": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_migrate_semantics.py": "2902d01a42cb06ff77c67ed17e97974ff4740da07b9a750e6aefb08ae969cb43"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_migrate_semantics.py"
+   ],
+   "mutants": 60,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::_grounds": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_b1gap_bundle_cli__grounds.py": "24ad2e1c8e7d4044c1df0f10736c7b59cccbc19393d01564ec0037cc050b21d2",
+    "tests/v2/test_v21_migrate_semantics.py": "2902d01a42cb06ff77c67ed17e97974ff4740da07b9a750e6aefb08ae969cb43"
+   },
+   "kill_tests": [
+    "tests/v2/test_b1gap_bundle_cli__grounds.py",
+    "tests/v2/test_v21_migrate_semantics.py"
+   ],
+   "mutants": 7,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::_group": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_migrate_semantics.py": "2902d01a42cb06ff77c67ed17e97974ff4740da07b9a750e6aefb08ae969cb43"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_migrate_semantics.py"
+   ],
+   "mutants": 19,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::_journal": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_b1gap_bundle_cli__journal.py": "1a3bfe7f373eef9a41c618e8abb1e0e582d68a5f611c63a018012c9c02e4411b",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_kills3_T01b.py": "dd9694d40d02b8246d6e6c0348bf4ad30af73784baee99d2aea30b40193f0d67",
+    "tests/v2/test_v21_pw_lineage_continue.py": "e8e6e6872f10b3d6fcaf282de32ba593d5ff88d3376d14ed613223e7d05c61ad"
+   },
+   "kill_tests": [
+    "tests/v2/test_b1gap_bundle_cli__journal.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_kills3_T01b.py",
+    "tests/v2/test_v21_pw_lineage_continue.py"
+   ],
+   "mutants": 48,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::_key": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_migrate_semantics.py": "2902d01a42cb06ff77c67ed17e97974ff4740da07b9a750e6aefb08ae969cb43"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_migrate_semantics.py"
+   ],
+   "mutants": 2,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::_known": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_migrate_semantics.py": "2902d01a42cb06ff77c67ed17e97974ff4740da07b9a750e6aefb08ae969cb43"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_migrate_semantics.py"
+   ],
+   "mutants": 14,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::_mint": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_review.py"
+   ],
+   "mutants": 13,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::_origins": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_migrate_semantics.py": "2902d01a42cb06ff77c67ed17e97974ff4740da07b9a750e6aefb08ae969cb43"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_migrate_semantics.py"
+   ],
+   "mutants": 8,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::_read": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_b1gap_bundle_cli__read.py": "ac840dd53eaab5463eb365e27ef21e3f6e03bbfc77f63064d35619119e9a73ce",
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_T04a.py": "14f881eee0328d21a5fa2c0d7e76c8d7136bbd7c6b16b3acedcaf51497715f48",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20"
+   },
+   "kill_tests": [
+    "tests/v2/test_b1gap_bundle_cli__read.py",
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_T04a.py",
+    "tests/v2/test_v21_review.py"
+   ],
+   "mutants": 7,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::_record": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_b1gap_bundle_cli__record.py": "2411c6aec490b0012d4818b8991cd5a504a62e3ad44984d97e88a154996e56e9",
+    "tests/v2/test_v21_kills3_T01b.py": "dd9694d40d02b8246d6e6c0348bf4ad30af73784baee99d2aea30b40193f0d67",
+    "tests/v2/test_v21_pw_lineage_continue.py": "e8e6e6872f10b3d6fcaf282de32ba593d5ff88d3376d14ed613223e7d05c61ad"
+   },
+   "kill_tests": [
+    "tests/v2/test_b1gap_bundle_cli__record.py",
+    "tests/v2/test_v21_kills3_T01b.py",
+    "tests/v2/test_v21_pw_lineage_continue.py"
+   ],
+   "mutants": 43,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::_refs": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_review.py"
+   ],
+   "mutants": 3,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::_selected": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_migrate_semantics.py": "2902d01a42cb06ff77c67ed17e97974ff4740da07b9a750e6aefb08ae969cb43"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_migrate_semantics.py"
+   ],
+   "mutants": 4,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::_shell_word": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_defects_bundlecli.py": "0ec23ad30c8c999b3944c0114ae13431d291538afb9108a1e2e2bf68d1a5b414",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_R04.py": "e62c32a9b370012e32e7830dd6fdcdc95d5f949d13c7db4bc2ac42077909657b",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_defects_bundlecli.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_R04.py",
+    "tests/v2/test_v21_review.py"
+   ],
+   "mutants": 12,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::_spec_rows": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_T04a.py": "14f881eee0328d21a5fa2c0d7e76c8d7136bbd7c6b16b3acedcaf51497715f48",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_T04a.py",
+    "tests/v2/test_v21_review.py"
+   ],
+   "mutants": 38,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::_write_new": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_b1gap_bundle_cli__write_new.py": "355aa12761cdf1803d8e2e600bed361969c229185c4f47662e2be40f2fbeb69f",
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_T04a.py": "14f881eee0328d21a5fa2c0d7e76c8d7136bbd7c6b16b3acedcaf51497715f48",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20"
+   },
+   "kill_tests": [
+    "tests/v2/test_b1gap_bundle_cli__write_new.py",
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_T04a.py",
+    "tests/v2/test_v21_review.py"
+   ],
+   "mutants": 3,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::approve": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_A04.py": "330083f726dfba83315e3d7661b37a89d3cdb8827f96e1298d0f6d39e8890a61",
+    "tests/v2/test_v21_kills3_T04a.py": "14f881eee0328d21a5fa2c0d7e76c8d7136bbd7c6b16b3acedcaf51497715f48",
+    "tests/v2/test_v21_migrate_semantics.py": "2902d01a42cb06ff77c67ed17e97974ff4740da07b9a750e6aefb08ae969cb43",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_A04.py",
+    "tests/v2/test_v21_kills3_T04a.py",
+    "tests/v2/test_v21_migrate_semantics.py",
+    "tests/v2/test_v21_review.py"
+   ],
+   "mutants": 27,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::continue_from": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_b1gap2_bundle_cli_continue_from.py": "a88460e2a7652255bcc17074bd42a1c5c13a82a55bd9a90ae039fb204d1e8447",
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_defects_bundlecli.py": "0ec23ad30c8c999b3944c0114ae13431d291538afb9108a1e2e2bf68d1a5b414",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_T01a.py": "6b245837c9a4f0dd5503387f0006aebf1a216d04e10071c7a6b00da30d87a061",
+    "tests/v2/test_v21_kills3_T01b.py": "dd9694d40d02b8246d6e6c0348bf4ad30af73784baee99d2aea30b40193f0d67",
+    "tests/v2/test_v21_kills3_TO1.py": "efb2f63c1c8770cfd1ff65b0d8c379a9e60c07e4e6a57e3e755bfe24efeac137",
+    "tests/v2/test_v21_pw_lineage_continue.py": "e8e6e6872f10b3d6fcaf282de32ba593d5ff88d3376d14ed613223e7d05c61ad",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20",
+    "tests/v2/test_v21_x_lineage_gone.py": "73d792071beeeb22bde95f4e1adb6a4c773b5ddb3c53d798abfc968cd0c61f96",
+    "tests/v2/test_v21_x_lineage_proof.py": "8a84132abe1a767fb8d369d2bfb7ef5e4bd81ecd1eb0a463e3acbc75c4651027"
+   },
+   "kill_tests": [
+    "tests/v2/test_b1gap2_bundle_cli_continue_from.py",
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_defects_bundlecli.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_T01a.py",
+    "tests/v2/test_v21_kills3_T01b.py",
+    "tests/v2/test_v21_kills3_TO1.py",
+    "tests/v2/test_v21_pw_lineage_continue.py",
+    "tests/v2/test_v21_review.py",
+    "tests/v2/test_v21_x_lineage_gone.py",
+    "tests/v2/test_v21_x_lineage_proof.py"
+   ],
+   "mutants": 217,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::coverage": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_defects_bundlecli.py": "0ec23ad30c8c999b3944c0114ae13431d291538afb9108a1e2e2bf68d1a5b414",
+    "tests/v2/test_v21_defects_lint.py": "6826ff9524e0fe95f0ec24f121d9c0327a31a9c1060056e5fff18a55b046d9a2",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills_bundle_cli.py": "b99f6ab9ace6ba3c702c9ee8e423c325a6793d5490d01cfb584daa46e7644d6e",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_defects_bundlecli.py",
+    "tests/v2/test_v21_defects_lint.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills_bundle_cli.py",
+    "tests/v2/test_v21_review.py"
+   ],
+   "mutants": 48,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::explain": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_b1gap_bundle_cli_explain.py": "59edbecf75af1d8d9ec6157196b6d28075007192b00207b23308a914d0b81048",
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_defects_bundlecli.py": "0ec23ad30c8c999b3944c0114ae13431d291538afb9108a1e2e2bf68d1a5b414",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_T04a.py": "14f881eee0328d21a5fa2c0d7e76c8d7136bbd7c6b16b3acedcaf51497715f48",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20"
+   },
+   "kill_tests": [
+    "tests/v2/test_b1gap_bundle_cli_explain.py",
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_defects_bundlecli.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_T04a.py",
+    "tests/v2/test_v21_review.py"
+   ],
+   "mutants": 34,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::exposure_of": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_b1gap_bundle_cli_exposure_of.py": "7e285fac4d2bf6159f400a498c69ef15a7f1828797c8fc2c8679c877594821c3",
+    "tests/v2/test_v21_migrate_semantics.py": "2902d01a42cb06ff77c67ed17e97974ff4740da07b9a750e6aefb08ae969cb43"
+   },
+   "kill_tests": [
+    "tests/v2/test_b1gap_bundle_cli_exposure_of.py",
+    "tests/v2/test_v21_migrate_semantics.py"
+   ],
+   "mutants": 14,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::init": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills_bundle_cli.py": "b99f6ab9ace6ba3c702c9ee8e423c325a6793d5490d01cfb584daa46e7644d6e",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills_bundle_cli.py",
+    "tests/v2/test_v21_review.py"
+   ],
+   "mutants": 12,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::lint": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_b1gap_bundle_cli_lint.py": "68b9c9560a7690922ed63807ead7930088174bdfef4554ffeff07681667a7b8b",
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_T03a.py": "3a32f20422c7d1bf569eefac9cb7c8baa1b82ed9f438f2b5c0b8d3c2bb447e8f",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20",
+    "tests/v2/test_v22_authoring_lint.py": "08c405147b2b14c30d27f6cff28d0d72496eb945d91526a06673bcdc8dc6adaf"
+   },
+   "kill_tests": [
+    "tests/v2/test_b1gap_bundle_cli_lint.py",
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_T03a.py",
+    "tests/v2/test_v21_review.py",
+    "tests/v2/test_v22_authoring_lint.py"
+   ],
+   "mutants": 59,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::main": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_b1gap2_bundle_cli_main.py": "ab5ba8fdba82d7ba3ba9f7c703407e9d38d79e2328f74ddb189fa5f559b7542f",
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_defects_lint.py": "6826ff9524e0fe95f0ec24f121d9c0327a31a9c1060056e5fff18a55b046d9a2",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_A00.py": "70c24f67345b6afd25fbe1ee4627d4fd45ff5b100b537d546f6aa9f52aba2fe3",
+    "tests/v2/test_v21_kills3_T00a.py": "a5909219c2009c41e4adf102169c35c77b9c9d4129bab0428ba83f78a020e89e",
+    "tests/v2/test_v21_kills3_T00b.py": "81f31f337376a91069848dc10bdf8070a26934ddbdee2a1195a108e1009f35b1",
+    "tests/v2/test_v21_migrate_semantics.py": "2902d01a42cb06ff77c67ed17e97974ff4740da07b9a750e6aefb08ae969cb43",
+    "tests/v2/test_v21_pw_lineage_continue.py": "e8e6e6872f10b3d6fcaf282de32ba593d5ff88d3376d14ed613223e7d05c61ad",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20"
+   },
+   "kill_tests": [
+    "tests/v2/test_b1gap2_bundle_cli_main.py",
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_defects_lint.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_A00.py",
+    "tests/v2/test_v21_kills3_T00a.py",
+    "tests/v2/test_v21_kills3_T00b.py",
+    "tests/v2/test_v21_migrate_semantics.py",
+    "tests/v2/test_v21_pw_lineage_continue.py",
+    "tests/v2/test_v21_review.py"
+   ],
+   "mutants": 169,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::migrate": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_b1gap2_bundle_cli_migrate.py": "97bdb9b45fc7ee957caea393801f0d2977932b9e01fdb9dc79645705844cdb97",
+    "tests/v2/test_b1gap3_bundle_cli_migrate.py": "b735a745bb73f1355b3f0552d7a6e92f6fa8cc50a548e4a7170ab320f5972909",
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_A03.py": "972adbc0d2686b436e6e966964fe8e1007e1d8bfa52f4b576f50ab98dd00f0bd",
+    "tests/v2/test_v21_kills3_T03a.py": "3a32f20422c7d1bf569eefac9cb7c8baa1b82ed9f438f2b5c0b8d3c2bb447e8f",
+    "tests/v2/test_v21_kills3_T03b.py": "983174f1aa54fca253c5afb8f38ceaddea3049aac5552489fddfd26460d013b4",
+    "tests/v2/test_v21_migrate_semantics.py": "2902d01a42cb06ff77c67ed17e97974ff4740da07b9a750e6aefb08ae969cb43",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20"
+   },
+   "kill_tests": [
+    "tests/v2/test_b1gap2_bundle_cli_migrate.py",
+    "tests/v2/test_b1gap3_bundle_cli_migrate.py",
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_A03.py",
+    "tests/v2/test_v21_kills3_T03a.py",
+    "tests/v2/test_v21_kills3_T03b.py",
+    "tests/v2/test_v21_migrate_semantics.py",
+    "tests/v2/test_v21_review.py"
+   ],
+   "mutants": 200,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::seal": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_A02.py": "6c0e811a42dcecb41d808a632c504532117dc41dc8acc833aef7d2cb98021e9a",
+    "tests/v2/test_v21_kills3_T02a.py": "a6c702cffe4f92de84a9a3a1a29637b7cfb6aa421023419266ea930c55e66571",
+    "tests/v2/test_v21_migrate_semantics.py": "2902d01a42cb06ff77c67ed17e97974ff4740da07b9a750e6aefb08ae969cb43",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20",
+    "tests/v2/test_v22_authoring_lint.py": "08c405147b2b14c30d27f6cff28d0d72496eb945d91526a06673bcdc8dc6adaf"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_A02.py",
+    "tests/v2/test_v21_kills3_T02a.py",
+    "tests/v2/test_v21_migrate_semantics.py",
+    "tests/v2/test_v21_review.py",
+    "tests/v2/test_v22_authoring_lint.py"
+   ],
+   "mutants": 198,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::unapproved": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_bundle_tools.py": "70d91c02a4052875598e1bcb5fe3f1a8e451c11ff306a19684eb98d5ab38c453",
+    "tests/v2/test_v21_continue_integrity.py": "0c411f570550736c9fdf6a517cef2bd217f1807332e79c711f4d27dd32c3b492",
+    "tests/v2/test_v21_continue_usage.py": "1471ee5ac83b6760bc0ead14ab8f629ea94fe706f50673864710dcb7632cebc7",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_T04a.py": "14f881eee0328d21a5fa2c0d7e76c8d7136bbd7c6b16b3acedcaf51497715f48",
+    "tests/v2/test_v21_review.py": "c942b5f3d52bd5b20c7e2c28cbed7dbcc5e8e8d8cae72ab08f24e8d57fe55d20"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_bundle_tools.py",
+    "tests/v2/test_v21_continue_integrity.py",
+    "tests/v2/test_v21_continue_usage.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_T04a.py",
+    "tests/v2/test_v21_review.py"
+   ],
+   "mutants": 19,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/app/bundle_cli.py::with_commands": {
+   "capability": "bundle_cli",
+   "kill_test_sha256": {
+    "tests/v2/test_v21_migrate_semantics.py": "2902d01a42cb06ff77c67ed17e97974ff4740da07b9a750e6aefb08ae969cb43"
+   },
+   "kill_tests": [
+    "tests/v2/test_v21_migrate_semantics.py"
+   ],
+   "mutants": 40,
+   "target_file_sha256": "3523230aca9773bb8b91b4f5973f8080567c90ab2657795b0804df2fb541b297"
+  },
+  "aisef2/journal/transitions.py::RUN": {
+   "capability": "transitions",
+   "kill_test_sha256": {
+    "tests/v2/p3/test_control_projections.py": "24b3f2be440c5dd4a973ae2a5367bf268973fc8c6e728ed30aa54409f5cb8203",
+    "tests/v2/test_v23_transitions.py": "e2f14c318ff1a511d133501ecccf71e0af3e26824e3d2490061342a169c2381e"
+   },
+   "kill_tests": [
+    "tests/v2/p3/test_control_projections.py",
+    "tests/v2/test_v23_transitions.py"
+   ],
+   "mutants": 44,
+   "target_file_sha256": "37f555f11ce3f30329261bcf4d014d7871c27517f6a47f6c6830a12832ba8d98"
+  },
+  "aisef2/journal/transitions.py::STORY": {
+   "capability": "transitions",
+   "kill_test_sha256": {
+    "tests/v2/p3/test_control_projections.py": "24b3f2be440c5dd4a973ae2a5367bf268973fc8c6e728ed30aa54409f5cb8203",
+    "tests/v2/test_v23_transitions.py": "e2f14c318ff1a511d133501ecccf71e0af3e26824e3d2490061342a169c2381e",
+    "tests/v2/test_v2_005.py": "4be2e2cfb86cb7d26100e0beca6ea1cd3ecff7a8f29e88ccf28a293578d49b22"
+   },
+   "kill_tests": [
+    "tests/v2/p3/test_control_projections.py",
+    "tests/v2/test_v23_transitions.py",
+    "tests/v2/test_v2_005.py"
+   ],
+   "mutants": 102,
+   "target_file_sha256": "37f555f11ce3f30329261bcf4d014d7871c27517f6a47f6c6830a12832ba8d98"
+  },
+  "aisef2/journal/transitions.py::WITHIN": {
+   "capability": "transitions",
+   "kill_test_sha256": {
+    "tests/v2/p3/test_control_projections.py": "24b3f2be440c5dd4a973ae2a5367bf268973fc8c6e728ed30aa54409f5cb8203",
+    "tests/v2/test_v23_transitions.py": "e2f14c318ff1a511d133501ecccf71e0af3e26824e3d2490061342a169c2381e",
+    "tests/v2/test_v2_005.py": "4be2e2cfb86cb7d26100e0beca6ea1cd3ecff7a8f29e88ccf28a293578d49b22"
+   },
+   "kill_tests": [
+    "tests/v2/p3/test_control_projections.py",
+    "tests/v2/test_v23_transitions.py",
+    "tests/v2/test_v2_005.py"
+   ],
+   "mutants": 25,
+   "target_file_sha256": "37f555f11ce3f30329261bcf4d014d7871c27517f6a47f6c6830a12832ba8d98"
+  },
+  "aisef2/journal/transitions.py::symbol_of": {
+   "capability": "transitions",
+   "kill_test_sha256": {
+    "tests/v2/p3/test_control_projections.py": "24b3f2be440c5dd4a973ae2a5367bf268973fc8c6e728ed30aa54409f5cb8203",
+    "tests/v2/test_v23_transitions.py": "e2f14c318ff1a511d133501ecccf71e0af3e26824e3d2490061342a169c2381e"
+   },
+   "kill_tests": [
+    "tests/v2/p3/test_control_projections.py",
+    "tests/v2/test_v23_transitions.py"
+   ],
+   "mutants": 23,
+   "target_file_sha256": "37f555f11ce3f30329261bcf4d014d7871c27517f6a47f6c6830a12832ba8d98"
+  },
+  "aisef2/probe/process_effect.py::CLASSES": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 3,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::CLASS_TABLE": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 118,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::DIGEST": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 4,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::FAULTED": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_T19b.py": "84337273a9656147e7f0488563bd33efc9787398d54316f362f8f228d831c231"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_T19b.py"
+   ],
+   "mutants": 2,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::FAULTS": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 28,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::FILE_SHAPES": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 6,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/answer_to": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_T19a.py": "4aa93398ed363d04481f39193098aeb61b5335a6a07063c05d0762374e318d48"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_T19a.py"
+   ],
+   "mutants": 12,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/answered": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_T19a.py": "4aa93398ed363d04481f39193098aeb61b5335a6a07063c05d0762374e318d48"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_T19a.py"
+   ],
+   "mutants": 6,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/ask": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_s2_kills.py": "75ec36056a53e9c4f8a66c5972de8c875167aa395cf953233a5b1493a706679c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_s2_kills.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 4,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/count_lines": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_T19a.py": "4aa93398ed363d04481f39193098aeb61b5335a6a07063c05d0762374e318d48"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_T19a.py"
+   ],
+   "mutants": 4,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/do_call": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 23,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/do_construct": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 21,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/do_edit": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_T19a.py": "4aa93398ed363d04481f39193098aeb61b5335a6a07063c05d0762374e318d48"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_T19a.py"
+   ],
+   "mutants": 52,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/do_expect": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 62,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/do_fault": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 4,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/do_subprocess": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_T19a.py": "4aa93398ed363d04481f39193098aeb61b5335a6a07063c05d0762374e318d48"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_T19a.py"
+   ],
+   "mutants": 41,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/do_workspace": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 8,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/do_write": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_T19a.py": "4aa93398ed363d04481f39193098aeb61b5335a6a07063c05d0762374e318d48"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_T19a.py"
+   ],
+   "mutants": 16,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/emit": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 10,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/ended": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_T19a.py": "4aa93398ed363d04481f39193098aeb61b5335a6a07063c05d0762374e318d48"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_T19a.py"
+   ],
+   "mutants": 37,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/file_fact": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 27,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/files_now": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 4,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/finish": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_T19a.py": "4aa93398ed363d04481f39193098aeb61b5335a6a07063c05d0762374e318d48"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_T19a.py"
+   ],
+   "mutants": 12,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/identity": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 9,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/inside": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_T19b.py": "84337273a9656147e7f0488563bd33efc9787398d54316f362f8f228d831c231"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_T19b.py"
+   ],
+   "mutants": 4,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/main": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_A19.py": "e501c5351af58e367f72d8f7417b9c8e4572b60fa2a25356f870c11e8c77a7f1",
+    "tests/v2/test_v21_kills3_T19b.py": "84337273a9656147e7f0488563bd33efc9787398d54316f362f8f228d831c231"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_A19.py",
+    "tests/v2/test_v21_kills3_T19b.py"
+   ],
+   "mutants": 160,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/reported": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_T19b.py": "84337273a9656147e7f0488563bd33efc9787398d54316f362f8f228d831c231"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_T19b.py"
+   ],
+   "mutants": 26,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/resolve": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_r3_probe_namespace.py": "403a968fb50f149f927840c9c12780498f44ec8000c917feebffbb147c4ec070"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_r3_probe_namespace.py"
+   ],
+   "mutants": 14,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/row_of": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 9,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/run": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_T19b.py": "84337273a9656147e7f0488563bd33efc9787398d54316f362f8f228d831c231"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_T19b.py"
+   ],
+   "mutants": 59,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/same": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 7,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/subject_call": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 38,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/unresolved": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 16,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::HARNESS/unws": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 10,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::ON_DEADLINE": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 9,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::PROBE_SOURCES": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_probe_sources.py": "5f1bca3c04939d23aceebd056464b5f9e5659a29f4ddfda6a8a915d7536ae9f5"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_probe_sources.py"
+   ],
+   "mutants": 8,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::ProcessEffectProbe.__init__": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 4,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::ProcessEffectProbe._observe_in": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_pm6_host_faults.py": "20865dbba855f5e663cd157547214e61742644b23d793bf4c1e3393a6360c204"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_pm6_host_faults.py"
+   ],
+   "mutants": 38,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::ProcessEffectProbe.enforcement": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 3,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::ProcessEffectProbe.harness_preconditions": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 11,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::ProcessEffectProbe.observe": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 54,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::STEPS": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 67,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_CONTENT": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 3,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_FILE_HOLDS": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 19,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_FILE_SHAPE_OK": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 27,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_HOLDS": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 3,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_SHAPES": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 8,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_concluded": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 53,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_content_of": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 2,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_edit_ok": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 8,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_expect_ok": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 4,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_fault_ok": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 5,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_file_shape_ok": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 11,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_files_hold": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 15,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_flat_ok": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 3,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_harness_argv": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 20,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_ident_ok": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 3,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_identity": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 11,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_invocation_ok": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 10,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_jsonl_holds": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 8,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_observed_files": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 11,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_prepare": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_T19b.py": "84337273a9656147e7f0488563bd33efc9787398d54316f362f8f228d831c231"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_T19b.py"
+   ],
+   "mutants": 55,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_probe_digest": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 1,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_raises_hold": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 8,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_resolved": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 31,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_returns_hold": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 28,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_same": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 7,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_scenario_ok": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 28,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_step_ok": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 18,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_subprocess_ok": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_pm6_host_faults.py": "20865dbba855f5e663cd157547214e61742644b23d793bf4c1e3393a6360c204"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_pm6_host_faults.py"
+   ],
+   "mutants": 11,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_substitute": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 14,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_watch": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect.py": "5a3f7daf04c69b2ad997acbaf5b94a70ad7cbca96ca9edc61cea8e1d9779156c",
+    "tests/v2/test_probe_process_effect_bytecode.py": "012a5446f9a578694ecc838e4c74a00b5cf605ede08fec94702276c6e8cf2b3c",
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e",
+    "tests/v2/test_v21_kills3_T19b.py": "84337273a9656147e7f0488563bd33efc9787398d54316f362f8f228d831c231"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect.py",
+    "tests/v2/test_probe_process_effect_bytecode.py",
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py",
+    "tests/v2/test_v21_kills3_T19b.py"
+   ],
+   "mutants": 56,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_workspace_ok": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 6,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_write_ok": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 7,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::_ws_path_ok": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 3,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::observation_class": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 74,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::spec_class": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 13,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  },
+  "aisef2/probe/process_effect.py::verdict_of": {
+   "capability": "process_effect",
+   "kill_test_sha256": {
+    "tests/v2/test_probe_process_effect_units.py": "c073092bb0387305ddfffb7a984eedf00beb3ab71669afc0817c358ba6c322bc",
+    "tests/v2/test_v21_identity.py": "465aa7e4375e56a77a28e9bbffa7992d732b46f67f18ae821dba446e52bcad0e"
+   },
+   "kill_tests": [
+    "tests/v2/test_probe_process_effect_units.py",
+    "tests/v2/test_v21_identity.py"
+   ],
+   "mutants": 9,
+   "target_file_sha256": "1b21dd252c4eb8aeb9623bffa533f642ab30bf3ff59e2f20c8ccca2f3d77b0d8"
+  }
+ },
+ "provenance": {
+  "mutants_recomputed_from": "live generator on BASE 2682d1ba"
+ }
+}

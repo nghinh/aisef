@@ -1,0 +1,13 @@
+{
+ "bundle_digest": "a716967a1360f985eb88a2c94dd9ab76a7913c30d50dee3ce029f7527622b6b0",
+ "format": "aisef-v2-run-record/1",
+ "kernel_digest": "c2d356b1cb1ed66652a6c1c88a4e7bd0fe962223430f131575de9432d9e334a0",
+ "plan_hash": "bfcc904663fa3ca247bd519d52003faa42d83eae4a107498cbc96eed216597a8",
+ "platform": {
+  "python": "3.14.7",
+  "system": "darwin"
+ },
+ "project": "calc-pe",
+ "settings_sha256": "2cdde5e96df46e11b11beb6dced6423e3feac96a74f2fff3777a908060f4d70a",
+ "started": 1796076892.73874
+}

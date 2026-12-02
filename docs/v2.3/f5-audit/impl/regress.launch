@@ -1,0 +1,12 @@
+test_v23_execution_order_rule2.py rc=0 Ran 12 tests in 1.048s OK 
+test_no_dual_authority.py rc=0 Ran 19 tests in 64.033s OK 
+test_old_path_audit.py rc=0 Ran 41 tests in 3.676s OK 
+test_pe8_cr8_compat.py rc=0 Ran 6 tests in 0.003s OK 
+test_v21_migrate_semantics.py rc=0 Ran 59 tests in 1.499s OK 
+test_v21_bundle_tools.py rc=0 Ran 13 tests in 1.378s OK 
+test_v21_identity.py rc=0 Ran 13 tests in 5.065s OK 
+test_v21_review.py rc=0 Ran 8 tests in 15.469s OK 
+test_v21_continue_usage.py rc=0 Ran 11 tests in 56.043s OK 
+test_v21_continue_integrity.py rc=0 Ran 24 tests in 213.110s OK 
+test_v23_releases_closure_control.py rc=0 Ran 6 tests in 11.408s OK 
+REGRESS_DONE

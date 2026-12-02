@@ -1,0 +1,221 @@
+test_an_attacker_who_cannot_write_the_store_is_refuted (v2.test_v21_continue_integrity.AnchorThreatModel.test_an_attacker_who_cannot_write_the_store_is_refuted) ... <SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+  tests_held.release()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_the_anchor_file_is_new_exact_and_never_through_a_link (v2.test_v21_continue_integrity.AnchorThreatModel.test_the_anchor_file_is_new_exact_and_never_through_a_link) ... <SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+  tests_held.release()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_the_cli_refuses_anchor_paths_it_would_not_write_and_a_malformed_expected_anchor (v2.test_v21_continue_integrity.AnchorThreatModel.test_the_cli_refuses_anchor_paths_it_would_not_write_and_a_malformed_expected_anchor) ... <SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+  tests_held.release()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+usage: aisef run [-h] [--check | --verify] --project PROJECT
+                 [--settings SETTINGS] [--repo REPO] [--out OUT]
+                 [--expect-anchor SHA256] [--parent PARENT]
+                 [--anchor-out ANCHOR_OUT] [--accept-unaccounted]
+                 [--supersede-claim SHA256]
+aisef run: error: --anchor-out names a new file (not a link, not an existing path), for a run
+usage: aisef run [-h] [--check | --verify] --project PROJECT
+                 [--settings SETTINGS] [--repo REPO] [--out OUT]
+                 [--expect-anchor SHA256] [--parent PARENT]
+                 [--anchor-out ANCHOR_OUT] [--accept-unaccounted]
+                 [--supersede-claim SHA256]
+aisef run: error: --anchor-out names a new file (not a link, not an existing path), for a run
+usage: aisef run [-h] [--check | --verify] --project PROJECT
+                 [--settings SETTINGS] [--repo REPO] [--out OUT]
+                 [--expect-anchor SHA256] [--parent PARENT]
+                 [--anchor-out ANCHOR_OUT] [--accept-unaccounted]
+                 [--supersede-claim SHA256]
+aisef run: error: --anchor-out names a new file (not a link, not an existing path), for a run
+usage: aisef run [-h] [--check | --verify] --project PROJECT
+                 [--settings SETTINGS] [--repo REPO] [--out OUT]
+                 [--expect-anchor SHA256] [--parent PARENT]
+                 [--anchor-out ANCHOR_OUT] [--accept-unaccounted]
+                 [--supersede-claim SHA256]
+aisef run: error: --expect-anchor is the 64-hex evidence anchor the run printed
+ok
+test_the_limit_an_attacker_who_can_write_the_store_too_is_not_detected (v2.test_v21_continue_integrity.AnchorThreatModel.test_the_limit_an_attacker_who_can_write_the_store_too_is_not_detected) ... <SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+  tests_held.release()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_a_child_that_began_is_never_superseded_the_lineage_continues_from_it (v2.test_v21_continue_integrity.ClaimLifecycle.test_a_child_that_began_is_never_superseded_the_lineage_continues_from_it) ... <SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+  tests_held.release()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_a_claimant_alive_or_elsewhere_is_superseded_only_by_the_operator_naming_the_claim (v2.test_v21_continue_integrity.ClaimLifecycle.test_a_claimant_alive_or_elsewhere_is_superseded_only_by_the_operator_naming_the_claim) ... <SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+  tests_held.release()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+  tests_held.release()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_a_finished_continuation_asked_for_again_is_refused_pointing_at_it (v2.test_v21_continue_integrity.ClaimLifecycle.test_a_finished_continuation_asked_for_again_is_refused_pointing_at_it) ... <SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+  tests_held.release()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_a_missing_child_whose_claimant_is_gone_is_superseded (v2.test_v21_continue_integrity.ClaimLifecycle.test_a_missing_child_whose_claimant_is_gone_is_superseded) ... <SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+  tests_held.release()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_the_claimant_killed_before_the_child_began_is_superseded_by_evidence (v2.test_v21_continue_integrity.ClaimLifecycle.test_the_claimant_killed_before_the_child_began_is_superseded_by_evidence) ... <SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+  tests_held.release()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_the_predecessors_evidence_stays_byte_identical_but_the_claim (v2.test_v21_continue_integrity.ClaimLifecycle.test_the_predecessors_evidence_stays_byte_identical_but_the_claim) ... <SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+  tests_held.release()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_two_runs_at_once_one_claims_and_the_other_spends_nothing (v2.test_v21_continue_integrity.ClaimLifecycle.test_two_runs_at_once_one_claims_and_the_other_spends_nothing) ... ok
+test_a_commit_on_main_nothing_identifies_is_refused_unless_left_out_by_name (v2.test_v21_continue_integrity.CommitWindows.test_a_commit_on_main_nothing_identifies_is_refused_unless_left_out_by_name) ... <SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+  tests_held.release()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_the_developers_candidate_committed_nothing_journaled (v2.test_v21_continue_integrity.CommitWindows.test_the_developers_candidate_committed_nothing_journaled) ... <SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+  tests_held.release()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_the_merge_moved_main_the_journal_never_committed_it (v2.test_v21_continue_integrity.CommitWindows.test_the_merge_moved_main_the_journal_never_committed_it) ... <SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+  tests_held.release()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_a_corrupt_line_before_the_end_is_refused (v2.test_v21_continue_integrity.JournalAppendWindows.test_a_corrupt_line_before_the_end_is_refused) ... ok
+test_a_short_write_is_a_torn_tail_whose_effect_is_still_reconciled (v2.test_v21_continue_integrity.JournalAppendWindows.test_a_short_write_is_a_torn_tail_whose_effect_is_still_reconciled) ... <SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+  tests_held.release()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_after_the_fsync_the_event_is_kept (v2.test_v21_continue_integrity.JournalAppendWindows.test_after_the_fsync_the_event_is_kept) ... ok
+test_after_the_write_before_the_fsync_a_killed_process_keeps_the_event (v2.test_v21_continue_integrity.JournalAppendWindows.test_after_the_write_before_the_fsync_a_killed_process_keeps_the_event) ... ok
+test_before_the_write_the_event_is_absent_and_its_merge_reconciled (v2.test_v21_continue_integrity.JournalAppendWindows.test_before_the_write_the_event_is_absent_and_its_merge_reconciled) ... ok
+test_a_descendant_that_left_its_group_is_not_controlled (v2.test_v21_continue_integrity.ProcessesOfAKilledRun.test_a_descendant_that_left_its_group_is_not_controlled) ... 
+[in-probe kill] a descendant that called setsid (pid 60931) outlived the killed run: AISEF does not control it here (without confinement)
+ok
+test_the_probe_processes_are_identified_and_die_with_the_run (v2.test_v21_continue_integrity.ProcessesOfAKilledRun.test_the_probe_processes_are_identified_and_die_with_the_run) ... 
+[in-probe kill] 2 process(es) of the run in 1 probe group(s) at the kill; the candidate's pid 61139 and every such group gone after it
+ok
+test_its_usage_reported_its_result_never_journaled (v2.test_v21_continue_integrity.ProviderRequestWindows.test_its_usage_reported_its_result_never_journaled) ... <SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+  tests_held.release()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_journaled_but_the_client_never_started_nothing_was_sent (v2.test_v21_continue_integrity.ProviderRequestWindows.test_journaled_but_the_client_never_started_nothing_was_sent) ... <SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+  tests_held.release()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_the_request_sent_before_any_usage_is_reported (v2.test_v21_continue_integrity.ProviderRequestWindows.test_the_request_sent_before_any_usage_is_reported) ... <SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=11 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:184: ResourceWarning: unclosed file <_io.TextIOWrapper name=10 encoding='utf-8'>
+  self._held.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<SCRATCH>/wt/integ-pe8-batch1/aisef2/orchestrate/story_runner.py:348: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+  tests_held.release()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 213.110s
+
+OK
+owned processes: before=0 at_exit=0 after=0 escaped=0 released_empty=True ladder=[] harness_orphans=0->0 (posix-session-and-group, 214s)
+rc=0

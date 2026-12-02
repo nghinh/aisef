@@ -1,0 +1,170 @@
+[
+ {
+  "target": "aisef2/probe/process_effect.py::_watch",
+  "desc": "L995 ObservationKind.OBSERVED->HARNESS_FAILED",
+  "why": "REAL_GAP(confirmed)",
+  "verdict": "KILLED_BY_SUITE",
+  "killers": [
+   "v2.test_c2_delivery_experiment.PlanCorrection.test_a_mapping_the_engine_cannot_admit_is_refused.test_a_mapping_the_engine_cannot_admit_is_refused",
+   "v2.test_c2_delivery_experiment.PlanCorrection.test_static_admission_is_nine_of_nine_and_needs_the_approvals.test_static_admission_is_nine_of_nine_and_needs_the_approvals",
+   "v2.test_c2_delivery_experiment.PlanCorrection.test_the_identity_mapping_is_backed_by_the_v2_1_falsifiability_record.test_the_identity_mapping_is_backed_by_the_v2_1_falsifiability_record",
+   "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_contract_hash_change_is_refused.test_a_contract_hash_change_is_refused",
+   "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_mapped_back_hash_that_is_not_the_committed_is_refused.test_a_mapped_back_hash_that_is_not_the_committed_is_refused",
+   "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_probe_id_change_is_refused.test_a_probe_id_change_is_refused",
+   "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_re_derived_digest_that_is_not_this_tree_s_catalog_digest_is_refused.test_a_re_derived_digest_that_is_not_this_tree_s_catalog_digest_is_refused",
+   "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_the_re_binding_alone_is_current.test_the_re_binding_alone_is_current",
+   "v2.test_c2_p5_acceptance.V21Records.test_each_re_verification_check_refuses_for_its_own_reason.test_each_re_verification_check_refuses_for_its_own_reason",
+   "v2.test_c2_p5_acceptance.V21Records.test_the_committed_re_verification_is_current_only_exactly_with_every_guard_run.test_the_committed_re_verification_is_current_only_exactly_with_every_guard_run",
+   "v2.test_p5_plan_v22_proposal.Admission.test_P5_2_compiles_and_admits_only_with_the_synthetic_approvals.test_P5_2_compiles_and_admits_only_with_the_synthetic_approvals",
+   "v2.test_qualification_release_mode.Subject.test_release_q2_reads_the_calibrations_the_rc_ships.test_release_q2_reads_the_calibrations_the_rc_ships",
+   "v2.test_v21_conformance_ruling.Derivation.test_this_tree_derives_a_ruling_with_no_problem.test_this_tree_derives_a_ruling_with_no_problem",
+   "v2.test_v21_identity_bytes.ThreeIdentities.test_calibrations_of_other_bytes_admit_nothing.test_calibrations_of_other_bytes_admit_nothing",
+   "v2.test_v21_identity_bytes.ThreeIdentities.test_the_shipped_calibrations_name_every_class_at_the_bytes_that_run_now.test_the_shipped_calibrations_name_every_class_at_the_bytes_that_run_now"
+  ],
+  "n_new_failures": 27,
+  "integrity": {
+   "base_commit": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "mutant_commit": "d43b1c3a2cd4b38737e8f90a6689ef141ec889c1",
+   "changed_files": [
+    "aisef2/probe/process_effect.py"
+   ],
+   "parent_is_base": true,
+   "worktree_clean": true,
+   "patch_sha256": "8ece6cef011b1fdca31a00af426cbbd9cd7bd8329072d138be89c26343b75c30",
+   "mutated_source_sha256": "f94da5c4463361e2f0d0a67439c07901fbc839e6b0c72b9723df6d3cc19d1f28"
+  },
+  "baseline_red_not_reproduced": [],
+  "wall_s": 5600.0,
+  "suite_tail": [
+   "replay v2.2 @ da3ea33f3b69: FAIL",
+   "owned processes: before=0 at_exit=0 after=0 escaped=0 released_empty=True ladder=[] harness_orphans=0->0 (posix-session-and-group, 5599s)"
+  ],
+  "log": "<SCRATCH>/fsreck/pilot_b0_0.log"
+ },
+ {
+  "target": "aisef2/probe/process_effect.py::_watch",
+  "desc": "L995 ObservationKind.OBSERVED->SUBJECT_DEADLINE",
+  "why": "REAL_GAP(confirmed)",
+  "verdict": "KILLED_BY_SUITE",
+  "killers": [
+   "v2.test_c2_delivery_experiment.PlanCorrection.test_a_mapping_the_engine_cannot_admit_is_refused.test_a_mapping_the_engine_cannot_admit_is_refused",
+   "v2.test_c2_delivery_experiment.PlanCorrection.test_static_admission_is_nine_of_nine_and_needs_the_approvals.test_static_admission_is_nine_of_nine_and_needs_the_approvals",
+   "v2.test_c2_delivery_experiment.PlanCorrection.test_the_identity_mapping_is_backed_by_the_v2_1_falsifiability_record.test_the_identity_mapping_is_backed_by_the_v2_1_falsifiability_record",
+   "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_contract_hash_change_is_refused.test_a_contract_hash_change_is_refused",
+   "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_mapped_back_hash_that_is_not_the_committed_is_refused.test_a_mapped_back_hash_that_is_not_the_committed_is_refused",
+   "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_probe_id_change_is_refused.test_a_probe_id_change_is_refused",
+   "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_a_re_derived_digest_that_is_not_this_tree_s_catalog_digest_is_refused.test_a_re_derived_digest_that_is_not_this_tree_s_catalog_digest_is_refused",
+   "v2.test_c2_p5_acceptance.ProbeIdentityRebinding.test_the_re_binding_alone_is_current.test_the_re_binding_alone_is_current",
+   "v2.test_c2_p5_acceptance.V21Records.test_each_re_verification_check_refuses_for_its_own_reason.test_each_re_verification_check_refuses_for_its_own_reason",
+   "v2.test_c2_p5_acceptance.V21Records.test_the_committed_re_verification_is_current_only_exactly_with_every_guard_run.test_the_committed_re_verification_is_current_only_exactly_with_every_guard_run",
+   "v2.test_p5_plan_v22_proposal.Admission.test_P5_2_compiles_and_admits_only_with_the_synthetic_approvals.test_P5_2_compiles_and_admits_only_with_the_synthetic_approvals",
+   "v2.test_qualification_release_mode.Subject.test_release_q2_reads_the_calibrations_the_rc_ships.test_release_q2_reads_the_calibrations_the_rc_ships",
+   "v2.test_v21_conformance_ruling.Derivation.test_this_tree_derives_a_ruling_with_no_problem.test_this_tree_derives_a_ruling_with_no_problem",
+   "v2.test_v21_identity_bytes.ThreeIdentities.test_calibrations_of_other_bytes_admit_nothing.test_calibrations_of_other_bytes_admit_nothing",
+   "v2.test_v21_identity_bytes.ThreeIdentities.test_the_shipped_calibrations_name_every_class_at_the_bytes_that_run_now.test_the_shipped_calibrations_name_every_class_at_the_bytes_that_run_now"
+  ],
+  "n_new_failures": 27,
+  "integrity": {
+   "base_commit": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "mutant_commit": "81d54c096de399a709f99261084cb71bd3747c78",
+   "changed_files": [
+    "aisef2/probe/process_effect.py"
+   ],
+   "parent_is_base": true,
+   "worktree_clean": true,
+   "patch_sha256": "563e76900a3c1dbb932b9f800c1d2a4eff020c2af83c92f4da8a959b37df39c0",
+   "mutated_source_sha256": "a307d1e2aedf8262a2056115237d55639b52ce8f3c149719985c81c3c4ba9044"
+  },
+  "baseline_red_not_reproduced": [],
+  "wall_s": 5607.1,
+  "suite_tail": [
+   "replay v2.2 @ da3ea33f3b69: FAIL",
+   "owned processes: before=0 at_exit=0 after=0 escaped=0 released_empty=True ladder=[] harness_orphans=0->0 (posix-session-and-group, 5606s)"
+  ],
+  "log": "<SCRATCH>/fsreck/pilot_b0_1.log"
+ },
+ {
+  "target": "aisef2/app/bundle_cli.py::main",
+  "desc": "L1111 string \"The project bundle's own tools (no run, no provider).\" emptied",
+  "why": "EQ_CANDIDATE(representative)",
+  "verdict": "KILLED_BY_SUITE",
+  "killers": [
+   "v2.test_v21_authority_limits.Calibration.test_the_q0_checker_rejects_its_known_bad_fixture_and_an_always_pass_mutant_fails_calibration.test_the_q0_checker_rejects_its_known_bad_fixture_and_an_always_pass_mutant_fails_calibration",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_filtered_list_is_still_the_approvals_for_what_is_written_into_it.test_a_filtered_list_is_still_the_approvals_for_what_is_written_into_it",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_helper_given_the_approvals_writes_them_and_one_that_reads_them_does_not.test_a_helper_given_the_approvals_writes_them_and_one_that_reads_them_does_not",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_write_into_an_approval_already_there_is_caught.test_a_write_into_an_approval_already_there_is_caught",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approval_copied_with_changes_or_re_loaded_from_a_rebindable_name_is_caught.test_an_approval_copied_with_changes_or_re_loaded_from_a_rebindable_name_is_caught",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approval_created_rather_than_re_loaded_is_caught.test_an_approval_created_rather_than_re_loaded_is_caught",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_anything_else_in_the_key_is_caught_where_it_is_written.test_anything_else_in_the_key_is_caught_where_it_is_written",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_calling_approve_is_caught_with_everything_approve_then_reaches.test_calling_approve_is_caught_with_everything_approve_then_reaches",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_contract_approval_named_other_than_to_re_load_it_is_caught.test_contract_approval_named_other_than_to_re_load_it_is_caught",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_leaving_an_approval_out_is_the_one_write_a_migration_may_make.test_leaving_an_approval_out_is_the_one_write_a_migration_may_make",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_operator_setitem_on_the_approvals_is_a_write.test_operator_setitem_on_the_approvals_is_a_write",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_the_key_among_a_writing_calls_arguments_is_caught.test_the_key_among_a_writing_calls_arguments_is_caught",
+   "v2.test_v21_authority_limits.NoCommitOrMerge.test_a_git_command_built_anywhere_is_caught.test_a_git_command_built_anywhere_is_caught",
+   "v2.test_v21_authority_limits.NoCommitOrMerge.test_migrate_deciding_or_what_it_reaches_running_git_is_caught.test_migrate_deciding_or_what_it_reaches_running_git_is_caught"
+  ],
+  "n_new_failures": 15,
+  "integrity": {
+   "base_commit": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "mutant_commit": "f0c0eeb791ed5d38620a64d641619370745bee95",
+   "changed_files": [
+    "aisef2/app/bundle_cli.py"
+   ],
+   "parent_is_base": true,
+   "worktree_clean": true,
+   "patch_sha256": "2b696f499c63edaef8d568124cbb00ad5b92b3e6e2caa80140622f053159646c",
+   "mutated_source_sha256": "5318ee40d726584c6ecb5bd57ab224b10e6bf2bb76f5015dfdcd7955097ebc8f"
+  },
+  "baseline_red_not_reproduced": [],
+  "wall_s": 5451.4,
+  "suite_tail": [
+   "replay v2.2 @ da3ea33f3b69: FAIL",
+   "owned processes: before=0 at_exit=0 after=0 escaped=0 released_empty=True ladder=[] harness_orphans=0->0 (posix-session-and-group, 5450s)"
+  ],
+  "log": "<SCRATCH>/fsreck/pilot_b0_2.log"
+ },
+ {
+  "target": "aisef2/app/bundle_cli.py::seal",
+  "desc": "L553 tuple() -> list()",
+  "why": "EQ_CANDIDATE(representative)",
+  "verdict": "KILLED_BY_SUITE",
+  "killers": [
+   "v2.test_v21_authority_limits.Calibration.test_the_q0_checker_rejects_its_known_bad_fixture_and_an_always_pass_mutant_fails_calibration.test_the_q0_checker_rejects_its_known_bad_fixture_and_an_always_pass_mutant_fails_calibration",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_filtered_list_is_still_the_approvals_for_what_is_written_into_it.test_a_filtered_list_is_still_the_approvals_for_what_is_written_into_it",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_helper_given_the_approvals_writes_them_and_one_that_reads_them_does_not.test_a_helper_given_the_approvals_writes_them_and_one_that_reads_them_does_not",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_a_write_into_an_approval_already_there_is_caught.test_a_write_into_an_approval_already_there_is_caught",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approval_copied_with_changes_or_re_loaded_from_a_rebindable_name_is_caught.test_an_approval_copied_with_changes_or_re_loaded_from_a_rebindable_name_is_caught",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approval_created_rather_than_re_loaded_is_caught.test_an_approval_created_rather_than_re_loaded_is_caught",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written.test_an_approvals_key_or_store_or_append_is_caught_where_it_is_written",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_anything_else_in_the_key_is_caught_where_it_is_written.test_anything_else_in_the_key_is_caught_where_it_is_written",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_calling_approve_is_caught_with_everything_approve_then_reaches.test_calling_approve_is_caught_with_everything_approve_then_reaches",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_contract_approval_named_other_than_to_re_load_it_is_caught.test_contract_approval_named_other_than_to_re_load_it_is_caught",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_leaving_an_approval_out_is_the_one_write_a_migration_may_make.test_leaving_an_approval_out_is_the_one_write_a_migration_may_make",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_operator_setitem_on_the_approvals_is_a_write.test_operator_setitem_on_the_approvals_is_a_write",
+   "v2.test_v21_authority_limits.MigrateNeverApproves.test_the_key_among_a_writing_calls_arguments_is_caught.test_the_key_among_a_writing_calls_arguments_is_caught",
+   "v2.test_v21_authority_limits.NoCommitOrMerge.test_a_git_command_built_anywhere_is_caught.test_a_git_command_built_anywhere_is_caught",
+   "v2.test_v21_authority_limits.NoCommitOrMerge.test_migrate_deciding_or_what_it_reaches_running_git_is_caught.test_migrate_deciding_or_what_it_reaches_running_git_is_caught"
+  ],
+  "n_new_failures": 15,
+  "integrity": {
+   "base_commit": "2682d1ba4c585a99723e9e8821f05b33ffaa31c2",
+   "mutant_commit": "39cbc70e15cb1c526fbd0b15c65a5f16e3f0fd2a",
+   "changed_files": [
+    "aisef2/app/bundle_cli.py"
+   ],
+   "parent_is_base": true,
+   "worktree_clean": true,
+   "patch_sha256": "be7a64098f4f40f5ec8ca9b36a1f7e8e2120b1ae05927aae60111977e2ec8d71",
+   "mutated_source_sha256": "7f8272bd85e32192113f3344b4bf1b5d45f462d259e712f3ff39b29da865c657"
+  },
+  "baseline_red_not_reproduced": [],
+  "wall_s": 5442.6,
+  "suite_tail": [
+   "replay v2.2 @ da3ea33f3b69: FAIL",
+   "owned processes: before=0 at_exit=0 after=0 escaped=0 released_empty=True ladder=[] harness_orphans=0->0 (posix-session-and-group, 5442s)"
+  ],
+  "log": "<SCRATCH>/fsreck/pilot_b0_3.log"
+ }
+]

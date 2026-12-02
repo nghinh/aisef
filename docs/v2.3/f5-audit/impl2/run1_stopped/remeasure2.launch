@@ -1,0 +1,10 @@
+HEAD df4fde2ceec35b692e32b669d2881af875ea5d48
+START 1796042666 2026-11-30 19:44:26 spent_before=1057.2 cap_for_run=15142
+RUNNER_PID 59632
+<SCRATCH>/fsreck/impl2/remeasure2.sh: line 20: 59632 Terminated: 15          PATH="$GUARDED_PATH" PYTHONPATH="$IW" python3 -P validation/v2/mutation.py --run-affected "aisef2/probe/process_effect.py::_watch" "aisef2/app/bundle_cli.py::RELEASES" > "$LOG" 2>&1
+END 1796044318 2026-11-30 20:11:58 rc=143 wall_s=1652
+<SCRATCH>/fsreck/impl2/remeasure2.sh: line 23: 59634 Terminated: 15          ( sleep "$CAP"; if kill -0 $PID 2> /dev/null; then
+    echo "BUDGET_EXHAUSTED at $CAP s — stopping the runner"; kill -TERM $PID; sleep 20; kill -KILL $PID 2> /dev/null;
+fi )
+leftover aisef-mut processes: 1
+REMEASURE2_DONE

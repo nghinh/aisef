@@ -1,0 +1,32 @@
+test_a_waiver_holds_only_while_the_registry_backs_it (v2.test_v23_releases_closure_control.Closure.test_a_waiver_holds_only_while_the_registry_backs_it) ... ok
+test_every_reader_of_the_release_table_is_run_for_it_or_waived (v2.test_v23_releases_closure_control.Closure.test_every_reader_of_the_release_table_is_run_for_it_or_waived) ... FAIL
+test_the_control_says_no_when_the_growth_is_gone (v2.test_v23_releases_closure_control.Closure.test_the_control_says_no_when_the_growth_is_gone)
+The state the finding was found in: with no round-v2.3 growth the registry resolves the declared set ... ok
+test_growth_appends_to_a_registered_target_and_rewrites_no_declared_set (v2.test_v23_releases_closure_control.Growth.test_growth_appends_to_a_registered_target_and_rewrites_no_declared_set) ... ok
+test_the_resolved_kill_set_is_the_declared_one_then_the_growth_and_every_file_is_a_test (v2.test_v23_releases_closure_control.Identity.test_the_resolved_kill_set_is_the_declared_one_then_the_growth_and_every_file_is_a_test) ... ok
+test_the_target_is_registered_and_names_a_table_the_generator_mutates (v2.test_v23_releases_closure_control.Identity.test_the_target_is_registered_and_names_a_table_the_generator_mutates) ... ok
+
+======================================================================
+FAIL: test_every_reader_of_the_release_table_is_run_for_it_or_waived (v2.test_v23_releases_closure_control.Closure.test_every_reader_of_the_release_table_is_run_for_it_or_waived)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<SCRATCH>/wt/integ-pe8-batch1/tests/v2/test_v23_releases_closure_control.py", line 100, in test_every_reader_of_the_release_table_is_run_for_it_or_waived
+    self.assertEqual(undeclared(), [], f"read {MODULE}.{SYMBOL} but are not in the kill set the registry resolves "
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                       f"for {TARGET} (declare them in V23_KILL_APPEND, or waive them here)")
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['tests/v2/test_pe8_cr8_compat.py'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'tests/v2/test_pe8_cr8_compat.py'
+
+- ['tests/v2/test_pe8_cr8_compat.py']
++ [] : read bundle_cli.RELEASES but are not in the kill set the registry resolves for aisef2/app/bundle_cli.py::RELEASES (declare them in V23_KILL_APPEND, or waive them here)
+
+----------------------------------------------------------------------
+Ran 6 tests in 11.446s
+
+FAILED (failures=1)
+owned processes: before=0 at_exit=0 after=0 escaped=0 released_empty=True ladder=[] harness_orphans=0->0 (posix-session-and-group, 12s)
+rc=1

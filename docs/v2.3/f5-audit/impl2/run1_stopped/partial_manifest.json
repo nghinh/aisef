@@ -1,0 +1,52 @@
+{
+ "state": "STOPPED_BUDGET",
+ "note": "partial evidence only: a round-v2.3 entry exists only when the runner finishes a target",
+ "finished_targets": [],
+ "in_progress": [
+  {
+   "mutant": "L127 string '2.0.0' emptied",
+   "row_s": 6.1,
+   "class": "KILLED"
+  },
+  {
+   "mutant": "L132 string '2.2.0' emptied",
+   "row_s": 336.5,
+   "class": "KILLED"
+  },
+  {
+   "mutant": "L127 dict entry 0 dropped",
+   "row_s": 4.3,
+   "class": "KILLED"
+  },
+  {
+   "mutant": "L127 dict entry 1 dropped",
+   "row_s": 4.3,
+   "class": "KILLED"
+  },
+  {
+   "mutant": "L132 dict entry 0 dropped",
+   "row_s": 4.2,
+   "class": "KILLED"
+  },
+  {
+   "mutant": "L132 dict entry 1 dropped",
+   "row_s": 4.3,
+   "class": "KILLED"
+  },
+  {
+   "mutant": "L127 string 'compiler_digest' emptied",
+   "row_s": 4.3,
+   "class": "KILLED"
+  },
+  {
+   "mutant": "L128 string 'probes' emptied",
+   "row_s": 4.1,
+   "class": "KILLED"
+  },
+  {
+   "mutant": "L127 string 'f31a4602a61d412d834890f46dcc9ca4d0ce240a106a4772dc9a1e8e7fb8ea76' emptied",
+   "row_s": 6.3,
+   "class": "KILLED"
+  }
+ ]
+}

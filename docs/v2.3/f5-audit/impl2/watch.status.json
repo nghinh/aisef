@@ -1,0 +1,18 @@
+{
+ "state": "RUNNER_EXITED",
+ "at": "2026-11-30 21:04:49",
+ "cap_worker_s": 16200.0,
+ "spent_before_run_s": 2740.1,
+ "cumulative_worker_s": 6438.2,
+ "cumulative_worker_h": 1.788,
+ "runners_now": 0,
+ "max_runners_seen": 5,
+ "done": 56,
+ "of": 56,
+ "finished_targets": [
+  "aisef2/probe/process_effect.py::_watch"
+ ],
+ "remaining_s": 0.0,
+ "projected_total_worker_s": 6558.2,
+ "headroom_s": 9641.8
+}

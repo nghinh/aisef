@@ -1196,4 +1196,12 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    # UTF-8 whatever the console's code page says, as the shipped entry does (aisef/cli/parser.py _speak_utf8; V2
+    # never imports V1): the help holds U+2014, which an ascii, cp437 or cp932 stdout cannot encode
+    # (UnicodeEncodeError, exit 1) and a cp1252 one writes as a byte a UTF-8 reader rejects
+    for _stream in (sys.stdout, sys.stderr):
+        try:
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass        # not a real stream
     sys.exit(main())

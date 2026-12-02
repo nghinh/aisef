@@ -1,0 +1,165 @@
+{
+ "approvals": [
+  {
+   "approved_at": 1.0,
+   "approver": "human:fixture-owner",
+   "contract_hash": "a792684ec63b5dd042d6e694dd14da5ac259c765613d73b1781138c3d87c9f94",
+   "contract_id": "BC-ADD-PE",
+   "model_reviews": [],
+   "requirement_hash": "2e5856c7fa2a5525f93c3b861d5de138fd15e4142c29582e6bf4e846e0d0563b",
+   "requirement_id": "R-ADD"
+  },
+  {
+   "approved_at": 1.0,
+   "approver": "human:fixture-owner",
+   "contract_hash": "e673aad61c3b3d9421d3d785a6ccafcfef63e793c9068b5c340233fb7c31879e",
+   "contract_id": "BC-ADD-PC",
+   "model_reviews": [],
+   "requirement_hash": "2e5856c7fa2a5525f93c3b861d5de138fd15e4142c29582e6bf4e846e0d0563b",
+   "requirement_id": "R-ADD"
+  },
+  {
+   "approved_at": 1.0,
+   "approver": "human:fixture-owner",
+   "contract_hash": "8d784e1796bb415277e72cab4999230db694e5688a4ee21676115fa3d3b4e15d",
+   "contract_id": "BC-CALC-CLI",
+   "model_reviews": [],
+   "requirement_hash": "2e5856c7fa2a5525f93c3b861d5de138fd15e4142c29582e6bf4e846e0d0563b",
+   "requirement_id": "R-ADD"
+  }
+ ],
+ "contracts": [
+  {
+   "contract_hash": "a792684ec63b5dd042d6e694dd14da5ac259c765613d73b1781138c3d87c9f94",
+   "id": "BC-ADD-PE",
+   "observable": {
+    "returns": 5,
+    "within_s": 10
+   },
+   "polarity": "MUST_HOLD",
+   "rationale": "the requirement's own example",
+   "requirement_ids": [
+    "R-ADD"
+   ],
+   "stimulus": {
+    "scenario": [
+     {
+      "args": [
+       2,
+       3
+      ],
+      "kwargs": {},
+      "step": "call"
+     }
+    ]
+   },
+   "subject": {
+    "kind": "process_effect",
+    "locator": "app.calc:add"
+   },
+   "subject_absence": "REQUIRES_SUBJECT"
+  },
+  {
+   "contract_hash": "e673aad61c3b3d9421d3d785a6ccafcfef63e793c9068b5c340233fb7c31879e",
+   "id": "BC-ADD-PC",
+   "observable": {
+    "returns": 5,
+    "within_s": 10
+   },
+   "polarity": "MUST_HOLD",
+   "rationale": "the requirement's own example",
+   "requirement_ids": [
+    "R-ADD"
+   ],
+   "stimulus": {
+    "args": [
+     2,
+     3
+    ]
+   },
+   "subject": {
+    "kind": "python_callable",
+    "locator": "app.calc:add"
+   },
+   "subject_absence": "REQUIRES_SUBJECT"
+  },
+  {
+   "contract_hash": "8d784e1796bb415277e72cab4999230db694e5688a4ee21676115fa3d3b4e15d",
+   "id": "BC-CALC-CLI",
+   "observable": {
+    "exit_code": 0,
+    "within_s": 5
+   },
+   "polarity": "MUST_HOLD",
+   "rationale": "the requirement's own example",
+   "requirement_ids": [
+    "R-ADD"
+   ],
+   "stimulus": {
+    "argv": []
+   },
+   "subject": {
+    "kind": "cli_invocation",
+    "locator": "app.calc:__main__"
+   },
+   "subject_absence": "REQUIRES_SUBJECT"
+  }
+ ],
+ "description": "A calculator; its criterion observed by process_effect (2.2.0).",
+ "facts": {
+  "C-ADD": {
+   "clause": "1.1",
+   "clause_text": "app.calc.add(a, b) returns the sum of a and b",
+   "requirement": "R-ADD",
+   "section": "§1",
+   "subject": "app.calc:add"
+  }
+ },
+ "format": "aisef-v2-project/1",
+ "name": "calc-pe",
+ "plan": {
+  "baseline": "d0f57871edfbdcd19742dc440827e536594de0a2",
+  "id": "PLAN-CALC-PE",
+  "obligations": [
+   {
+    "criterion_id": "C-ADD",
+    "depends_on": [],
+    "expected_parent": "UNSATISFIED_AT_PARENT",
+    "ownership_rationale": "S1 introduces addition",
+    "product_proof_spec_id": "PPS-6cae94ccb089d03ab0445a7c0911ff08f21268a53a00869d5e4e51770a5f89d8",
+    "role": "INTRODUCE",
+    "story_id": "S1"
+   }
+  ],
+  "plan_hash": "bfcc904663fa3ca247bd519d52003faa42d83eae4a107498cbc96eed216597a8",
+  "plan_quality_policy": {
+   "max_fully_pre_satisfied_stories": null,
+   "max_pre_satisfied_introduce_ratio": null,
+   "max_unattributed_plan_drift": null
+  }
+ },
+ "product_roots": [
+  "app",
+  "tests"
+ ],
+ "requirements": [
+  {
+   "id": "R-ADD",
+   "requirement_hash": "2e5856c7fa2a5525f93c3b861d5de138fd15e4142c29582e6bf4e846e0d0563b",
+   "source": "docs/requirements.md 1.1",
+   "text": "app.calc.add(a, b) returns the sum of a and b"
+  }
+ ],
+ "requirements_document": {
+  "path": "docs/requirements.md",
+  "sha256": "5e1a60f657eee3fc39432719f9df4c8c716cf2e1936014f98f4f7d60f99f09a0"
+ },
+ "stories": {
+  "S1": {
+   "depends_on": [],
+   "tests": [
+    "tests/test_add.py"
+   ]
+  }
+ }
+}

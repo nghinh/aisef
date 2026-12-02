@@ -1,0 +1,63 @@
+L132 string '2.2.0' emptied {'A03.py': 'SURVIVES', 'T03b.py': 'MUTATION_ATTRIBUTED_KILL'}
+L132 string 'f31a4602a61d412d834890f46dcc9ca4d0ce240a106a477 {'A03.py': 'SURVIVES', 'T03b.py': 'SURVIVES'}
+L133 dict entry 0 dropped {'A03.py': 'SURVIVES', 'T03b.py': 'SURVIVES'}
+L133 dict entry 1 dropped {'A03.py': 'SURVIVES', 'T03b.py': 'SURVIVES'}
+L133 dict entry 2 dropped {'A03.py': 'SURVIVES', 'T03b.py': 'SURVIVES'}
+L133 dict entry 3 dropped {'A03.py': 'SURVIVES', 'T03b.py': 'SURVIVES'}
+L133 SubjectKind.FILE_ARTIFACT->PYTHON_CALLABLE {'A03.py': 'SURVIVES', 'T03b.py': 'SURVIVES'}
+L133 SubjectKind.FILE_ARTIFACT->CLI_INVOCATION {'A03.py': 'SURVIVES', 'T03b.py': 'SURVIVES'}
+L133 SubjectKind.FILE_ARTIFACT->HTTP_ROUTE {'A03.py': 'SURVIVES', 'T03b.py': 'SURVIVES'}
+L133 SubjectKind.FILE_ARTIFACT->PROCESS_EFFECT {'A03.py': 'SURVIVES', 'T03b.py': 'SURVIVES'}
+L134 SubjectKind.PYTHON_CALLABLE->CLI_INVOCATION {'A03.py': 'SURVIVES', 'T03b.py': 'SURVIVES'}
+L134 SubjectKind.PYTHON_CALLABLE->HTTP_ROUTE {'A03.py': 'SURVIVES', 'T03b.py': 'SURVIVES'}
+L134 SubjectKind.PYTHON_CALLABLE->FILE_ARTIFACT {'A03.py': 'SURVIVES', 'T03b.py': 'SURVIVES'}
+L134 SubjectKind.PYTHON_CALLABLE->PROCESS_EFFECT {'A03.py': 'SURVIVES', 'T03b.py': 'SURVIVES'}
+L135 SubjectKind.CLI_INVOCATION->PYTHON_CALLABLE {'A03.py': 'SURVIVES', 'T03b.py': 'SURVIVES'}
+L135 SubjectKind.CLI_INVOCATION->HTTP_ROUTE {'A03.py': 'SURVIVES', 'T03b.py': 'SURVIVES'}
+L135 SubjectKind.CLI_INVOCATION->FILE_ARTIFACT {'A03.py': 'SURVIVES', 'T03b.py': 'SURVIVES'}
+L135 SubjectKind.CLI_INVOCATION->PROCESS_EFFECT {'A03.py': 'SURVIVES', 'T03b.py': 'SURVIVES'}
+L136 SubjectKind.PROCESS_EFFECT->PYTHON_CALLABLE {'A03.py': 'SURVIVES', 'T03b.py': 'SURVIVES'}
+L136 SubjectKind.PROCESS_EFFECT->CLI_INVOCATION {'A03.py': 'SURVIVES', 'T03b.py': 'SURVIVES'}
+L136 SubjectKind.PROCESS_EFFECT->HTTP_ROUTE {'A03.py': 'SURVIVES', 'T03b.py': 'SURVIVES'}
+L136 SubjectKind.PROCESS_EFFECT->FILE_ARTIFACT {'A03.py': 'SURVIVES', 'T03b.py': 'SURVIVES'}
+L133 string 'probe.file_artifact' emptied {'A03.py': 'SURVIVES', 'T03b.py': 'SURVIVES'}
+L134 string 'probe.python_callable_v2' emptied {'A03.py': 'SURVIVES', 'T03b.py': 'SURVIVES'}
+L135 string 'probe.cli_invocation' emptied {'A03.py': 'SURVIVES', 'T03b.py': 'SURVIVES'}
+L136 string 'probe.process_effect' emptied {'A03.py': 'SURVIVES', 'T03b.py': 'SURVIVES'}
+{
+ "what": "diagnostic only — not record evidence, no registry change",
+ "head": "3d5f380ebbf0a09cf663b9834d3afcf97c677e8f",
+ "files": [
+  "tests/v2/test_v21_kills3_A03.py",
+  "tests/v2/test_v21_kills3_T03b.py"
+ ],
+ "t0_null": {
+  "tests/v2/test_v21_kills3_A03.py": {
+   "rc": 0,
+   "outcome": "PASS",
+   "ran": 2,
+   "first": null,
+   "seconds": 0.99
+  },
+  "tests/v2/test_v21_kills3_T03b.py": {
+   "rc": 0,
+   "outcome": "PASS",
+   "ran": 11,
+   "first": null,
+   "seconds": 1.65
+  }
+ },
+ "subjects": 26,
+ "kills_among_18_still_surviving": {
+  "tests/v2/test_v21_kills3_A03.py": [],
+  "tests/v2/test_v21_kills3_T03b.py": []
+ },
+ "kills_among_8_now_killed_by_pe8_cr8": {
+  "tests/v2/test_v21_kills3_A03.py": [],
+  "tests/v2/test_v21_kills3_T03b.py": [
+   "L132 string '2.2.0' emptied"
+  ]
+ },
+ "not_attributed": [],
+ "wall_s": 85.3
+}

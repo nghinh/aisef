@@ -1,0 +1,162 @@
+{
+ "aisef2/app/bundle.py::load": [
+  "L189 element 0 dropped"
+ ],
+ "aisef2/app/bundle.py::shape_problems": [
+  "L99 string ')' emptied",
+  "L99 sorted() -> list()"
+ ],
+ "aisef2/app/bundle_cli.py::RELEASES": [
+  "L132 string '2.2.0' emptied",
+  "L132 string 'f31a4602a61d412d834890f46dcc9ca4d0ce240a106a4772dc9a1e8e7fb8ea76' emptied",
+  "L133 dict entry 0 dropped",
+  "L133 dict entry 1 dropped",
+  "L133 dict entry 2 dropped",
+  "L133 dict entry 3 dropped",
+  "L133 SubjectKind.FILE_ARTIFACT->PYTHON_CALLABLE",
+  "L133 SubjectKind.FILE_ARTIFACT->CLI_INVOCATION",
+  "L133 SubjectKind.FILE_ARTIFACT->HTTP_ROUTE",
+  "L133 SubjectKind.FILE_ARTIFACT->PROCESS_EFFECT",
+  "L134 SubjectKind.PYTHON_CALLABLE->CLI_INVOCATION",
+  "L134 SubjectKind.PYTHON_CALLABLE->HTTP_ROUTE",
+  "L134 SubjectKind.PYTHON_CALLABLE->FILE_ARTIFACT",
+  "L134 SubjectKind.PYTHON_CALLABLE->PROCESS_EFFECT",
+  "L135 SubjectKind.CLI_INVOCATION->PYTHON_CALLABLE",
+  "L135 SubjectKind.CLI_INVOCATION->HTTP_ROUTE",
+  "L135 SubjectKind.CLI_INVOCATION->FILE_ARTIFACT",
+  "L135 SubjectKind.CLI_INVOCATION->PROCESS_EFFECT",
+  "L136 SubjectKind.PROCESS_EFFECT->PYTHON_CALLABLE",
+  "L136 SubjectKind.PROCESS_EFFECT->CLI_INVOCATION",
+  "L136 SubjectKind.PROCESS_EFFECT->HTTP_ROUTE",
+  "L136 SubjectKind.PROCESS_EFFECT->FILE_ARTIFACT",
+  "L133 string 'probe.file_artifact' emptied",
+  "L134 string 'probe.python_callable_v2' emptied",
+  "L135 string 'probe.cli_invocation' emptied",
+  "L136 string 'probe.process_effect' emptied"
+ ],
+ "aisef2/app/bundle_cli.py::_authentic": [
+  "L923 string ' cannot be reproduced from it' emptied",
+  "L926 string ': the evidence anchor is ' emptied",
+  "L926 string ', not the ' emptied",
+  "L927 string ' expected: this is not the run that printed it, or its evidence was rewritten' emptied",
+  "L937 string ': the evidence manifest does not match the run directory: ' emptied",
+  "L938 string ' \u2014 evidence was changed after the run wrote it' emptied",
+  "L917 string ' cannot be read (' emptied",
+  "L917 string ': ' emptied",
+  "L918 string '): restore read access to it and run the command again' emptied",
+  "L932 string ': an evidence file cannot be read (' emptied",
+  "L932 string '): ' emptied",
+  "L913 string ' has no ' emptied",
+  "L913 string ': nothing binds its evidence to an anchor, so the expected anchor ' emptied",
+  "L914 string ' cannot be checked \u2014 a run killed before its record has none; without --expect-anchor a continuation proves consistency only' emptied",
+  "L918 Or swapped"
+ ],
+ "aisef2/app/bundle_cli.py::_closed": [
+  "L511 sorted() -> list()",
+  "L512 string ' (it holds ' emptied",
+  "L512 string ')' emptied"
+ ],
+ "aisef2/app/bundle_cli.py::_declared": [
+  "L240 returns None",
+  "L242 returns None"
+ ],
+ "aisef2/app/bundle_cli.py::_ground": [
+  "L326 string 'capability ' emptied",
+  "L326 string ' to ' emptied",
+  "L326 string ': ' emptied",
+  "L327 string ' under ' emptied",
+  "L328 string 'the probe is at capability ' emptied"
+ ],
+ "aisef2/app/bundle_cli.py::_group": [
+  "L312 returns None",
+  "L313 element 4 dropped",
+  "L313 element 5 dropped",
+  "L312 string 'current' emptied"
+ ],
+ "aisef2/app/bundle_cli.py::_journal": [
+  "L957 string ': ' emptied",
+  "L957 Or swapped",
+  "L979 string ': ' emptied",
+  "L970 string ': ' emptied",
+  "L970 string ': ' emptied"
+ ],
+ "aisef2/app/bundle_cli.py::_read": [
+  "L1092 element 1 dropped"
+ ],
+ "aisef2/app/bundle_cli.py::approve": [
+  "L690 string ' in the bundle' emptied"
+ ],
+ "aisef2/app/bundle_cli.py::continue_from": [
+  "L1047 tuple() -> list()"
+ ],
+ "aisef2/app/bundle_cli.py::coverage": [
+  "L745 string 'clause -> criteria. Every clause of a bundle that loads is a string; one that is not (a missing one beside\\n        \"1.1\", a number, a list: `load` refuses it and lint says so) must not make this report unprintable, so it is\\n        keyed as it is while the keys hash and order (json.dumps(sort_keys=True) orders them), else by its JSON text.' emptied"
+ ],
+ "aisef2/app/bundle_cli.py::exposure_of": [
+  "L538 string 'the bundle to keep approvals from does not load: ' emptied",
+  "L538 string ': ' emptied"
+ ],
+ "aisef2/app/bundle_cli.py::main": [
+  "L1111 string \"The project bundle's own tools (no run, no provider).\" emptied",
+  "L1113 string \"write an example (authoring document + its repository's files) to start from\" emptied",
+  "L1114 sorted() -> list()",
+  "L1115 string 'a new directory' emptied",
+  "L1116 string 'derive every hash and spec id: the bundle, unapproved' emptied",
+  "L1118 string \"the project's repository: HEAD and the requirements document\" emptied",
+  "L1120 string 'an earlier bundle whose still-binding approvals stay, those of a contract a declared capability change evaluates differently excepted (named in the report)' emptied",
+  "L1123 string 'approve one contract as a named human' emptied",
+  "L1126 string 'human:<name> \u2014 the person approving' emptied",
+  "L1128 string 'approvals, admission, calibration, clause coverage' emptied",
+  "L1128 string 'each criterion, plainly' emptied",
+  "L1130 string 'the stories a run did not commit, from what it did commit' emptied",
+  "L1135 string 'continue although main holds commits no journaled operation identifies (they are left out)' emptied",
+  "L1136 string 'SHA256' emptied",
+  "L1137 string 'the evidence anchor the run printed, kept outside the run directory: refused when the run cannot show it (without it a continuation proves consistency, not authenticity)' emptied",
+  "L1139 string \"re-bind an earlier release's bundle to this release's spec ids; the approvals of a contract a declared capability change evaluates differently are withheld\" emptied",
+  "L1142 string 'the migrated bundle (a new file; never the input)' emptied"
+ ],
+ "aisef2/app/bundle_cli.py::migrate": [
+  "L432 tuple() -> list()",
+  "L447 element 0 dropped",
+  "L447 element 1 dropped",
+  "L449 string \"the candidate's unapproved contracts \" emptied",
+  "L450 string ' withheld of ' emptied",
+  "L450 string ')' emptied",
+  "L447 string 'contract' emptied",
+  "L447 string 'requirement' emptied",
+  "L418 string 'contract ' emptied",
+  "L449 sorted() -> list()"
+ ],
+ "aisef2/app/bundle_cli.py::seal": [
+  "L553 tuple() -> list()",
+  "L583 element 0 dropped",
+  "L628 element 0 dropped",
+  "L634 tuple() -> list()",
+  "L567 string ')' emptied",
+  "L590 tuple() -> list()",
+  "L627 tuple() -> list()"
+ ],
+ "aisef2/app/bundle_cli.py::with_commands": [
+  "L388 dict entry 0 dropped"
+ ],
+ "aisef2/probe/process_effect.py::HARNESS/inside": [
+  "HARNESS L67 And swapped"
+ ],
+ "aisef2/probe/process_effect.py::HARNESS/main": [
+  "HARNESS L285 dict entry 0 dropped",
+  "HARNESS L285 dict entry 7 dropped",
+  "HARNESS L285 dict entry 8 dropped",
+  "HARNESS L285 string 'instance' emptied",
+  "HARNESS L286 string 'i' emptied",
+  "HARNESS L286 string 'fired' emptied"
+ ],
+ "aisef2/probe/process_effect.py::_watch": [
+  "L975 string 'RESULT' emptied",
+  "L976 string 'RESULT' emptied",
+  "L978 string 'RESULT' emptied",
+  "L995 ObservationKind.OBSERVED->HARNESS_FAILED",
+  "L995 ObservationKind.OBSERVED->UNSUPPORTED",
+  "L995 ObservationKind.OBSERVED->SUBJECT_DEADLINE",
+  "L995 ObservationKind.OBSERVED->NON_CONTROLLER_SIGNAL"
+ ]
+}
