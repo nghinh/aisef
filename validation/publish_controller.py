@@ -513,4 +513,6 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    for _stream in (sys.stdout, sys.stderr):    # the same bytes on any console code page (cp1252 wrote U+2014 as 0x97)
+        _stream.reconfigure(encoding="utf-8", errors="replace")
     sys.exit(main())

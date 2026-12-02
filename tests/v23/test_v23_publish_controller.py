@@ -935,6 +935,21 @@ def refused_port() -> int:
         return s.getsockname()[1]          # closed again: a connection there is refused
 
 
+class CommandOutputIsUtf8OnAnyConsole(unittest.TestCase):
+    """The first Windows run of this module (tests run 46790195917): the command wrote its report in the console's
+    code page, U+2014 as cp1252's byte 0x97, which a UTF-8 reader rejects (the CX3 tests below read it as UTF-8)."""
+
+    def test_a_refusal_is_utf8_whatever_the_console_code_page(self):
+        env = {k: v for k, v in os.environ.items() if k != "GITHUB_TOKEN"}      # no token: refused before any network
+        for codec in ("cp1252", "ascii"):
+            with self.subTest(codec):
+                r = subprocess.run([sys.executable, str(CTRL), "verify", V, "0" * 40, "nowhere", "x"], timeout=120,
+                                   cwd=tmp(self, "aisef-tpc-utf8-"), env={**env, "PYTHONIOENCODING": codec},
+                                   capture_output=True)
+                self.assertEqual((r.returncode, r.stdout), (1, b""), r.stderr)
+                self.assertIn("FAIL \u2014 do not publish", r.stderr.decode("utf-8"))
+
+
 class CX3UntrustedCodeNeverRuns(Release):
     """The release tree carries files that shadow the standard library, the site hooks, the old gate, release_rc.py
     and the controller itself; each writes a marker if executed. They sit in the release objects, in the cwd and on
