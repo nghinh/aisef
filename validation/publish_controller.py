@@ -246,8 +246,10 @@ def unavailable(gd: pathlib.Path, history: bool = False) -> list[str]:
     """H12: [] iff what is judged from this repository is all there. A partial clone leaves objects out on purpose (a
     promisor remote or a filter in its configuration, a promisor pack): refused, whatever it holds. `history` (verify):
     a shallow repository has no complete graph, and EVERY commit, tree and blob reachable from HEAD must be present
-    (rev-list names the missing ones; NO_FORGERY: no lazy fetch). Only then does `<commit>:<path> missing` mean "the
-    path is absent from a present tree": an unavailable object is never read as "no authority chain"."""
+    (rev-list names the missing ones; NO_FORGERY: no lazy fetch) and READABLE: git answers `missing` for an object whose
+    file is there but damaged (empty, truncated, not zlib) and rev-list does not list it, so `git fsck` reads every
+    object. Only then does `<commit>:<path> missing` mean "the path is absent from a present tree": an unavailable
+    object is never read as "no authority chain"."""
     keys = {kv.split("\n", 1)[0] for kv in git(gd, "config", "-z", "--list").decode().split("\0")}
     marks = sorted({k for k in keys if k == "extensions.partialclone" or
                     k.startswith("remote.") and k.endswith((".promisor", ".partialclonefilter"))} |
@@ -261,8 +263,15 @@ def unavailable(gd: pathlib.Path, history: bool = False) -> list[str]:
         return ["the master checkout is shallow: its history cannot be judged"]
     gone = [ln[1:] for ln in git(gd, "rev-list", "--objects", "--missing=print", rev(gd, "HEAD")).decode().splitlines()
             if ln.startswith("?")]
-    return [f"the master checkout misses {len(gone)} object(s) of its own history ({gone[0]} ...): an unavailable "
-            "object is not an absent one, its history cannot be judged"] if gone else []
+    if gone:
+        return [f"the master checkout misses {len(gone)} object(s) of its own history ({gone[0]} ...): an unavailable "
+                "object is not an absent one, its history cannot be judged"]
+    try:
+        git(gd, "fsck", "--no-dangling")
+    except subprocess.CalledProcessError as e:
+        return [f"the master checkout holds objects git cannot read (git fsck: exit {e.returncode}): an unreadable "
+                "object is not an absent one, its history cannot be judged"]
+    return []
 
 
 def authority(root: pathlib.Path, sha: str, entries: list) -> tuple[list[str], list]:
@@ -310,9 +319,10 @@ def history_problems(gd: pathlib.Path) -> list[str]:
     for (c, *_), line in zip(edges, found, strict=True):
         oid, kind = line.rsplit(" ", 1)
         if kind == "blob" and oid not in parsed:
+            raw = git(gd, "cat-file", "blob", oid)      # a blob that cannot be read raises: fail closed (H12)
             try:
-                parsed[oid] = json.loads(git(gd, "cat-file", "blob", oid))["statements"]
-            except Exception:
+                parsed[oid] = json.loads(raw)["statements"]
+            except (ValueError, KeyError, TypeError):
                 parsed[oid] = None      # not statements: never the owner's, and no parent's statements survive in it
         chains[c] = parsed.get(oid) if kind == "blob" else None
     return [f"master once held owner statements this chain does not extend: a rollback or a rewrite (commit {c} drops "

@@ -2362,6 +2362,40 @@ class UnavailableObjectsFailClosed(_Master):
                     aside.rename(loose)
         self.refused(ROLLBACK)
 
+    def test_an_unreadable_object_is_refused_and_restored_it_is_judged_again(self):
+        """Present but damaged (empty, not zlib, truncated): cat-file answers `missing` for it too and rev-list
+        --missing=print does not list it, so with only that check a rollback over the HOLD published (5 of 21 cases)."""
+        pre, hold = self.rollback()
+        gd, top = self.trusted / ".git", M.CHAIN_REL.split("/")[0]
+
+        def oid(spec: str) -> str:
+            return self.g("rev-parse", spec)
+
+        targets = {"both historical statement blobs": (oid(f"{hold}:{M.CHAIN_REL}"), oid(f"{pre}:{M.CHAIN_REL}")),
+                   "the HOLD's statements blob": (oid(f"{hold}:{M.CHAIN_REL}"),),
+                   "both historical release-authority trees": (oid(f"{hold}:{top}"), oid(f"{pre}:{top}")),
+                   "both historical root trees": (oid(f"{hold}^{{tree}}"), oid(f"{pre}^{{tree}}")),
+                   "the HOLD commit": (hold,)}
+        damage = {"empty": lambda b: b"", "not zlib": lambda b: b"not a zlib stream", "truncated": lambda b: b[:10]}
+        for dname, dmg in damage.items():
+            for tname, oids in targets.items():
+                with self.subTest(f"{dname}: {tname}"):
+                    moved = []
+                    try:
+                        for o in oids:
+                            loose, aside = gd / "objects" / o[:2] / o[2:], tmp(self, "aisef-tpc-aside-")
+                            loose.rename(aside / "intact")              # moved aside, never deleted
+                            moved.append((aside, loose))
+                            loose.write_bytes(dmg((aside / "intact").read_bytes()))
+                        verr, _ = self.both()
+                        self.assertNotIn(ROLLBACK, verr)                # nothing is judged from a damaged store
+                        self.assertRegex(verr, r"holds objects git cannot read|misses [1-9][0-9]* object\(s\)|fail closed")
+                    finally:
+                        for aside, loose in moved:
+                            loose.rename(aside / "damaged")
+                            (aside / "intact").rename(loose)
+        self.refused(ROLLBACK)
+
     def test_a_path_absent_from_a_present_tree_is_not_an_unavailable_object(self):
         self.trusted.rename(tmp(self, "aisef-tpc-aside-") / "trusted")
         self.trusted.mkdir()
