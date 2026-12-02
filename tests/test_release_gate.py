@@ -78,22 +78,36 @@ class ReleaseWorkflowsCannotPublishByAccident(unittest.TestCase):
         return "\n".join(line for line in f.read_text(encoding="utf-8").splitlines() if not line.lstrip().startswith("#"))
 
     def test_production_publish_is_stable_tags_only_and_behind_every_gate(self):
+        """Owner ruling "TRUSTED PUBLISH BOUNDARY CORRECTION" (2026-12-01): release.yml (the tag's own code) runs the
+        gates and cannot publish; publish-controller.yml, dispatched on the protected branch, publishes only after its
+        own `verify` job, whose module requires that release.yml run (tests, staging, v2-gate) to have succeeded for
+        exactly the release commit, then re-checks the owner's authority and the signed sha256 right before the upload."""
         code = self.code(self.W / "release.yml")
         on = code.split("\non:", 1)[1].split("\npermissions:", 1)[0]
         self.assertEqual(re.findall(r"(?m)^\s*(\w+):", on), ["push", "tags"])
         self.assertIn('tags: ["v[0-9]+.[0-9]+.[0-9]+"]', on)
-        self.assertIn("needs: [stable-tag, tests, staging, v2-gate]", code)
         for gate in ("uses: ./.github/workflows/tests.yml", "uses: ./.github/workflows/staging.yml",
                      "python -P validation/v2_release_gate.py", r"^v[0-9]+\.[0-9]+\.[0-9]+$"):
             self.assertIn(gate, code)
         self.assertNotIn("AISEF_RELEASE=1", code)       # the V1 freshness gate is replaced on this path
-        publish = code.split("\n  publish:", 1)[1]
-        self.assertIn("release_rc.py --verify-dist dist", publish)   # G2: the frozen RC's bytes, nothing else
-        self.assertLess(publish.index("--verify-dist"), publish.index("pypa/gh-action-pypi-publish"))
+        for publish in ("id-token", "pypi-publish", "environment:", "twine upload"):
+            self.assertNotIn(publish, code)              # the tag's code never holds a publication right
+        from validation import publish_controller
+        self.assertEqual(publish_controller.BUILD, {"path": ".github/workflows/release.yml", "event": "push",
+                                                    "conclusion": "success"})
+        ctrl = self.code(self.W / "publish-controller.yml")
+        self.assertEqual(re.findall(r"(?m)^  (\w+):", ctrl.split("\non:", 1)[1].split("\npermissions:", 1)[0]),
+                         ["workflow_dispatch"])
+        publish = ctrl.split("\n  publish:", 1)[1]
+        self.assertIn("    needs: verify\n", publish)
+        self.assertIn("publish_controller.py verify ", ctrl.split("\n  publish:", 1)[0])
+        check = "python3 -I -S trusted/validation/publish_controller.py publish "    # G2 + the owner's signed sha256
+        self.assertLess(publish.index(check), publish.index("pypa/gh-action-pypi-publish"))
+        self.assertEqual(publish[publish.index(check):].count("\n      - "), 1)        # nothing between check and upload
 
     def test_no_other_workflow_can_publish(self):
         for f in sorted(self.W.glob("*.yml")):
-            if f.name == "release.yml":
+            if f.name == "publish-controller.yml":
                 continue
             code = self.code(f)
             with self.subTest(workflow=f.name):

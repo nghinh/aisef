@@ -40,6 +40,8 @@ jobs:
           python-version: ${{ matrix.python-version }}
       # A2 (v2.3): the Ed25519 vectors in tests/v2/test_v23_sign.py run against the real backend; that test FAILS
       # (never skips) on CI when the backend is missing, so removing this line turns the suite red, not silent.
+      # The trusted publish controller's tests (tests/v23/test_v23_publish_controller.py) need the same backend: they
+      # sign with throwaway TEST keys and run the controller's real Ed25519 check, and FAIL (never skip) without it.
       - run: pip install "cryptography>=43"
       # WP-4.2 / process-leak discipline: the suite runs inside an OS-owned process range; the job fails when an owned
       # process outlives it (or escapes it), even if every test passed. Measured, never grepped.
