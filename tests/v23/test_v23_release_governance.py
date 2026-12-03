@@ -2,9 +2,12 @@
 CI-INCR job). The workflows are read as text (no YAML dependency in CI), comment lines dropped: an explanation is not a
 configuration. Each pin has negative fixtures, so keeping a step while it can no longer fail fails here too.
 
-* REL-GOV-01 / #1: release_governance.problems() FAILs unless `pypi` has a required reviewer and only tag policies; the
-  `governance` job runs it, no publish path in any workflow reaches a publish without it, and every publish job deploys
-  to exactly `pypi`, the environment the guard reads (CIGOV-R2).
+* REL-GOV-01 / #1: the tag-publishing design this file pinned is superseded by the trusted publish controller (owner
+  ruling "TRUSTED PUBLISH BOUNDARY CORRECTION", 2026-12-01; merged from master): release.yml has no `governance` and no
+  `publish` job, and the guard requires the owner's pinned reviewer and the `master` branch policy. The workflow
+  boundary and its hostile variants are pinned by tests/v23/test_v23_publish_controller.py (WorkflowPolicy, TrustRules,
+  GovernanceGuardCommand). Kept here, re-based on the merged guard: the guard's request host, method and token
+  handling (Cli), two policy refusals and the identity-free report (Guard), and the probe draft staying off the branch.
 * #6 (non-A2): the installed product smoke asserts `aisef demo`'s three rows and, with `--writer`, verifies a run the
   published 2.2.0 wheel wrote (kernel digest c2d356b1...); staging.yml runs both.
 * #29: no scheduled workflow references a secret other than GITHUB_TOKEN; conformance.yml is dispatch-only.
@@ -41,7 +44,6 @@ from validation.qualification import release_governance as G  # noqa: E402
 from validation.v23 import released_evidence_guard as RE  # noqa: E402
 
 WF = ROOT / ".github" / "workflows"
-GUARD = "python -P validation/qualification/release_governance.py"
 SWALLOW = re.compile(r"\||(?<![&>])&(?!&)|\bset \+|\bexit 0\b")   # || true, a pipe, background, set +e, exit 0
 
 
@@ -58,22 +60,6 @@ def jobs(text: str) -> dict[str, str]:
     body = code(text).split("\njobs:", 1)[-1]
     marks = [(m.group(1), m.start()) for m in re.finditer(r"(?m)^  ([A-Za-z_][\w-]*):[ \t]*$", body)]
     return {n: body[at:(marks[i + 1][1] if i + 1 < len(marks) else len(body))] for i, (n, at) in enumerate(marks)}
-
-
-def needs(block: str) -> list[str]:
-    m = re.search(r"(?m)^    needs:[ \t]*(.*)$", block)
-    if m is None:
-        return []
-    v = m.group(1).strip()
-    if v:
-        return [x.strip().strip("'\"") for x in v.strip("[]").split(",") if x.strip()]
-    listed = []
-    for ln in block[m.end():].split("\n")[1:]:
-        item = re.match(r"      - +['\"]?([\w-]+)", ln)
-        if item is None:
-            break
-        listed.append(item.group(1))
-    return listed
 
 
 def runs(block: str) -> list[str]:
@@ -110,115 +96,30 @@ def workflows() -> dict[str, str]:
 PUBLISH = re.compile(r"id-token|pypi-publish|twine +upload|^\s*environment\s*:", re.M)
 
 
-def environments(block: str) -> list[str]:
-    """Every deployment environment a job declares: `environment: X`, or `environment:` over one `name: X` line."""
-    out = []
-    for m in re.finditer(r"(?m)^    environment:[ \t]*(.*)$", block):
-        value = m.group(1).strip()
-        if not value:
-            names = re.findall(r"(?m)^      name:[ \t]*(.*)$", re.match(r"(?:\n      .*)*", block[m.end():]).group(0))
-            value = names[0].strip() if len(names) == 1 else ""
-        out.append(value.strip("'\""))
-    return out
+class Guard(unittest.TestCase):
+    """The merged guard itself (validation/qualification/release_governance.py, master's): the properties of the old
+    Predicate cases that test_v23_publish_controller does not pin, re-based on the new rule (the owner's pinned
+    reviewer, prevent_self_review, branch policy `master`). Each refusal is shown against a baseline that passes."""
 
-
-def bypasses(wfs: dict[str, str]) -> list[str]:
-    """[] iff no workflow can publish except release.yml's publish jobs, each deploying to exactly the environment the
-    guard reads (G.ENV) and needing `governance` through jobs that no condition can run past, and `governance` runs the
-    guard and cannot be skipped or swallowed."""
-    out = []
-    for name, text in sorted(wfs.items()):
-        if PUBLISH.search(code(text).split("\njobs:", 1)[0]):
-            out.append(f"{name}: a publish capability at workflow level (every job holds it)")
-        if name != "release.yml":
-            out += [f"{name}:{j} can publish outside release.yml" for j, b in jobs(text).items() if PUBLISH.search(b)]
-    if "release.yml" not in wfs:
-        return out + ["release.yml is missing"]
-    js = jobs(wfs["release.yml"])
-    gov = js.get("governance")
-    if gov is None:
-        return out + ["release.yml has no `governance` job"]
-    if GUARD not in runs(gov):
-        out.append(f"governance does not run `{GUARD}`")
-    if re.search(r"(?m)^ *(?:- +)?if:", gov) or "continue-on-error" in gov:
-        out.append("governance: a condition can skip it or its failure is swallowed")
-    out += [f"governance: can swallow a failure: {ln}" for ln in runs(gov) if SWALLOW.search(ln)]
-    if PUBLISH.search(gov):
-        out.append("governance holds a publish capability")
-
-    def ancestors(j: str, seen: set[str] | None = None) -> set[str]:
-        seen = set() if seen is None else seen
-        for n in needs(js.get(j, "")):
-            if n not in seen:
-                seen.add(n)
-                ancestors(n, seen)
-        return seen
-
-    for j, block in js.items():
-        m = re.search(r"(?m)^    uses:\s*(\S+)", block)
-        if m and not m.group(1).startswith("./.github/workflows/"):
-            out.append(f"release.yml:{j} calls a workflow outside this repository: {m.group(1)}")
-        if j == "governance" or not PUBLISH.search(block):
-            continue
-        if environments(block) != [G.ENV]:     # CIGOV-R2: else the reviewer `governance` checks never applies
-            out.append(f"release.yml:{j} does not deploy to exactly `{G.ENV}`, the environment `governance` reads: "
-                       f"{environments(block)}")
-        up = ancestors(j)
-        if "governance" not in up:
-            out.append(f"release.yml:{j} can publish without `governance`")
-        for k in [j, *sorted(x for x in up if "governance" in ancestors(x))]:
-            if re.search(r"(?m)^    if:", js.get(k, "")) or "continue-on-error" in js.get(k, ""):
-                out.append(f"release.yml:{k} has a condition that can run {j} past a failed `governance`")
-    return out
-
-
-class Predicate(unittest.TestCase):
-    """W1-DESIGN §5 negative tests: protection_rules [], a branch policy, no policies -> FAIL; reviewer + tag -> PASS."""
-
-    REVIEWER = {"type": "required_reviewers", "prevent_self_review": False,
-                "reviewers": [{"type": "User", "reviewer": {"login": "the-owner", "id": 1}}]}
+    REVIEWER = {"type": "required_reviewers", "prevent_self_review": True, "reviewers": [
+        {"type": G.REVIEWER["type"], "reviewer": {"login": G.REVIEWER["login"], "id": G.REVIEWER["id"]}}]}
     ENV = {"name": "pypi", "can_admins_bypass": False, "protection_rules": [REVIEWER],
            "deployment_branch_policy": {"protected_branches": False, "custom_branch_policies": True}}
-    TAG = {"total_count": 1, "branch_policies": [{"name": "v[0-9]*.[0-9]*.[0-9]*", "type": "tag"}]}
+    POLICY = {"total_count": 1, "branch_policies": [{"name": G.BRANCH, "type": "branch"}]}
 
-    def test_a_reviewer_and_one_tag_policy_pass(self):
-        self.assertEqual(G.problems(self.ENV, self.TAG), [])
-
-    def test_the_w0_recorded_state_fails(self):
-        """docs/v2.3/RELEASE-GOVERNANCE-FINDING.md: protection_rules [] and no deployment policy (re-read 2026-11-21)."""
-        found = G.problems({"name": "pypi", "protection_rules": [], "deployment_branch_policy": None}, None)
-        self.assertTrue(any("required_reviewers" in p for p in found), found)
-        self.assertTrue(any("custom (tag) policies" in p for p in found), found)
-
-    def test_each_missing_part_fails(self):
-        cases = {
-            "protection_rules []": ({**self.ENV, "protection_rules": []}, self.TAG),
-            "a reviewers rule with no reviewer": ({**self.ENV, "protection_rules": [{**self.REVIEWER, "reviewers": []}]},
-                                                  self.TAG),
-            "only a wait timer": ({**self.ENV, "protection_rules": [{"type": "wait_timer", "wait_timer": 5}]}, self.TAG),
-            "a branch policy": (self.ENV, {"total_count": 1, "branch_policies": [{"name": "*", "type": "branch"}]}),
-            "a tag and a branch policy": (self.ENV, {"total_count": 2, "branch_policies": [
-                *self.TAG["branch_policies"], {"name": "main", "type": "branch"}]}),
-            "a policy with no type": (self.ENV, {"total_count": 1, "branch_policies": [{"name": "v*"}]}),
-            "no policies": (self.ENV, {"total_count": 0, "branch_policies": []}),
-            "policies unreadable": (self.ENV, None),
-            "policies listing truncated": (self.ENV, {**self.TAG, "total_count": 31}),
-            "protected branches instead of custom policies": (
-                {**self.ENV, "deployment_branch_policy": {"protected_branches": True, "custom_branch_policies": False}},
-                self.TAG),
-            "no deployment policy at all": ({**self.ENV, "deployment_branch_policy": None}, self.TAG),
-            "environment unreadable": (None, self.TAG),
-        }
-        for name, (env, pol) in cases.items():
+    def test_no_policy_and_a_policy_with_no_type_are_refused(self):
+        self.assertEqual(G.problems(self.ENV, self.POLICY), [])   # the baseline every case below differs from
+        for name, pol in {"no policies": {"total_count": 0, "branch_policies": []},
+                          "a policy with no type": {"total_count": 1, "branch_policies": [{"name": G.BRANCH}]},
+                          "policies unreadable": None}.items():
             with self.subTest(name):
-                self.assertNotEqual(G.problems(env, pol), [])
+                self.assertNotEqual(G.problems(self.ENV, pol), [])
 
-    def test_admin_bypass_and_self_review_are_reported_not_judged(self):
-        env = {**self.ENV, "can_admins_bypass": True, "protection_rules": [{**self.REVIEWER, "prevent_self_review": True}]}
-        doc = G.report(env, self.TAG)
-        self.assertEqual((doc["verdict"], doc["can_admins_bypass"], doc["prevent_self_review"], doc["reviewers"]),
-                         ("PASS", True, [True], 1))
-        self.assertNotIn("the-owner", json.dumps(doc))   # a count only: no identity in a public log
+    def test_the_report_counts_reviewers_and_never_names_one(self):
+        doc = G.report(self.ENV, self.POLICY)
+        self.assertEqual((doc["verdict"], doc["reviewers"], doc["prevent_self_review"]), ("PASS", 1, [True]))
+        self.assertNotIn(G.REVIEWER["login"], json.dumps(doc))   # a count only: no identity in a public log
+        self.assertNotIn(str(G.REVIEWER["id"]), json.dumps(doc))
 
 
 class Cli(unittest.TestCase):
@@ -244,7 +145,7 @@ class Cli(unittest.TestCase):
         return code_, seen, out.getvalue()
 
     def test_protected_passes_unprotected_or_unreadable_fails(self):
-        protected = {"/environments/pypi": Predicate.ENV, "/deployment-branch-policies?per_page=100": Predicate.TAG}
+        protected = {"/environments/pypi": Guard.ENV, "/deployment-branch-policies?per_page=100": Guard.POLICY}
         rc, seen, text = self._main(protected)
         self.assertEqual(rc, 0, text)
         self.assertEqual([(m, u) for m, u, _ in seen],
@@ -265,77 +166,15 @@ class Cli(unittest.TestCase):
         self.assertEqual(self._main({}, environ={})[0], 2)
 
 
-class PublishNeedsGovernance(unittest.TestCase):
-    """release.yml: `publish` needs `v2-gate`, which needs `governance` (tests/test_release_gate.py pins publish's own
-    `needs` list); no other workflow holds a publish capability, and no condition runs a publish past the guard."""
-
-    def test_the_workflows_have_no_bypass(self):
-        self.assertEqual(bypasses(workflows()), [])
-
-    def test_the_governance_job_reads_with_a_read_only_token(self):
-        gov = jobs(workflows()["release.yml"])["governance"]
-        self.assertIn("runs-on: ubuntu-latest", gov)
-        perms = re.search(r"(?m)^    permissions:\n((?:      .*\n)+)", gov)
-        self.assertIsNotNone(perms, "governance must declare its own token scope")
-        self.assertEqual(sorted(perms.group(1).split()), ["actions:", "contents:", "read", "read"])
-        self.assertIn("GITHUB_TOKEN: ${{ github.token }}", gov)
-        self.assertIn("governance", needs(jobs(workflows()["release.yml"])["v2-gate"]))
-
-    def test_the_release_that_published_2_2_0_had_no_checkpoint(self):
-        """Red-before: release.yml at tag v2.2.0 auto-published with no human pause (RELEASE-GOVERNANCE-FINDING)."""
-        old = {**workflows(), "release.yml": _git("show", "v2.2.0:.github/workflows/release.yml")}
-        self.assertIn("release.yml has no `governance` job", bypasses(old))
-
-    VARIANTS = {   # name: (text in release.yml, its replacement)
-        "v2-gate drops governance": ("needs: [stable-tag, governance]", "needs: stable-tag"),
-        "publish if always": ("  publish:\n", "  publish:\n    if: always()\n"),
-        "v2-gate if always": ("  v2-gate:\n", "  v2-gate:\n    if: ${{ always() }}\n"),
-        "v2-gate continue-on-error": ("  v2-gate:\n", "  v2-gate:\n    continue-on-error: true\n"),
-        "governance job if": ("  governance:\n", "  governance:\n    if: false\n"),
-        "governance continue-on-error": ("  governance:\n", "  governance:\n    continue-on-error: true\n"),
-        "guard || true": (f"run: {GUARD}\n", f"run: {GUARD} || true\n"),
-        "guard step if": (f"        run: {GUARD}\n", f"        if: false\n        run: {GUARD}\n"),
-        "guard not run": (f"run: {GUARD}\n", "run: echo governance\n"),
-        "governance renamed": ("  governance:\n", "  governance-check:\n"),
-        "workflow-level id-token": ("permissions:\n  contents: read\n", "permissions:\n  contents: read\n  id-token: write\n"),
-        "a second publish job": ("\n  publish:\n", "\n  publish-fast:\n    needs: stable-tag\n    runs-on: ubuntu-latest\n"
-                                 "    environment: pypi\n    steps:\n      - run: echo\n\n  publish:\n"),
-        "a remote reusable workflow": ("\n  publish:\n", "\n  other:\n    uses: someone/else/.github/workflows/x.yml@v1\n\n"
-                                       "  publish:\n"),
-        # CIGOV-R2: publish must deploy to the environment `governance` reads, or the reviewer it checks never applies
-        "publish loses environment: pypi": ("    environment: pypi\n", ""),
-        "publish targets another environment": ("    environment: pypi\n", "    environment: pypi-fast\n"),
-        "publish environment from an expression": ("    environment: pypi\n", "    environment: ${{ github.ref_name }}\n"),
-        "publish environment mapping names another": ("    environment: pypi\n", "    environment:\n      name: staging\n"),
-    }
-
-    def test_every_neutralisation_is_found(self):
-        real = workflows()
-        for name, (old, new) in self.VARIANTS.items():
-            with self.subTest(name):
-                self.assertEqual(real["release.yml"].count(old), 1, "the fixture must change release.yml exactly once")
-                self.assertNotEqual(bypasses({**real, "release.yml": real["release.yml"].replace(old, new)}), [])
-
-    def test_publish_deploys_to_the_guarded_environment_in_either_form(self):
-        """CIGOV-R2: the pin is on the environment's name, not its spelling: a quoted scalar or a `name:` mapping of
-        `pypi` passes; a mapping with two names fails closed."""
-        real = workflows()
-        self.assertEqual(environments(jobs(real["release.yml"])["publish"]), [G.ENV])
-        for new, ok in (('    environment: "pypi"\n', True),
-                        ("    environment:\n      name: pypi\n      url: https://pypi.org/p/aisef\n", True),
-                        ("    environment:\n      name: pypi\n      name: staging\n", False)):
-            with self.subTest(new):
-                found = bypasses({**real, "release.yml": real["release.yml"].replace("    environment: pypi\n", new, 1)})
-                self.assertEqual(found == [], ok, found)
+class ProbeWorkflowStaysOffTheBranch(unittest.TestCase):
+    """W1-DESIGN §5's probe draft holds a publish capability; in the workflows directory it would be a second
+    publisher, which test_v23_publish_controller.WorkflowPolicy refuses for the live set. (The red-before reading of the
+    release.yml that published 2.2.0 is test_v23_publish_controller's test_the_old_tag_publish_design_is_refused.)"""
 
     def test_the_probe_workflow_never_lands_on_the_branch(self):
-        """W1-DESIGN §5: relgov-probe.yml lives only in the owner's probe commit P; on the branch it is a bypass."""
         probe = (ROOT / "docs/v2.3/drafts/relgov/relgov-probe.yml").read_text(encoding="utf-8")
+        self.assertRegex(code(probe), PUBLISH)
         self.assertFalse((WF / "relgov-probe.yml").exists())
-        self.assertIn("relgov-probe.yml:checkpoint can publish outside release.yml",
-                      bypasses({**workflows(), "relgov-probe.yml": probe}))
-        self.assertNotEqual(bypasses({**workflows(), "staging.yml": workflows()["staging.yml"].replace(
-            "  install:\n", "  install:\n    environment: pypi\n", 1)}), [])
 
 
 # --------------------------------------------------------------------------------------- #6 (non-A2 part)

@@ -23,6 +23,24 @@ from aisef2.runtime.process_range import (
 )
 
 
+#: a pid no process holds: far above what Linux, macOS or Windows hand out, and a multiple of four, so that on Windows
+#: it names its own slot (OpenProcess answers ERROR_INVALID_PARAMETER for it: measured on windows-latest, diagnostic
+#: run 46860105971)
+_ABSENT = 2_000_000_000
+
+
+def _no_such_process():
+    """The per-pid probe answering "no such process", injected at the boundary THIS platform probes. POSIX: `os.kill`
+    raising ESRCH (the real pid_alive runs on it). Windows: pid_alive itself, which asks OpenProcess and never os.kill
+    (H2). With os.kill patched alone the injection was inert on Windows: the two tests using it asked the real kernel
+    about pids 4242/4243, which OpenProcess resolves to the process on pid 4240, and failed whenever that pid was alive
+    (measured on windows-latest, diagnostic run 46860105971). The same two failures are in `tests` runs 45752314659,
+    45762834198 and 46808345094, where pid 4240 was not read."""
+    if os.name == "posix":
+        return mock.patch.object(client.os, "kill", side_effect=ProcessLookupError(3, "ESRCH"))
+    return mock.patch.object(client, "pid_alive", return_value=False)
+
+
 class _FakeRange:
     """release() raises RangeEscaped (or not); left_the_range() returns what the flight recorded leaving."""
     def __init__(self, name, left, raise_escaped=True):
@@ -74,9 +92,16 @@ class PL7SessionTeardown(unittest.TestCase):
         # IsGoneConfirmation does: every platform runs it; the real reaped-process case above is POSIX (the live table).
         r = _FakeRange("developer S1", [Proc(pid=4242, ppid=1, group=None, created=100.0, command="gone"),
                                         Proc(pid=4243, ppid=1, group=None, created=100.0, command="gone too")])
-        with mock.patch.object(client, "process_table", return_value={}), \
-                mock.patch.object(client.os, "kill", side_effect=ProcessLookupError(3, "ESRCH")):
+        with mock.patch.object(client, "process_table", return_value={}), _no_such_process():
             self.assertEqual(client._release_session(r), [4242, 4243])   # named on the result, NO RangeEscaped
+
+    def test_escapees_the_genuine_probe_finds_absent_keep_the_outcome_and_are_named(self):
+        # the same path with NOTHING injected at the probe: only the table is mocked, and the platform's real per-pid
+        # probe (os.kill on POSIX, OpenProcess on Windows) is asked about two pids no process holds.
+        r = _FakeRange("developer S1", [Proc(pid=_ABSENT, ppid=1, group=None, created=100.0, command="gone"),
+                                        Proc(pid=_ABSENT + 4, ppid=1, group=None, created=100.0, command="gone too")])
+        with mock.patch.object(client, "process_table", return_value={}):
+            self.assertEqual(client._release_session(r), [_ABSENT, _ABSENT + 4])
 
     def test_a_process_the_mocked_table_keeps_alive_refuses_the_session(self):
         # the refuse side with the table FAULT-INJECTED: the escapee stays in the table under its own start time, so it
@@ -104,7 +129,8 @@ class PL7SessionTeardown(unittest.TestCase):
 
 class IsGoneConfirmation(unittest.TestCase):
     """client._is_gone: a process that left the range is "gone" only when positively confirmed, in the parent's PID
-    namespace at the moment of the look. These cases are FAULT-INJECTED (process_table / os.kill monkeypatched): a real
+    namespace at the moment of the look. These cases are FAULT-INJECTED (process_table and the per-pid probe
+    monkeypatched: os.kill on POSIX, pid_alive on Windows; the genuine-probe case mocks only the table): a real
     /proc read error or a real within-grace pid reuse is not reproducible on demand. The real-process cases are in
     PL7RealProcessTeardown (Linux)."""
 
@@ -136,9 +162,25 @@ class IsGoneConfirmation(unittest.TestCase):
                 self.assertFalse(client._is_gone(4242, Proc(4242, 1, None, None, "x")))
 
     def test_an_esrch_from_kill_on_an_absent_pid_is_gone(self):
-        with mock.patch.object(client, "process_table", return_value={}), \
-             mock.patch.object(client.os, "kill", side_effect=ProcessLookupError(3, "ESRCH")):
+        with mock.patch.object(client, "process_table", return_value={}), _no_such_process():
             self.assertTrue(client._is_gone(4242, Proc(4242, 1, None, None, "x")))
+
+    def test_the_genuine_probe_reads_an_absent_pid_gone_and_a_live_one_not(self):
+        # NOTHING injected at the probe (only the table is mocked): the platform's real per-pid probe decides. On
+        # Windows this is the genuine OpenProcess answer the two injected tests used to reach only by accident. The
+        # absent pid is asked first: a probe that cannot tell it gone fails there, before this process is probed.
+        me = os.getpid()
+        with mock.patch.object(client, "process_table", return_value={}):
+            self.assertTrue(client._is_gone(_ABSENT, Proc(_ABSENT, 1, None, None, "x")))    # no such process -> gone
+            self.assertFalse(client._is_gone(me, Proc(me, 1, None, None, "x")))              # alive -> never gone
+
+    def test_the_injected_absence_decides_not_the_machine(self):
+        # this process is certainly alive (the genuine probe says so, above), so only the injected "no such process"
+        # can read it gone. With os.kill patched alone, Windows read a live pid as not gone and never called the
+        # patched os.kill (measured, run 46860105971): the injection did not reach the probe.
+        me = os.getpid()
+        with mock.patch.object(client, "process_table", return_value={}), _no_such_process():
+            self.assertTrue(client._is_gone(me, Proc(me, 1, None, None, "x")))
 
     def test_a_reused_pid_is_not_the_escapee(self):
         # FAULT-INJECTED: the escapee exited and its pid is back under a different start time. Identity (created) proves
