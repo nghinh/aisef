@@ -25,6 +25,7 @@ from aisef2.app import bundle, confine, lineage, preflight, settings
 from aisef2.app import run as R
 from aisef2.app.client import SessionRefused
 from aisef2.app.verify import verify
+from aisef2.runtime import containment
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -93,6 +94,11 @@ def run(argv: list[str]) -> int:
                     **({"confinement": conf} if conf is not None else {}),
                     **({"ocr_identity": ocr} if ocr is not None else {}), "ready": ready})
             return 0 if ready else 2
+        if containment.ENTRY:   # D-036: a process entry arms its controller once, before any range of the run starts
+            try:
+                containment.arm()
+            except containment.ArmFailed as e:
+                raise R.RunRefused(f"containment: {e}") from None
         rec = R.execute(project, s, a.repo, a.out, **({"predecessor": a.parent, "accept_unaccounted": a.accept_unaccounted,
                                                          "supersede_claim": a.supersede_claim} if a.parent is not None else {}))
     except (bundle.BundleError, settings.SettingsError, R.RunRefused, preflight.IdentityStop, SessionRefused) as e:
@@ -116,6 +122,7 @@ def run(argv: list[str]) -> int:
 
 
 def main() -> None:
+    containment.ENTRY = True   # this is a process entry: `aisef run` arms (an in-process `run(argv)` never does)
     sys.exit(run(sys.argv[1:]))
 
 
