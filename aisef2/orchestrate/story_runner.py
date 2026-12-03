@@ -110,6 +110,10 @@ class StoryInputs:
     #: V2.1: the interpreter the developer's tests run on, never the probes' (`env.interpreter`): test code that writes
     #: into its own interpreter's tree (a `.pth`, the interpreter itself) does not reach a probe. None: env's (tests).
     test_interpreter: str | None = None
+    #: B5 (`aisef grade`, docs/v2.3/drafts/B5-GRADE-CONTRACT.md §10): a candidate that already exists, as a full SHA of
+    #: the workspace's repository. The attempt takes it as given: DEVELOP and the review are skipped — no developer, no
+    #: reviewer, no provider/request — and QUALITY always runs. None (every run): the path as it was.
+    candidate: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -275,7 +279,10 @@ def _attempt(run, plan: Plan, story_id: str, inputs: StoryInputs, adapters: Adap
                 # there. A VERIFY that is not SATISFIED is not this case: it keeps the developer.
                 no_work = all(a.decision.satisfaction is ContractSatisfaction.SATISFIED for a in admission.obligations)
                 candidate = base
-                if not no_work:
+                given = inputs.candidate    # B5: the candidate is given — nobody is asked to produce it
+                if given is not None:
+                    candidate = given
+                elif not no_work:
                     st.advance(Stage.DEVELOP)
                     request = run.append(T.PROVIDER_REQUEST, {"story_id": story_id,
                                                               "criteria": list(continuation.developer_work),
@@ -327,7 +334,7 @@ def _attempt(run, plan: Plan, story_id: str, inputs: StoryInputs, adapters: Adap
                         if p.failure is not None:
                             failure, detail = p.failure, f"proof of {cid}: {p.failure.code.value}"
                             break
-                if failure is None and not no_work:
+                if failure is None and (given is not None or not no_work):   # B5: a given candidate is always judged
                     st.advance(Stage.QUALITY)
                     # §14 (K-PRESAT-001, K-NOWORK-001): a story with no developer work — every obligation PRE_SATISFIED, or
                     # nothing READY to introduce — made no developer call: there is no developer work for engineering
@@ -354,11 +361,12 @@ def _attempt(run, plan: Plan, story_id: str, inputs: StoryInputs, adapters: Adap
                     st.advance(Stage.REVIEW_SCAN)
                     confined = confine(story_id, str(verifier_wt.path))   # derived from the story's own checkout (§25)
                     try:
-                        rv = review(run, story_id, confined, adapters.reviewer, continuation.verify_at_candidate)
-                        checks.extend(rv.checks)
-                        if rv.failure is not None:
-                            failure, detail = rv.failure, f"review: {rv.failure.code.value}"
-                        else:
+                        if given is None:   # B5: a given candidate is not reviewed (no reviewer, no provider/request)
+                            rv = review(run, story_id, confined, adapters.reviewer, continuation.verify_at_candidate)
+                            checks.extend(rv.checks)
+                            if rv.failure is not None:
+                                failure, detail = rv.failure, f"review: {rv.failure.code.value}"
+                        if failure is None:
                             sc = scan(run, story_id, confined, adapters.scanner, str(scratch.path),
                                       timeout_s=policy.tool_timeout_s, attempt=number)
                             checks.extend(sc.checks)
