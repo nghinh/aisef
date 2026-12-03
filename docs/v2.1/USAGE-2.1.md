@@ -343,8 +343,16 @@ kill ngẫu nhiên (`test_v21_continue_integrity`):
   = mọi luồng phiên của dòng dõi đúng một lần (kể cả run bị thay thế), `usage` = chỉ của chính run.
 - **Tiến trình của run bị giết** (đo cho đúng trường hợp đã đo): các tiến trình probe được nhận diện theo process group
   (và pid của chính candidate) — tất cả mất ngay sau kill: watchdog của range anchor giết cả nhóm khi controller mất. Một
-  hậu duệ **tự tách nhóm** (`setsid`) **không** bị kiểm soát: nó sống quá run bị giết (đã đo); trong một run bình thường nó
-  bị phát hiện là "escaped" (tests/v2/p4/test_process_range). Không có cách ly OS thì AISEF không tuyên bố kiểm soát nó.
+  hậu duệ **tự tách nhóm** (`setsid`, `setpgid`) **không** bị kiểm soát: nó sống quá run bị giết (đã đo), và sống quá cả
+  một run bình thường. Trong một run bình thường, việc **phát hiện** nó tùy nền tảng: khi tiến trình cha (một thành viên
+  của range) còn sống lúc release, mọi nền POSIX đều phát hiện nó là "escaped" (tests/v2/p4/test_process_range); khi nó
+  đã mồ côi, Linux vẫn phát hiện (anchor là child subreaper), còn macOS chỉ phát hiện với phiên model (developer,
+  reviewer), bằng một lần quét sau khi range của phiên được giải phóng (`aisef2/runtime/orphan_scan.py`: token của
+  phiên trong môi trường của nó, hoặc thư mục làm việc trong thư mục của phiên). Trên macOS **không** được phát hiện:
+  tiến trình vừa tự dựng môi trường vừa đổi thư mục, tiến trình do một tiến trình cha có sẵn ngoài phiên khởi động
+  (tmux, launchd, `at`), và tiến trình mồ côi từ range của probe, test của developer hay tool (tests/v2/p4/test_orphan_scan,
+  các test DECLARED_LIMIT). Story có tiến trình bị phát hiện còn sống thì bị từ chối (`REFUSED: RangeEscaped`); tiến
+  trình đó vẫn sống. Không có cách ly OS thì AISEF không tuyên bố kiểm soát nó.
 - **`bundle continue` hợp lệ đúng như `--verify` (cùng hàm).** Trước cửa sổ chỉ cần journal dựng lại được chuỗi hash;
   nay: (1) journal đọc được; (2) là journal mà `RUN.json` nêu (sha256 và số dòng; bỏ qua khi run bị kill chưa có
   `RUN.json`); (3) dựng lại được (từng sự kiện, chuỗi hash, chuỗi seq); (4) không vi phạm projection mà writer của kernel áp

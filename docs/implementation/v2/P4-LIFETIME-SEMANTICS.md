@@ -83,9 +83,16 @@ Ownership is established by the operating system, never by PID equality or PID a
   starts the target, so every descendant is a member; if the controller dies, the job closes and kills them.
 * **Emptiness is measured**: POSIX — the live members of the group other than the anchor, from the process table
   (`/proc` on Linux, `ps` on macOS); Windows — the job's own process list. Never the direct child's exit code.
-* **Escapes.** A descendant that left the group (`setsid`) is not a member and is never signalled. When one is alive
-  at disposal, the release raises `RangeEscaped` (`RESIDUAL`, naming it), so nothing it could write to is released.
-  Windows: the job allows no breakaway, so nothing can escape.
+* **Escapes.** A descendant that left the group (`setsid`, `setpgid`) is not a member and is never signalled. When one
+  is alive at disposal and the release sees it, the release raises `RangeEscaped` (`RESIDUAL`, naming it), so nothing
+  it could write to is released. The release sees it when its parent is a live member (every POSIX host) or when it was
+  orphaned and re-parented to the anchor (Linux only: the anchor is a child subreaper). On macOS an orphaned escapee
+  re-parents to launchd and the release does **not** see it. A model session's teardown (`client._release_session`)
+  then looks for it once the range is disposed (`aisef2/runtime/orphan_scan.py`: the session's token in its
+  environment, or its working directory in the session's) and refuses the session the same way; ranges of probes,
+  developer tests and tools have no such fallback on macOS. What stays invisible there — an own environment plus a
+  `chdir` away, a process started by a parent outside the session — is pinned as DECLARED LIMIT tests in
+  tests/v2/p4/test_orphan_scan.py. Windows: the job allows no breakaway, so nothing can escape.
 * **Ladder** (`release`): cooperative (`SIGINT`) → grace → `SIGTERM` → grace → `SIGKILL` → wait; each signal only
   while the anchor is unreaped. Windows: `TerminateJobObject` (exit status `0xAE5F`, so a controller's stop is
   recognisable) → wait. A range that does not empty is `RangeNotEmpty`
