@@ -32,6 +32,7 @@ from aisef2.plan.obligation import Plan
 from aisef2.plan.story_admission import admit_story
 from aisef2.probe.protocol import ExecutionEnv, RevisionRef
 from aisef2.product.spec import ProductProofSpec
+from aisef2.runtime import containment
 from aisef2.runtime.process_range import RangeEscaped
 from aisef2.runtime.story_scope import Residual as ScopeResidual
 
@@ -148,6 +149,22 @@ class _Held:
         self._held.clear()
 
 
+def _contained(scope, story_id: str, point: str, undo: Callable[[], None] | None = None) -> None:
+    """D-036 (aisef2/runtime/containment): at a point of the attempt where no range is open, nothing the run started but
+    the controller may be alive. What goes within the PL-7 grace keeps the outcome; what stays refuses the story as a
+    developer session's escapee does — `undo` (this attempt's own merge) first, then the scope holds every writable
+    resource RESIDUAL while it may still write, and RangeEscaped propagates. Nothing is signalled. Not armed (an
+    in-process call): returns at once. (What went within the grace is not journaled here: a gate row needs a stage rule
+    of its own, validation/v2/old_path_audit.py R6, and an inventory row.)"""
+    try:
+        containment.settle(f"story {story_id} {point}")
+    except RangeEscaped as e:
+        if undo is not None:
+            undo()
+        scope.acquire(_EscapedRange(f"story {story_id} {point} containment", str(e)))
+        raise
+
+
 def _committed(run) -> frozenset[str]:
     return frozenset(s for s, st in run.state(P.STORY_STATE).items() if st["outcome"] == "COMMIT")
 
@@ -215,6 +232,7 @@ def _attempt(run, plan: Plan, story_id: str, inputs: StoryInputs, adapters: Adap
                                     env=inputs.env, committed_stories=_committed(run), sink=_Sink(run))
         finally:
             held.release()
+        _contained(scope, story_id, "S2a")   # the admission's probes: nothing of theirs meets the developer
         for a in admission.obligations:
             at_parent[obligations[a.criterion_id][0]] = a.decision.satisfaction
         blocking = next((a for a in admission.obligations if a.decision.failure is not None), None)
@@ -281,6 +299,7 @@ def _attempt(run, plan: Plan, story_id: str, inputs: StoryInputs, adapters: Adap
                     if p.failure is not None:
                         failure, detail = p.failure, f"proof of {cid}: {p.failure.code.value}"
                         break
+                _contained(scope, story_id, "S2b")   # the candidate's probes: before quality
             if failure is None and not no_work:
                 # §14 (K-PRESAT-001, K-NOWORK-001): a story with no developer work — every obligation PRE_SATISFIED, or
                 # nothing READY to introduce — made no developer call: there is no developer work for engineering
@@ -299,6 +318,7 @@ def _attempt(run, plan: Plan, story_id: str, inputs: StoryInputs, adapters: Adap
                                    timeout_s=policy.tool_timeout_s, on_range=tests_held)
                     finally:
                         tests_held.release()
+                    _contained(scope, story_id, "S2c")   # the developer's tests: before the review
                     checks.append(gate.check(run, story_id, "quality", q.failure is None,
                                              q.assembly.outcome.value if q.assembly.outcome else "no AdequacyOutcome"))
                     if q.failure is not None:
@@ -316,8 +336,12 @@ def _attempt(run, plan: Plan, story_id: str, inputs: StoryInputs, adapters: Adap
                         checks.extend(sc.checks)
                         if sc.failure is not None:
                             failure, detail = sc.failure, f"security: {sc.failure.code.value}"
+                except RangeEscaped as e:   # a reviewer session's escapee (client S1): held as the developer's is
+                    scope.acquire(_EscapedRange(f"reviewer {story_id} range", str(e)))
+                    raise
                 finally:
                     unconfine(confined)
+                _contained(scope, story_id, "S2d")   # the reviewer, the scanner, the OCR: before the merge
             if failure is None:
                 m = merge(run, story_id, merger, candidate)
                 checks.append(m.check)
@@ -348,6 +372,10 @@ def _attempt(run, plan: Plan, story_id: str, inputs: StoryInputs, adapters: Adap
                             merger.revert(merged)
                     else:
                         revision = merged
+    # S3: nothing the run started may be alive at the decision (it covers the post-merge re-proof); a refusal first
+    # undoes this attempt's own merge (B7: merged == candidate is a merge git made no commit for — nothing to undo)
+    _contained(scope, story_id, "S3",
+               undo=(lambda: merger.revert(revision)) if revision is not None and revision != candidate else None)
     decision_seq = gate.decision(run, checks, failure is None)
     if failure is None:
         run.append(T.STORY_COMMIT, {"story_id": story_id, "revision": revision})
