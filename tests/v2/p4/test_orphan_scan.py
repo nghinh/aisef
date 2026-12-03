@@ -10,8 +10,9 @@ tests/v2/p4/test_process_range.py and tests/v2/test_v21_pl7_session_teardown.py:
 * `Escapes` — the escape scenarios and the two controls with REAL processes through the session teardown: every POSIX
   host, one required outcome (Linux by its subreaper, macOS by the scan), nothing signalled.
 * `FalsePositives` — processes that merely sit in the session's directory are not reported: every POSIX host.
-* `Identification`, `DeclaredLimits` — macOS only: which rule finds what, and what stays invisible. A DECLARED LIMIT
-  test documents a limit of the mechanism; it passing is not a claim of closure.
+* `Identification`, `DeclaredLimits` — macOS only: which rule finds what, and what stays invisible.
+* `DeclaredLimitsEveryPosixHost` — what neither Linux's subreaper nor the macOS scan sees. A DECLARED LIMIT test
+  documents a limit of the mechanism; it passing is not a claim of closure.
 
 The teardown's grace (client.ESCAPEE_GRACE_S, 60 s) is shortened here as tests/v2/test_v21_pl7_session_teardown.py
 shortens it; tests/v2/test_v22_orphan_escape_entrypoint.py runs `aisef run` and waits the real 60 s.
@@ -415,6 +416,10 @@ class Real(unittest.TestCase):
             self.assertLess(time.monotonic(), deadline, f"{pid} was never orphaned")
             time.sleep(0.05)
 
+    def assert_missed(self, r, pid: int) -> None:
+        self.assertEqual(self.teardown(r), [])         # LIMIT: the session ends clean ...
+        self.assertIn(pid, pr.process_table())         # ... beside a live process its target caused
+
     def assert_escaped(self, r, pid: int, by=None) -> RangeEscaped:
         """The teardown refuses the session naming `pid`; the range signalled nothing and the process is alive after.
         `by`: the rules the scan may have found it by (macOS), or None (found by release() itself: nothing said)."""
@@ -582,17 +587,13 @@ class Identification(Real):
         self.assertEqual((r.ledger, self.pids(self.tags[0]), self.pids(self.tags[1])), ([], [child], [pid]))
 
 
-@unittest.skipUnless(MACOS, "the limits of the macOS scan (on Linux the subreaper sees each of these)")
+@unittest.skipUnless(MACOS, "limits of the macOS scan: on Linux the subreaper decides each of these by ancestry")
 class DeclaredLimits(Real):
     """DECLARED LIMITS of the macOS scan, measured. Each test documents what the mechanism does NOT do: the teardown is
     wrong here (clean beside a live process the session caused, or a refusal for one it did not start), and the test
     pins that so the limit cannot change unnoticed. None of them is evidence that the finding is closed."""
 
     OWN_ENV = {"PATH": os.environ.get("PATH", "")}
-
-    def assert_missed(self, r, pid: int) -> None:
-        self.assertEqual(self.teardown(r), [])         # LIMIT: the session ends clean ...
-        self.assertIn(pid, pr.process_table())         # ... beside a live process its target caused
 
     def test_DECLARED_LIMIT_a_child_with_its_own_environment_that_changed_directory_is_not_found(self):
         r = self.session(self.subject("target", life=0, how="session", argv=self.subject("stay"), env=self.OWN_ENV,
@@ -614,6 +615,25 @@ class DeclaredLimits(Real):
         self.assertEqual(r.wait(20), 0)
         self.assert_missed(r, self.orphaned(self.tags[0]))
 
+    def test_DECLARED_LIMIT_an_unrelated_orphan_born_in_the_session_s_directory_during_the_session_is_reported(self):
+        """The false positive rule C cannot exclude: no token, parent 1, born during the session, in its directory —
+        exactly what a child with its own environment looks like, though this TEST started it, not the session."""
+        r = self.session([PY, "-c", "pass"])
+        self.assertEqual(r.wait(20), 0)
+        env = {k: v for k, v in os.environ.items() if k != ENV}
+        self.started.append(subprocess.Popen(
+            self.subject("starter", life=0, how="daemon", argv=self.subject("unrelated")), cwd=str(self.dir), env=env,
+            stdin=subprocess.DEVNULL))
+        pid = self.orphaned(self.tags[0])
+        self.assert_escaped(r, pid, (BY_CWD,))         # LIMIT: reported, though the session never started it
+
+
+@unittest.skipUnless(POSIX, "a Windows job has no BREAKAWAY_OK: nothing leaves it")
+class DeclaredLimitsEveryPosixHost(Real):
+    """A DECLARED LIMIT of both mechanisms, Linux's subreaper and the macOS scan: what a parent that was already running
+    outside the session starts for it is not the session's descendant, carries no token and has a live parent. Measured
+    on every POSIX host; it passing is not a claim of closure."""
+
     def test_DECLARED_LIMIT_a_process_a_server_outside_the_session_starts_for_it_is_not_found(self):
         """A parent that was already running (tmux, launchd, `at`, a build daemon) starts it on the session's request:
         no token (the server's environment), a live parent of its own — not the session's, as far as any reading goes."""
@@ -626,18 +646,6 @@ class DeclaredLimits(Real):
         r = self.session([PY, "-c", "import pathlib, sys; pathlib.Path(sys.argv[1]).write_text('go')", str(request)])
         self.assertEqual(r.wait(20), 0)
         self.assert_missed(r, self.one(self.tags[0]))
-
-    def test_DECLARED_LIMIT_an_unrelated_orphan_born_in_the_session_s_directory_during_the_session_is_reported(self):
-        """The false positive rule C cannot exclude: no token, parent 1, born during the session, in its directory —
-        exactly what a child with its own environment looks like, though this TEST started it, not the session."""
-        r = self.session([PY, "-c", "pass"])
-        self.assertEqual(r.wait(20), 0)
-        env = {k: v for k, v in os.environ.items() if k != ENV}
-        self.started.append(subprocess.Popen(
-            self.subject("starter", life=0, how="daemon", argv=self.subject("unrelated")), cwd=str(self.dir), env=env,
-            stdin=subprocess.DEVNULL))
-        pid = self.orphaned(self.tags[0])
-        self.assert_escaped(r, pid, (BY_CWD,))         # LIMIT: reported, though the session never started it
 
 
 if __name__ == "__main__":
