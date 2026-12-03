@@ -5,36 +5,46 @@ then lost its parent re-parents to the anchor, where `ProcessRange.release()` se
 has no subreaper. The orphan re-parents to launchd, nothing in the process table ties it to the range any more, and the
 release returned clean beside a live writer (FINDING-D2-MACOS-ORPHAN-ESCAPE-001, measured on 2.2.0: `aisef run` said
 PASS / COMMIT). The session teardown (`client._release_session`) asks this module instead, once the session's range is
-disposed, and re-checks what it names exactly as it re-checks what the release named. A process is an escapee when:
+disposed and again on every poll of the grace, and re-checks what it names exactly as it re-checks what the release
+named: an escapee that starts a successor and exits within the grace is followed to that successor. A process is an
+escapee when:
 
 * **T** — its environment, as `ps -E` prints it, carries the session's own token: `ENV=<128 random bits>`, which the
   session adds to its target's environment and every child inherits. Sufficient by itself.
-* **C** — it shows no session token at all, its parent is 1 (it was orphaned), it was born after the session started
-  (`ps` elapsed time against the controller's clock, both in whole seconds: one born up to about a second before the
-  session can count as born during it), and its working directory (`lsof -d cwd`) is the session's `cwd` or below.
-  This is the child that was given an environment of its own, and the Apple platform binary whose environment `ps -E`
-  hides (measured 2026-12-03: `/bin/sleep`, `/bin/sh`): both still have the directory they inherited. All four
+* **C** — it does not show this session's token, its parent is 1 (it was orphaned), it was born after the session
+  started (`ps` elapsed time against the controller's clock, both in whole seconds: one born up to about a second
+  before the session can count as born during it), and its working directory (`lsof -d cwd`) is the session's `cwd` or
+  below. This is the child that was given an environment of its own, and the Apple platform binary whose environment
+  `ps -E` hides (measured 2026-12-03: `/bin/sleep`, `/bin/sh`): both still have the directory they inherited. All four
   conditions, never one alone — a process that merely sits in the directory (the operator's shell or editor: older
-  than the session, or with a live parent of its own) is not reported, and one that shows another session's token is
-  that session's. ("Born during the run, now parent 1" alone was rejected for the mutation runner because of launchd
-  jobs, docs/v2.1/MUTATION-RUNNER-V2.md §2.4; those have no working directory in the session's.)
+  than the session, or with a live parent of its own) is not reported. Another session's token, or any text naming
+  the variable, is no exemption: what it shows is the process's own to write, and an orphan writing in this session's
+  directory is reported whoever started it. ("Born during the run, now parent 1" alone was rejected for the mutation
+  runner because of launchd jobs, docs/v2.1/MUTATION-RUNNER-V2.md §2.4; those have no working directory in the
+  session's.)
 * **child** — its parent is a process found here: what an escapee starts left the range with it.
 
 Detection only (INV-MUTATION-AUTHORITY: what the code under test did never widens destructive authority). Nothing
 found here is signalled, by this module or by its caller — it is not the range's. It is named, with the rule that found
-it, and the session is refused while it is alive.
+it, and the session is refused while it is alive. (The one process this module can stop is its own `ps` or `lsof` that
+did not answer within READ_TIMEOUT_S: `subprocess.run` ends the child it started.)
 
-Fail closed: a reading that cannot be taken as the tool printed it — `ps` or `lsof` missing or failing, a line that is
-no row, a reading that does not list this process — raises `Unreadable`; no partial reading is used, and the session
-is refused: an orphaned escapee cannot be ruled out.
+Fail closed: a reading that cannot be taken as the tool printed it — `ps` or `lsof` missing, failing or not answering
+within READ_TIMEOUT_S, a line that is no row, a reading that does not list this process — raises `Unreadable`; no
+partial reading is used, and the session is refused: an orphaned escapee cannot be ruled out.
 
-What stays invisible, each pinned as a DECLARED LIMIT in tests/v2/p4/test_orphan_scan.py: a process with neither the
-token nor the directory (its own environment and a `chdir` away; a platform binary started elsewhere); a process a
-parent outside the session starts for it (a server that was already running, launchd, `at`), which has neither; a
-session that was given no `cwd` has rule T only. Read, not tested: a process of another user, `sudo` and setuid
-binaries included (neither reading shows it); one that starts after the reading; and rule C after a wall-clock step
-back of d seconds during the session (it misses what was born in the first d seconds). And rule C reports any orphan
-with no token that was born during the session inside the session's directory, whoever started it (a DECLARED LIMIT
+What stays invisible, each pinned as a DECLARED LIMIT in tests/v2/p4/test_orphan_scan.py. On macOS: a process with
+neither the token as `ps -E` shows it nor the directory (its own environment and a `chdir` away; a platform binary
+started elsewhere; one that overwrote its command line and environment strings, as setproctitle does — `ps -E` reads
+them from the process's own memory — and changed directory; any child with its own environment of a session given no
+`cwd`, which has rule T only), and a process inside the directory whose parent is alive and itself not found (rule C
+needs parent 1). On every POSIX host: a process a parent outside the session starts for it (a server that was already
+running, launchd, `at`): no token, not the session's descendant. On Linux, where nothing here runs: an escapee the
+release named that starts a successor and exits within the grace (the re-check polls the named pids only). Read, not
+tested: a process of another user, `sudo` and setuid binaries included (neither reading shows it); one started after
+the last reading by a process the scan does not see; and rule C after a wall-clock step back of d seconds during the
+session (it misses what was born in the first d seconds). And rule C reports any orphan that was born during the
+session inside the session's directory, whoever started it — another session's escapee included (a DECLARED LIMIT
 too, on the side of refusing).
 
 Stdlib only; imports nothing of the kernel. macOS `ps` and `lsof`; nothing is asked on Linux (the subreaper) or on
@@ -56,7 +66,9 @@ PS = ("ps", "-E", "-ww", "-A", "-o", "pid=,ppid=,pgid=,stat=,etime=,command=")
 LSOF = ("lsof", "-nP", "-w", "-a", "-d", "cwd", "-F0pn", "-p")
 BY_TOKEN = "its environment carries the session's token"
 BY_CWD = ("orphaned (parent 1), born during the session, its working directory in the session's, "
-          "no session token in its environment")
+          "without the session's token")
+#: a `ps` or `lsof` that has not answered by then is no reading (fail closed), not a teardown that never ends
+READ_TIMEOUT_S = 60.0
 #: one `ps` row: pid ppid pgid stat etime [command and environment]; etime is [[dd-]hh:]mm:ss
 _ROW = re.compile(r" *([0-9]+) +([0-9]+) +([0-9]+) +([^ ]+) +(?:(?:([0-9]+)-)?([0-9]+):)?([0-9]+):([0-9]+)(?: +(.*))?")
 
@@ -127,7 +139,9 @@ def cwds(raw: bytes) -> dict[int, str]:
 
 def _read(argv: Sequence[str]) -> subprocess.CompletedProcess:
     try:
-        return subprocess.run(list(argv), capture_output=True)
+        return subprocess.run(list(argv), capture_output=True, timeout=READ_TIMEOUT_S)
+    except subprocess.TimeoutExpired:
+        raise Unreadable(f"{argv[0]} did not answer within {READ_TIMEOUT_S:g}s") from None
     except OSError as e:
         raise Unreadable(f"{argv[0]} could not be run: {type(e).__name__}: {e}") from None
 
@@ -153,8 +167,8 @@ def decide(table: Mapping[int, Row], token: str, window: int, cwd: str | None,
     live = {pid: r for pid, r in table.items() if pid != me and not r.stat.startswith("Z")}
     found = {pid: BY_TOKEN for pid, r in live.items() if mine in r.shown}
     root = None if cwd is None else os.path.realpath(cwd)
-    ask = [] if root in (None, os.sep) else sorted(
-        pid for pid, r in live.items() if pid not in found and r.ppid == 1 and r.age <= window and f"{ENV}=" not in r.shown)
+    ask = [] if root in (None, os.path.realpath(os.sep)) else sorted(
+        pid for pid, r in live.items() if pid not in found and r.ppid == 1 and r.age <= window)
     if ask:
         marks = tuple({m.rstrip(os.sep) + os.sep for m in (str(cwd), root)})
         found.update({pid: BY_CWD for pid, d in cwd_of(ask).items() if pid in ask and (d + os.sep).startswith(marks)})

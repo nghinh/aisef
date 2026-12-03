@@ -11,8 +11,9 @@ tests/v2/p4/test_process_range.py and tests/v2/test_v21_pl7_session_teardown.py:
   host, one required outcome (Linux by its subreaper, macOS by the scan), nothing signalled.
 * `FalsePositives` — processes that merely sit in the session's directory are not reported: every POSIX host.
 * `Identification`, `DeclaredLimits` — macOS only: which rule finds what, and what stays invisible.
-* `DeclaredLimitsEveryPosixHost` — what neither Linux's subreaper nor the macOS scan sees. A DECLARED LIMIT test
-  documents a limit of the mechanism; it passing is not a claim of closure.
+* `DeclaredLimitsEveryPosixHost` — what neither Linux's subreaper nor the macOS scan sees; `DeclaredLimitsLinux` —
+  what Linux's teardown, which reads nothing after release(), does not follow. A DECLARED LIMIT test documents a limit
+  of the mechanism; it passing is not a claim of closure.
 
 The teardown's grace (client.ESCAPEE_GRACE_S, 60 s) is shortened here as tests/v2/test_v21_pl7_session_teardown.py
 shortens it; tests/v2/test_v22_orphan_escape_entrypoint.py runs `aisef run` and waits the real 60 s.
@@ -56,6 +57,21 @@ RANGE_DIR = os.path.join(HERE, "range-dir")
 SUBJECT = r'''
 import json, os, subprocess, sys, time
 s = json.loads(sys.argv[1])
+if s.get("rewrite"):           # macOS, what setproctitle does: its exec-time argv (but the tag) and environment strings,
+    import ctypes              # which `ps -E` reads from this process's memory, overwritten in place
+    libc = ctypes.CDLL(None)
+    for f in ("_NSGetArgv", "_NSGetEnviron"):
+        getattr(libc, f).restype = ctypes.POINTER(ctypes.POINTER(ctypes.POINTER(ctypes.c_char)))
+    libc._NSGetArgc.restype = ctypes.POINTER(ctypes.c_int)
+    libc.strlen.restype, libc.strlen.argtypes = ctypes.c_size_t, [ctypes.c_void_p]
+    argc, argv, envp = libc._NSGetArgc().contents.value, libc._NSGetArgv().contents, libc._NSGetEnviron().contents
+    strings, i = [argv[k] for k in range(argc - 1)], 0
+    while envp[i]:
+        strings.append(envp[i])
+        i += 1
+    for p in strings:
+        a = ctypes.cast(p, ctypes.c_void_p).value
+        ctypes.memset(a, ord("x"), libc.strlen(a))
 def spawn(**kw):
     subprocess.Popen(s["argv"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                      env=s.get("env"), cwd=s.get("cwd"), **kw)
@@ -125,17 +141,21 @@ class Rule(unittest.TestCase):
 
         def cwd_of(pids):
             asked.append(list(pids))
-            return {ME: HERE, 600: inside, 601: RANGE_DIR, 605: os.path.dirname(RANGE_DIR), 606: RANGE_DIR + "-other"}
+            return {ME: HERE, 600: inside, 601: RANGE_DIR, 604: inside, 605: os.path.dirname(RANGE_DIR),
+                    606: RANGE_DIR + "-other", 608: RANGE_DIR, 609: RANGE_DIR}
         rows = table((600, Row(1, 600, "S", 10, "/bin/sleep 60")),            # all four: born as the session started
                      (601, Row(1, 601, "S", 0, "python own-env.py")),          # all four: the directory itself
                      (602, Row(1, 602, "S", 11, "editor")),                    # older than the session
                      (603, Row(77, 603, "S", 3, "shell")),                     # a live parent of its own
-                     (604, Row(1, 604, "S", 3, f"other session {ENV}={'e' * 32}")),  # shows another session's token
+                     (604, Row(1, 604, "S", 3, f"other session {ENV}={'e' * 32}")),  # another session's token: no pass
                      (605, Row(1, 605, "S", 3, "above the directory")),
                      (606, Row(1, 606, "S", 3, "a sibling directory with the same prefix")),
-                     (607, Row(1, 607, "S", 3, "its directory cannot be read")))
-        self.assertEqual(scan.decide(rows, TOKEN, WINDOW, RANGE_DIR, cwd_of), {600: BY_CWD, 601: BY_CWD})
-        self.assertEqual(asked, [[600, 601, 605, 606, 607]])   # only what rule C still has to place, never the host
+                     (607, Row(1, 607, "S", 3, "its directory cannot be read")),
+                     (608, Row(1, 608, "S", 3, f"/bin/sh -c sleep 60 {ENV}=")),     # the bare name as an argument
+                     (609, Row(1, 609, "S", 3, f"python x OLD_{ENV}=1")))           # a name that merely contains it
+        self.assertEqual(scan.decide(rows, TOKEN, WINDOW, RANGE_DIR, cwd_of),
+                         {600: BY_CWD, 601: BY_CWD, 604: BY_CWD, 608: BY_CWD, 609: BY_CWD})
+        self.assertEqual(asked, [[600, 601, 604, 605, 606, 607, 608, 609]])   # only what rule C still has to place
 
     def test_C_is_not_asked_without_a_directory_of_the_session_s_own(self):
         rows = table((600, Row(1, 600, "S", 3, "/bin/sleep 60")))
@@ -206,6 +226,16 @@ class Readings(unittest.TestCase):
         with mock.patch.object(scan.subprocess, "run", return_value=done([], 1, b"p1\0\nfcwd\0n/\0\n", b"")), \
                 self.assertRaisesRegex(Unreadable, "lsof did not list this process's working directory"):
             scan._cwd_of([1])
+
+    def test_a_tool_that_does_not_answer_in_time_refuses_the_reading(self):
+        """A hung `ps` or `lsof` (a dead network mount) is no reading: the teardown is refused, not held forever. The
+        stand-in is the scan's own child; subprocess.run stops it at the timeout, as for the product's other tools."""
+        started = time.monotonic()
+        with mock.patch.object(scan, "PS", (PY, "-c", "import time; time.sleep(30)")), \
+                mock.patch.object(scan, "READ_TIMEOUT_S", 0.5), \
+                self.assertRaisesRegex(Unreadable, "did not answer within 0.5s$"):
+            scan.find(Watch(TOKEN, time.time() - WINDOW, None))
+        self.assertLess(time.monotonic() - started, 15)   # bounded by the timeout, not by the tool
 
     def test_find_reads_ps_once_and_asks_lsof_only_about_what_rule_C_has_to_place(self):
         ps = (f"{ME} 1 {ME} S 15:00 python\n600 1 600 S 00:03 daemon {ENV}={TOKEN}\n"
@@ -416,6 +446,38 @@ class Real(unittest.TestCase):
             self.assertLess(time.monotonic(), deadline, f"{pid} was never orphaned")
             time.sleep(0.05)
 
+    def handoff(self) -> tuple[ProcessRange, int, str]:
+        """A session whose target leaves one detached escapee and exits. The escapee hands off when the teardown first
+        re-checks it — after the first reading of the host, inside the grace: it starts a successor (its environment
+        and directory inherited) and exits. (The range, the escapee's pid, the successor's tag.)"""
+        request = self.dir.parent / "handoff"
+        successor = self.subject("successor")
+        r = self.session(self.subject("target", life=0, how="session", argv=self.subject(
+            "escapee", life=0, how="on_request", request=str(request), argv=successor)))
+        self.assertEqual(r.wait(20), 0)
+        escapee, real = self.orphaned(self.tags[1]), client._is_gone
+
+        def is_gone(pid, proc):
+            if pid == escapee and not request.exists():
+                request.write_text("go")
+                deadline = time.monotonic() + 15
+                while self.pids(self.tags[1]):         # until the successor is exec'd and the escapee has exited
+                    self.assertLess(time.monotonic(), deadline, "the escapee never handed off")
+                    time.sleep(0.05)
+            return real(pid, proc)
+        patch = mock.patch.object(client, "_is_gone", is_gone)
+        patch.start()
+        self.addCleanup(patch.stop)
+        return r, escapee, self.tags[0]
+
+    def two_sessions(self) -> tuple[ProcessRange, ProcessRange, int]:
+        """Sessions A and B in the same directory; B, started during A, leaves an escapee there. (A, B, the escapee.)"""
+        a = self.session([PY, "-c", "pass"])           # started first: what B leaves is born during A
+        self.assertEqual(a.wait(20), 0)
+        b = self.session(self.subject("target", life=0, how="session", argv=self.subject("stay")))
+        self.assertEqual(b.wait(20), 0)
+        return a, b, self.orphaned(self.tags[0])
+
     def assert_missed(self, r, pid: int) -> None:
         self.assertEqual(self.teardown(r), [])         # LIMIT: the session ends clean ...
         self.assertIn(pid, pr.process_table())         # ... beside a live process its target caused
@@ -523,16 +585,12 @@ class FalsePositives(Real):
         self.assertEqual(self.teardown(r), [])         # clean
         self.assertEqual(self.pids(self.tags[0]), [pid])
 
+    @unittest.skipIf(MACOS, "on macOS rule C names it for both sessions: "
+                            "DeclaredLimits.test_DECLARED_LIMIT_another_session_s_escapee_in_the_directory_is_reported_by_both")
     def test_another_session_s_escapee_in_the_same_directory_is_reported_by_its_own_session_only(self):
-        a = self.session([PY, "-c", "pass"])           # started first: what B leaves is born during A
-        self.assertEqual(a.wait(20), 0)
-        b = self.session(self.subject("target", life=0, how="session", argv=self.subject("stay")))
-        self.assertEqual(b.wait(20), 0)
-        pid = self.orphaned(self.tags[0])
-        if MACOS and _hidden(pid):
-            self.skipTest(f"{PY} hides its environment from ps -E: A cannot see B's token, and rule C names it for both")
-        self.assertEqual(self.teardown(a), [])         # clean: it shows B's token (Linux: B's anchor adopted it)
-        self.assert_escaped(b, pid, (BY_TOKEN,) if MACOS else None)
+        a, b, pid = self.two_sessions()
+        self.assertEqual(self.teardown(a), [])         # clean: B's anchor adopted it, not A's
+        self.assert_escaped(b, pid)
 
 
 def _hidden(pid: int) -> bool:
@@ -574,6 +632,18 @@ class Identification(Real):
     def test_C_the_directory_finds_a_platform_binary_whose_environment_ps_hides(self):
         r, pid = self.leave(argv=self.sleeper())
         self.assert_escaped(r, pid, (BY_CWD,) if _hidden(pid) else (BY_TOKEN,))   # found either way; by C where hidden
+
+    def test_an_escapee_that_hands_off_to_a_successor_within_the_grace_is_followed_to_it(self):
+        """The first reading finds the escapee; it starts a successor and exits before the grace is over. The host is
+        read again after each re-check, so the session is refused naming the successor, not kept because the escapee
+        it found is gone (measured before this: clean, the successor alive; at `aisef run`: PASS / COMMIT, exit 0)."""
+        r, escapee, tag = self.handoff()
+        with self.assertRaises(RangeEscaped) as e:
+            self.teardown(r)
+        successor = self.one(tag)                      # alive after the teardown that named it
+        self.assertRegex(str(e.exception), rf"^r: processes left the range and were not proved gone 1s after release: "
+                                           rf"\[{successor}\]; orphaned, not signalled, identified by: \{{{successor}: ")
+        self.assertEqual((r.ledger, self.pids(self.tags[1])), ([], []))   # nothing signalled; the escapee went itself
 
     def test_a_child_of_an_escapee_is_found_though_it_has_neither_token_nor_directory(self):
         kid = self.subject("kid")
@@ -626,6 +696,50 @@ class DeclaredLimits(Real):
             stdin=subprocess.DEVNULL))
         pid = self.orphaned(self.tags[0])
         self.assert_escaped(r, pid, (BY_CWD,))         # LIMIT: reported, though the session never started it
+
+    def test_DECLARED_LIMIT_another_session_s_escapee_in_the_directory_is_reported_by_both(self):
+        """The refusing side again: the token B's escapee shows is no pass for A (a process can show any text it
+        likes), so A names it by rule C, as B names it by its token (Linux: B's only, by ancestry)."""
+        a, b, pid = self.two_sessions()
+        self.assert_escaped(a, pid, (BY_CWD,))         # LIMIT: refused, though A never started it
+        self.assert_escaped(b, pid, (BY_CWD,) if _hidden(pid) else (BY_TOKEN,))
+
+    def test_DECLARED_LIMIT_a_child_that_rewrites_its_command_line_and_changed_directory_is_not_found(self):
+        """`ps -E` reads the argument and environment strings from the process's own memory: overwritten (what
+        setproctitle does), they no longer show the token, and away from the directory nothing else ties it to the
+        session (in the directory rule C still finds it)."""
+        r = self.session(self.subject("target", life=0, how="session", argv=self.subject("stay", rewrite=True),
+                                      cwd=os.sep))
+        self.assertEqual(r.wait(20), 0)
+        pid, deadline = self.orphaned(self.tags[0]), time.monotonic() + 15
+        while not _hidden(pid):                        # until it has overwritten its strings: no token shown any more
+            self.assertLess(time.monotonic(), deadline, f"{pid} still shows {ENV}")
+            time.sleep(0.05)
+        self.assert_missed(r, pid)
+
+    def test_DECLARED_LIMIT_a_child_in_the_directory_whose_live_parent_is_not_found_is_not_found(self):
+        """Rule C needs parent 1: an escapee with its own environment that changed directory (not found) keeps alive
+        a child of its own environment that sits in the session's directory — neither is found."""
+        kid = self.subject("kid")
+        stay = self.subject("stay", how="member", argv=kid, env=self.OWN_ENV, cwd=str(self.dir))
+        r = self.session(self.subject("target", life=0, how="session", argv=stay, env=self.OWN_ENV, cwd=os.sep))
+        self.assertEqual(r.wait(20), 0)
+        parent, child = self.orphaned(self.tags[1]), self.one(self.tags[0])
+        self.assert_missed(r, parent)
+        self.assertEqual(self.pids(self.tags[0]), [child])   # in the directory, alive, not named
+
+
+@unittest.skipUnless(sys.platform.startswith("linux"), "Linux's teardown reads nothing after release(); macOS reads "
+                                                        "the host again on every poll (Identification)")
+class DeclaredLimitsLinux(Real):
+    """A DECLARED LIMIT of the Linux teardown, as in 2.2.0: the PL-7 re-check polls the pids release() named and reads
+    nothing else, so an escapee that hands off within the grace keeps the session's outcome. Closing it needs a reading
+    of the token on Linux (not built: macOS-only fix). It passing is not a claim of closure."""
+
+    def test_DECLARED_LIMIT_an_escapee_that_hands_off_to_a_successor_within_the_grace_is_not_followed(self):
+        r, escapee, tag = self.handoff()
+        self.assertEqual(self.teardown(r), [escapee])  # LIMIT: named as gone, the session keeps its outcome ...
+        self.assertEqual(len(self.pids(tag)), 1)       # ... beside the live successor it started
 
 
 @unittest.skipUnless(POSIX, "a Windows job has no BREAKAWAY_OK: nothing leaves it")

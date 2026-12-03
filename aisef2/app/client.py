@@ -59,10 +59,14 @@ def _release_session(r: ProcessRange, watch: orphan_scan.Watch | None = None) ->
     the range's teardown contract (P4-LIFETIME-SEMANTICS §3), not a wider timeout, not a suppressed leak, and not a
     claim about the sandbox boundary (the confinement is measured separately, app/confine and the S3t/S3c probe).
 
-    `watch` (macOS, which has no child subreaper: `orphan_scan.watch`): once the range is disposed, what the session's
-    token or directory still ties to it (`orphan_scan.find`: an escapee orphaned to launchd, which release() cannot
-    see) joins what release() named — re-checked the same way, named with the rule that found it, never signalled. A
-    host that cannot be read there refuses the session (fail closed). None (Linux, Windows): exactly as before."""
+    `watch` (macOS, which has no child subreaper: `orphan_scan.watch`): once the range is disposed, and again after each
+    re-check of the grace, what the session's token or directory still ties to it (`orphan_scan.find`: an escapee
+    orphaned to launchd, which release() cannot see) joins what release() named — re-checked the same way, named with
+    the rule that found it, never signalled. The host is read after the re-check, so what a named escapee started
+    before it went (a successor it handed off to) is seen, and the session is not kept on the strength of the escapee
+    alone being gone. A host that cannot be read there refuses the session (fail closed). None (Linux, Windows): exactly
+    as before — a named escapee that starts a successor and exits within the grace is not followed there (a DECLARED
+    LIMIT on Linux, tests/v2/p4/test_orphan_scan.py)."""
     escaped = None
     try:
         r.release()
@@ -72,26 +76,25 @@ def _release_session(r: ProcessRange, watch: orphan_scan.Watch | None = None) ->
     if escaped is not None and not left:
         raise escaped   # nothing named to re-check: the refusal stands as release() made it
     how: dict[int, str] = {}
-    if watch is not None:
-        try:
-            found = orphan_scan.find(watch)
-        except orphan_scan.Unreadable as e:
-            raise RangeEscaped(f"{r.name}: the host could not be read ({e}): a process that left the range and was "
-                               f"orphaned cannot be ruled out" + (f"; {escaped}" if escaped is not None else "")) from None
-        for pid, (ppid, group, rule) in found.items():
-            if pid not in left:
-                left[pid], how[pid] = Proc(pid, ppid, group, None), rule
-    if not left:
-        return []
     deadline = time.monotonic() + ESCAPEE_GRACE_S
     while True:
-        still = [p for pid, p in left.items() if not _is_gone(pid, p)]
+        still = {pid: p for pid, p in left.items() if not _is_gone(pid, p)}
+        if watch is not None:   # read after the re-check: nothing that was alive when an escapee went is missed
+            try:
+                found = orphan_scan.find(watch)
+            except orphan_scan.Unreadable as e:
+                raise RangeEscaped(f"{r.name}: the host could not be read ({e}): a process that left the range and was "
+                                   f"orphaned cannot be ruled out" + (f"; {escaped}" if escaped is not None else "")) from None
+            for pid, (ppid, group, rule) in found.items():
+                if pid not in left:
+                    left[pid] = still[pid] = Proc(pid, ppid, group, None)
+                    how[pid] = rule
         if not still:
             return sorted(left)
         if time.monotonic() >= deadline:
-            named = {pid: how[pid] for pid in sorted(p.pid for p in still) if pid in how}
+            named = {pid: how[pid] for pid in sorted(still) if pid in how}
             raise RangeEscaped(f"{r.name}: processes left the range and were not proved gone {ESCAPEE_GRACE_S:g}s "
-                               f"after release: {sorted(p.pid for p in still)}"
+                               f"after release: {sorted(still)}"
                                + (f"; orphaned, not signalled, identified by: {named}" if named else "")) from None
         time.sleep(POLL_S)
 #: what the client's telemetry cannot show (recorded with every account of the budget)
