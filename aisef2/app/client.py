@@ -20,7 +20,7 @@ import time
 
 from aisef2.app import confine as confinement
 from aisef2.app import tripwire
-from aisef2.runtime import orphan_scan
+from aisef2.runtime import containment, orphan_scan
 from aisef2.runtime.process_range import Proc, ProcessRange, ProcessTableError, RangeEscaped, pid_alive, process_table
 
 POLL_S = 5.0
@@ -46,7 +46,19 @@ def _is_gone(pid: int, proc) -> bool:
     if present is not None:
         # same start time (or none to compare on) -> still the escapee; a different one -> the pid was reused -> gone
         return not (proc.created is None or present.created is None or present.created == proc.created)
+    if containment.LINUX and _zombie(pid):   # D-036: under the armed controller (a child subreaper) an escapee that
+        return True                          # ended is ITS zombie until it exits — `kill(pid, 0)` answers for a zombie
     return not pid_alive(pid)   # read-only existence probe; provably absent -> gone, anything else -> conservatively not gone
+
+
+def _zombie(pid: int) -> bool:
+    """Linux: /proc/<pid>/stat reads state Z or X — a zombie holds no resource and cannot write (process_range's table
+    skips it too). A file read, never a signal; unreadable -> False (not proved gone)."""
+    try:
+        stat = pathlib.Path(f"/proc/{pid}/stat").read_bytes()
+        return stat[stat.rindex(b")") + 2:][:1] in (b"Z", b"X")
+    except (OSError, ValueError):
+        return False
 
 
 def _release_session(r: ProcessRange, watch: orphan_scan.Watch | None = None) -> list[int]:
@@ -66,7 +78,13 @@ def _release_session(r: ProcessRange, watch: orphan_scan.Watch | None = None) ->
     before it went (a successor it handed off to) is seen, and the session is not kept on the strength of the escapee
     alone being gone. A host that cannot be read there refuses the session (fail closed). None (Linux, Windows): exactly
     as before — a named escapee that starts a successor and exits within the grace is not followed there (a DECLARED
-    LIMIT on Linux, tests/v2/p4/test_orphan_scan.py)."""
+    LIMIT on Linux of this function alone, tests/v2/p4/test_orphan_scan.py).
+
+    S1 (D-036, aisef2/runtime/containment): once all of that is proved gone, the armed controller reads the host for
+    anything else of the run still alive — every descendant on Linux, every process carrying the run's mark on macOS,
+    whatever its directory, environment or command line, and a successor handed off to — and re-checks it the same way
+    for the same grace: gone, it is named with the rest; alive, RangeEscaped. Not armed (an in-process call): nothing
+    more is read, exactly as before."""
     escaped = None
     try:
         r.release()
@@ -89,8 +107,8 @@ def _release_session(r: ProcessRange, watch: orphan_scan.Watch | None = None) ->
                 if pid not in left:
                     left[pid] = still[pid] = Proc(pid, ppid, group, None)
                     how[pid] = rule
-        if not still:
-            return sorted(left)
+        if not still:   # S1 (D-036): nothing else the run started may be alive now (no-op when not armed)
+            return sorted(set(left) | set(containment.settle(r.name, ESCAPEE_GRACE_S, POLL_S)))
         if time.monotonic() >= deadline:
             named = {pid: how[pid] for pid in sorted(still) if pid in how}
             raise RangeEscaped(f"{r.name}: processes left the range and were not proved gone {ESCAPEE_GRACE_S:g}s "
