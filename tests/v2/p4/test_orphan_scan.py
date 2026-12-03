@@ -15,6 +15,13 @@ tests/v2/p4/test_process_range.py and tests/v2/test_v21_pl7_session_teardown.py:
   what Linux's teardown, which reads nothing after release(), does not follow. A DECLARED LIMIT test documents a limit
   of the mechanism; it passing is not a claim of closure.
 
+D-036: every test here tears the session down UNARMED, in this test process, so each limit stays true of the session's
+own teardown (`orphan_scan` and release()) and does not flip. At `aisef run` the controller is armed and the session
+teardown's last step (S1, aisef2/runtime/containment.py) refuses the shapes of `DeclaredLimits` (but the two on the
+refusing side) and of `DeclaredLimitsLinux`: tests/v2/p4/test_containment.py (`SessionTeardownArmed`, the armed twins)
+and tests/v2/test_v22_orphan_escape_entrypoint.py (`EscapeShapesAtTheEntryPoint`). `DeclaredLimitsEveryPosixHost`
+(class 4) is a limit of the armed controller too.
+
 The teardown's grace (client.ESCAPEE_GRACE_S, 60 s) is shortened here as tests/v2/test_v21_pl7_session_teardown.py
 shortens it; tests/v2/test_v22_orphan_escape_entrypoint.py runs `aisef run` and waits the real 60 s.
 
@@ -661,7 +668,9 @@ class Identification(Real):
 class DeclaredLimits(Real):
     """DECLARED LIMITS of the macOS scan, measured. Each test documents what the mechanism does NOT do: the teardown is
     wrong here (clean beside a live process the session caused, or a refusal for one it did not start), and the test
-    pins that so the limit cannot change unnoticed. None of them is evidence that the finding is closed."""
+    pins that so the limit cannot change unnoticed. None of them is evidence that the finding is closed. Unarmed (this
+    test process): at `aisef run` the armed controller's S1 refuses each "is not found" shape here (D-036; the armed
+    twins in tests/v2/p4/test_containment.py, the entry shapes 06, 07b, 10a, 12)."""
 
     OWN_ENV = {"PATH": os.environ.get("PATH", "")}
 
@@ -733,8 +742,10 @@ class DeclaredLimits(Real):
                                                         "the host again on every poll (Identification)")
 class DeclaredLimitsLinux(Real):
     """A DECLARED LIMIT of the Linux teardown, as in 2.2.0: the PL-7 re-check polls the pids release() named and reads
-    nothing else, so an escapee that hands off within the grace keeps the session's outcome. Closing it needs a reading
-    of the token on Linux (not built: macOS-only fix). It passing is not a claim of closure."""
+    nothing else, so an escapee that hands off within the grace keeps the session's outcome. It passing is not a claim
+    of closure. Unarmed (this test process): at `aisef run` the armed controller (a child subreaper) keeps the successor
+    in its subtree and S1 refuses it (D-036; tests/v2/p4/test_containment.py `SessionTeardownArmed`, the entry shapes
+    01b and 09a)."""
 
     def test_DECLARED_LIMIT_an_escapee_that_hands_off_to_a_successor_within_the_grace_is_not_followed(self):
         r, escapee, tag = self.handoff()
@@ -746,7 +757,8 @@ class DeclaredLimitsLinux(Real):
 class DeclaredLimitsEveryPosixHost(Real):
     """A DECLARED LIMIT of both mechanisms, Linux's subreaper and the macOS scan: what a parent that was already running
     outside the session starts for it is not the session's descendant, carries no token and has a live parent. Measured
-    on every POSIX host; it passing is not a claim of closure."""
+    on every POSIX host; it passing is not a claim of closure. The armed controller (D-036) does not close it either:
+    such a process is not the run's descendant and carries no mark (the entry shapes C4a, C4b, C4c)."""
 
     def test_DECLARED_LIMIT_a_process_a_server_outside_the_session_starts_for_it_is_not_found(self):
         """A parent that was already running (tmux, launchd, `at`, a build daemon) starts it on the session's request:

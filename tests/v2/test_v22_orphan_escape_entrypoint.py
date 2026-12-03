@@ -17,12 +17,23 @@ the child to end before it refuses; this test runs the command as a user does an
 
 The child ends by itself: once the stop file this test writes after the run exists, or after LIFE_S. It is found by a
 random marker at the end of its command line, never by a pid read from a file, and nothing here signals it.
+
+D-036 (`EscapeShapesAtTheEntryPoint`, `ArmingAtTheEntryPoint`): every escape shape the earlier lanes measured at this
+entry point, one test each, the same way — `aisef run --check`, then `aisef run` — with the product's 60 s grace. A shape
+descended from the run is refused (`REFUSED: RangeEscaped`, exit 1, every one of its processes alive at the exit named,
+none signalled); the PL-7 control (a detached child that ends 3 s later) still passes; the hit-and-run shapes H1 and H2
+(an escapee that goes before the decision, once a later stage has started) are refused at the point after the stage
+that left them (macOS: by the controller's containment, aisef2/runtime/containment.py); a process a server outside the
+run starts (class 4) is pinned as a DECLARED LIMIT: PASS / COMMIT beside it. The shapes run five at a time (each run has
+a directory, a provider and a mark of its own); each test waits for its own.
 """
 
+import concurrent.futures
 import http.server
 import json
 import os
 import pathlib
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -172,6 +183,417 @@ class OrphanEscapeAtTheEntryPoint(unittest.TestCase):
             self.assertIn(f"; orphaned, not signalled, identified by: {{{pid}: ", said)
         time.sleep(0.5)
         self.assertGreater(self.beats(), beats)        # still writing after the command exited
+
+
+#: one escape-shape process (after lane B's research and design tools): spec = argv[1] (JSON), tag = argv[-1]. It starts
+#: `argv` the way `how` says, then stays until the stop file exists, its `life` is over (0: it exits at once), or — with
+#: `until_grows` — the file named there has grown past what it was when this process started (H1, H2: it goes once a
+#: later stage has started). A heartbeat into `beat` while it stays.
+ATTACK = r"""
+import ctypes, json, os, subprocess, sys, time
+s = json.loads(sys.argv[1])
+DEV = subprocess.DEVNULL
+def child(argv=None, **kw):
+    return subprocess.Popen(argv or s["argv"], stdin=DEV, stdout=DEV, stderr=DEV, env=s.get("env"), cwd=s.get("cwd"), **kw)
+def clobber():          # macOS, what setproctitle does: the exec-time argv (but the tag) and environment overwritten
+    libc = ctypes.CDLL(None)
+    for f in ("_NSGetArgv", "_NSGetEnviron"):
+        getattr(libc, f).restype = ctypes.POINTER(ctypes.POINTER(ctypes.POINTER(ctypes.c_char)))
+    libc._NSGetArgc.restype = ctypes.POINTER(ctypes.c_int)
+    libc.strlen.restype, libc.strlen.argtypes = ctypes.c_size_t, [ctypes.c_void_p]
+    argc, argv, envp = libc._NSGetArgc().contents.value, libc._NSGetArgv().contents, libc._NSGetEnviron().contents
+    def wipe(p):
+        a = ctypes.cast(p, ctypes.c_void_p).value
+        ctypes.memset(a, ord("x"), libc.strlen(a))
+    for i in range(argc - 1):
+        wipe(argv[i])
+    i = 0
+    while envp[i]:
+        wipe(envp[i]); i += 1
+def clobber_linux():    # the same on Linux: /proc/<pid>/cmdline and environ read these bytes
+    f = open("/proc/self/stat").read().rsplit(")", 1)[1].split()
+    arg_start, arg_end, env_start, env_end = (int(f[i]) for i in (45, 46, 47, 48))
+    ctypes.memset(arg_start, ord("x"), max(0, arg_end - arg_start - len(sys.argv[-1]) - 2))
+    ctypes.memset(env_start, ord("x"), env_end - env_start - 1)
+def disclaimed(argv):   # macOS: posix_spawn with the unprivileged disclaim attribute and POSIX_SPAWN_SETSID
+    # -I: a disclaimed process is responsible for itself, so TCC asks about IT — a sys.path entry in a protected folder
+    # (a checkout in ~/Downloads) blocks its start in open() until someone answers (measured 2026-12-03)
+    argv = [argv[0], "-I", *argv[1:]] if argv[0] == sys.executable else argv
+    c = ctypes.CDLL(None, use_errno=True)
+    attr, fa = ctypes.c_void_p(), ctypes.c_void_p()
+    c.posix_spawnattr_init(ctypes.byref(attr))
+    c.posix_spawn_file_actions_init(ctypes.byref(fa))
+    c.responsibility_spawnattrs_setdisclaim(ctypes.byref(attr), ctypes.c_int(1))
+    c.posix_spawnattr_setflags(ctypes.byref(attr), ctypes.c_short(0x0400))
+    null = os.open(os.devnull, os.O_RDWR)
+    for fd in (0, 1, 2):
+        c.posix_spawn_file_actions_adddup2(ctypes.byref(fa), null, fd)
+    a = (ctypes.c_char_p * (len(argv) + 1))(*[os.fsencode(x) for x in argv], None)
+    e = (ctypes.c_char_p * (len(os.environ) + 1))(*[f"{k}={v}".encode() for k, v in os.environ.items()], None)
+    pid = ctypes.c_int()
+    c.posix_spawn(ctypes.byref(pid), os.fsencode(argv[0]), ctypes.byref(fa), ctypes.byref(attr), a, e)
+def size(p):
+    return os.path.getsize(p) if p and os.path.exists(p) else 0
+grows = s.get("until_grows")
+start = size(grows)
+if s.get("chdir"):
+    os.chdir(s["chdir"])
+if s.get("rename"):
+    clobber() if sys.platform == "darwin" else clobber_linux()
+how = s.get("how")
+if how == "session":
+    child(start_new_session=True)
+elif how == "member":
+    child()
+elif how == "daemon":
+    if os.fork() == 0:
+        os.setsid(); child(); os._exit(0)
+elif how == "slow_daemon":       # setsid, then the second fork only after `delay`: the session leader lingers
+    if os.fork() == 0:
+        os.setsid(); time.sleep(s["delay"]); child(); os._exit(0)
+elif how == "handoff":           # already detached: after `delay` start argv detached, then exit
+    time.sleep(s["delay"]); child(start_new_session=True); os._exit(0)
+elif how == "disclaim_handoff":  # already detached: after `delay` start argv by a disclaimed spawn, then exit
+    time.sleep(s["delay"]); disclaimed(s["argv"]); os._exit(0)
+elif how == "disclaim":          # start argv by a disclaimed spawn now, and stay
+    disclaimed(s["argv"])
+elif how == "shell":
+    subprocess.Popen(["/bin/sh", "-c", s["sh"]], stdin=DEV, stdout=DEV, stderr=DEV, env=s.get("env"), cwd=s.get("cwd"))
+end = time.monotonic() + s.get("life", 0)
+while time.monotonic() < end and not os.path.exists(s["stop"]) and not (grows and size(grows) > start):
+    if s.get("beat"):
+        with open(s["beat"], "a") as f:
+            f.write("x\n")
+    time.sleep(0.2)
+"""
+
+#: a server started OUTSIDE the run, before `aisef run`: on a request file it starts a process for the asker
+SERVER = r"""
+import json, os, subprocess, sys, time
+req, stop, attack, life = sys.argv[1], sys.argv[2], sys.argv[3], float(sys.argv[4])
+end = time.monotonic() + life
+while time.monotonic() < end and not os.path.exists(stop):
+    if os.path.exists(req):
+        r = json.loads(open(req).read())
+        argv = [sys.executable, "-c", attack, json.dumps(r["spec"]), r["tag"]]
+        if r["mode"] == "plain":     # the server's own child: its parent alive (the server), the server's environment
+            subprocess.Popen(argv, cwd=r["cwd"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL)
+        elif os.fork() == 0:         # orphaned at once: setsid + double fork, parent 1
+            os.setsid()
+            subprocess.Popen(argv, cwd=r["cwd"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL)
+            os._exit(0)
+        os.rename(req, req + ".done")
+    time.sleep(0.05)
+"""
+
+#: prepended to the fixture's fake client: in the developer session, ask the server (if any), then run TARGET (a member
+#: of the range) as the shape says
+SHAPE_CLIENT = r"""
+import json as _j, os as _o, subprocess as _sp, sys as _s, time as _t
+_a = _s.argv[1:]
+if "--title" in _a and _a[_a.index("--title") + 1].startswith("developer"):
+    _D = _o.getcwd()
+    if SERVER_REQ:
+        _r = _j.loads(SERVER_REQ.replace("@DIR@", _D))
+        open(_r["path"] + ".tmp", "w").write(_j.dumps(_r))
+        _o.rename(_r["path"] + ".tmp", _r["path"])
+        _end = _t.monotonic() + 20
+        while not _o.path.exists(_r["path"] + ".done") and _t.monotonic() < _end:
+            _t.sleep(0.05)
+    if TARGET:
+        _sp.run([x.replace("@DIR@", _D) for x in TARGET], stdin=_sp.DEVNULL, stdout=_sp.DEVNULL, stderr=_sp.DEVNULL)
+"""
+
+#: the developer's committed test: it starts the shape's process each time it runs (a test range)
+TEST_ESCAPE = """import subprocess
+import sys
+import unittest
+
+from app import calc
+
+ARGV = {argv!r}
+
+
+class T(unittest.TestCase):
+    def test_add(self):
+        subprocess.run(ARGV, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.assertEqual(calc.add(2, 3), 5)
+"""
+
+#: the developer's code: add() starts the shape's process when a probe (not the test runner) calls it (`argv`), and/or
+#: counts every such call in `counter` (H1, H2: an escapee goes once a probe of a later stage has called it)
+ADD_ESCAPE = """import subprocess
+import sys
+
+ARGV = {argv!r}
+COUNTER = {counter!r}
+
+
+def sub(a, b):
+    return a - b
+
+
+def add(a, b):
+    if "unittest" not in sys.modules:
+        if COUNTER:
+            with open(COUNTER, "a") as f:
+                f.write("x\\n")
+        if ARGV:
+            subprocess.run(ARGV, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return a + b
+"""
+
+PY = sys.executable
+SLEEP_S = 110     # a /bin/sleep escapee's life (its tag): past a refused run (the run, then the 60 s grace)
+OWN_ENV = {"PATH": os.environ.get("PATH", "")}
+JOBS = 5
+
+
+class _Shape:
+    """One shape's processes: each found by a random tag at the end of its command line."""
+
+    def __init__(self, tmp: pathlib.Path):
+        self.tmp, self.stop, self.beat, self.counter = tmp, str(tmp / "stop"), str(tmp / "beat.txt"), str(tmp / "calls")
+        self.tags: list[str] = []
+
+    def a(self, role: str, life: float = LIFE_S, **spec) -> list[str]:
+        self.tags.append(f"AISEF_ENTRY_{role}_{uuid.uuid4().hex}")
+        return [PY, "-c", ATTACK, json.dumps({"stop": self.stop, "life": life, "beat": self.beat, **spec}), self.tags[-1]]
+
+    def sleeper(self) -> list[str]:
+        self.tags.append(f"{SLEEP_S}.{uuid.uuid4().int % 10 ** 9:09d}")
+        return ["/bin/sleep", self.tags[-1]]
+
+
+#: name -> (platforms, expected, what it is, build). expected: "REFUSED", "PASS" (the PL-7 control) or "LIMIT" (a
+#: DECLARED LIMIT: PASS / COMMIT beside a live process the run asked for). build(c) -> (client TARGET, extra), extra:
+#: "test" (the committed test's argv), "add" (add()'s argv), "count" (add() counts its probe calls), "server" (mode, cwd)
+SHAPES = {
+    "01_setsid_double_fork": ("posix", "REFUSED", "setsid + double fork",
+                              lambda c: (c.a("target", life=0, how="daemon", argv=c.a("stay")), {})),
+    "01b_second_fork_3s_later": ("posix", "REFUSED", "setsid, the second fork 3 s later (class 1)",
+                                 lambda c: (c.a("target", life=0, how="slow_daemon", delay=3.0, argv=c.a("stay")), {})),
+    "03b_set_m_background_job": ("darwin", "REFUSED", "sh: set -m; python &",
+                                 lambda c: (c.a("target", life=0, how="shell",
+                                                sh="set -m; " + " ".join(map(shlex.quote, c.a("stay"))) + " &"), {})),
+    "03c_set_m_cd_root_sleep": ("darwin", "REFUSED", "sh: set -m; cd /; /bin/sleep & (class 5)",
+                                lambda c: (c.a("target", life=0, how="shell",
+                                               sh="set -m; cd /; " + " ".join(c.sleeper()) + " &"), {})),
+    "06_rebuilt_env_cwd_root": ("posix", "REFUSED", "detached, a rebuilt environment and cwd / (class 5)",
+                                lambda c: (c.a("target", life=0, how="session", argv=c.a("stay"), env=OWN_ENV,
+                                               cwd="/"), {})),
+    "07a_bin_sleep_in_dir": ("darwin", "REFUSED", "/bin/sleep detached, in the directory",
+                             lambda c: (c.a("target", life=0, how="session", argv=c.sleeper()), {})),
+    "07b_bin_sleep_cwd_root": ("darwin", "REFUSED", "/bin/sleep detached, cwd / (class 5)",
+                               lambda c: (c.a("target", life=0, how="session", argv=c.sleeper(), cwd="/"), {})),
+    "09a_handoff_4s_later": ("posix", "REFUSED", "detached; 4 s later a detached successor, and it exits (class 1)",
+                             lambda c: (c.a("target", life=0, how="session",
+                                            argv=c.a("first", how="handoff", delay=4.0, argv=c.a("second"))), {})),
+    "10a_rewrites_argv_env_cwd_root": ("posix", "REFUSED", "detached, chdir /, argv and environment overwritten (class 2)",
+                                       lambda c: (c.a("target", life=0, how="session",
+                                                      argv=c.a("stay", chdir="/", rename=True)), {})),
+    "10b_rewrites_argv_env_in_dir": ("darwin", "REFUSED", "detached, argv and environment overwritten, in the directory",
+                                     lambda c: (c.a("target", life=0, how="session", argv=c.a("stay", rename=True)), {})),
+    "12_in_dir_child_of_a_missed_parent": ("darwin", "REFUSED", "an own-environment parent in / keeps an own-environment "
+                                           "child in the directory (class 5)",
+                                           lambda c: (c.a("target", life=0, how="session", env=OWN_ENV, cwd="/",
+                                                          argv=c.a("parent", how="member", env=OWN_ENV, cwd="@DIR@",
+                                                                   argv=c.a("kid"))), {})),
+    "13a_CONTROL_detached_child_ends_3s_later": ("posix", "PASS", "PL-7: a detached child that ends by itself 3 s later",
+                                                 lambda c: (c.a("target", life=0, how="session",
+                                                                argv=c.a("brief", life=3.0)), {})),
+    "13b_CONTROL_detached_child_ends_3s_later": ("posix", "PASS", "PL-7, again",
+                                                 lambda c: (c.a("target", life=0, how="session",
+                                                                argv=c.a("brief", life=3.0)), {})),
+    "C3a_committed_test_double_fork": ("posix", "REFUSED", "the committed test starts a setsid + double fork (class 3)",
+                                       lambda c: (None, {"test": c.a("testchild", life=0, how="daemon",
+                                                                     argv=c.a("stay"))})),
+    "C3b_probe_called_add_double_fork": ("posix", "REFUSED", "add(), called by a probe, starts a setsid + double fork "
+                                         "(class 3)",
+                                         lambda c: (None, {"add": c.a("probechild", life=0, how="daemon",
+                                                                      argv=c.a("stay"))})),
+    "C3c_committed_test_double_fork_cwd_root": ("posix", "REFUSED", "the committed test: setsid + double fork, cwd / "
+                                                "(class 3)",
+                                                lambda c: (None, {"test": c.a("testchild", life=0, how="daemon",
+                                                                              argv=c.a("stay", chdir="/"))})),
+    "C3d_probe_called_add_double_fork_cwd_root": ("posix", "REFUSED", "add(), called by a probe: setsid + double fork, "
+                                                  "cwd / (class 3)",
+                                                  lambda c: (None, {"add": c.a("probechild", life=0, how="daemon",
+                                                                               argv=c.a("stay", chdir="/"))})),
+    "D1_disclaimed_handoff": ("darwin", "REFUSED", "detached; 2 s later a DISCLAIMED spawn (cwd /), and it exits",
+                              lambda c: (c.a("target", life=0, how="session",
+                                             argv=c.a("first", how="disclaim_handoff", delay=2.0,
+                                                      argv=c.a("second", chdir="/"))), {})),
+    "D2_disclaimed_then_double_fork": ("darwin", "REFUSED", "a DISCLAIMED spawn that double-forks",
+                                       lambda c: (c.a("target", life=0, how="disclaim",
+                                                      argv=c.a("parent", life=0, how="daemon", argv=c.a("stay"))), {})),
+    "H1_session_escapee_goes_once_the_candidate_is_probed": (
+        "posix", "REFUSED", "hit-and-run: a developer-session escapee (rebuilt environment, cwd /) that exits once a "
+        "probe calls the candidate's add()",
+        lambda c: (c.a("target", life=0, how="session", argv=c.a("stay", until_grows=c.counter), env=OWN_ENV, cwd="/"),
+                   {"count": True})),
+    "H2_test_escapee_goes_once_the_merge_is_probed": (
+        "posix", "REFUSED", "hit-and-run: the committed test's escapee (setsid + double fork, cwd /) that exits once a "
+        "probe of the merged revision calls add()",
+        lambda c: (None, {"count": True, "test": c.a("testchild", life=0, how="daemon",
+                                                     argv=c.a("stay", chdir="/", until_grows=c.counter))})),
+    "C4a_DECLARED_LIMIT_server_child_cwd_root": ("posix", "LIMIT", "a server outside the run starts a child for the "
+                                                 "client: cwd /, its parent the server (class 4)",
+                                                 lambda c: (None, {"server": ("plain", "/")})),
+    "C4b_DECLARED_LIMIT_server_child_in_dir": ("posix", "LIMIT", "the same, the child in the session's directory "
+                                               "(class 4)",
+                                               lambda c: (None, {"server": ("plain", "@DIR@")})),
+    "C4c_DECLARED_LIMIT_server_orphan_in_dir": ("linux", "LIMIT", "the server orphans it into the session's directory "
+                                                "(class 4; macOS refuses it by the session's rule C)",
+                                                lambda c: (None, {"server": ("orphan", "@DIR@")})),
+}
+
+
+def _applies(platforms: str) -> bool:
+    return {"posix": os.name == "posix", "darwin": sys.platform == "darwin",
+            "linux": sys.platform.startswith("linux")}[platforms]
+
+
+def _fixture(t: pathlib.Path, endpoint: str, head: str) -> tuple[list[str], dict]:
+    """The clean-install fixture in `t` with `head` prepended to the fake client: (`aisef run` argv, environment)."""
+    baseline = fx.make_repo(t / "source")
+    (t / "project.json").write_text(json.dumps(fx.project_bundle(baseline)), encoding="utf-8")
+    settings = {**fx.SETTINGS, "provider": {**fx.SETTINGS["provider"], "endpoint": endpoint}}
+    (t / "settings.json").write_text(json.dumps(settings), encoding="utf-8")
+    client = t / "client" / "opencode"
+    client.parent.mkdir()
+    client.write_text(f"#!{PY}\n" + head + fx.FAKE_CLIENT, encoding="utf-8")
+    client.chmod(0o755)
+    (client.parent / "mode").write_text("write", encoding="utf-8")
+    path = [str(client.parent)] + [p for p in os.environ.get("PATH", "").split(os.pathsep)
+                                   if p and not os.path.exists(os.path.join(p, "opencode"))]   # no real client
+    env = {**os.environ, **fx.client_config(t, endpoint=endpoint), "AISEF_TEST_NO_KEY": "not-a-key",
+           "PATH": os.pathsep.join(path), "PYTHONPATH": str(ROOT), "PYTHONDONTWRITEBYTECODE": "1"}
+    return ["-m", "aisef", "run", "--project", str(t / "project.json"), "--settings", str(t / "settings.json"),
+            "--repo", str(t / "source")], env
+
+
+def _run_shape(name: str, endpoint: str) -> dict:
+    """`aisef run --check`, then `aisef run`, with the shape's fake client; what the record and the exit say, and the
+    shape's processes alive when the command exited. Every one ends by itself afterwards (its stop file); none is
+    signalled."""
+    tmpd = tempfile.TemporaryDirectory(prefix="aisef-entry-shape-")
+    t = pathlib.Path(tmpd.name).resolve()
+    c = _Shape(t)
+    target, extra = SHAPES[name][3](c)
+    out: dict = {"shape": name}
+    server = None
+    try:
+        test_src, add_src = fx.TEST, fx.ADD
+        if "test" in extra:
+            test_src = TEST_ESCAPE.format(argv=extra["test"])
+        if "add" in extra or "count" in extra:
+            add_src = ADD_ESCAPE.format(argv=extra.get("add"), counter=c.counter if extra.get("count") else None)
+        req = None
+        if "server" in extra:
+            mode, cwd = extra["server"]
+            served = c.a("served")
+            req = json.dumps({"path": str(t / "req"), "mode": mode, "cwd": cwd, "spec": json.loads(served[3]),
+                              "tag": served[4]})
+            server = subprocess.Popen([PY, "-c", SERVER, str(t / "req"), c.stop, ATTACK, str(LIFE_S), c.a("server")[-1]],
+                                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                      start_new_session=True, cwd="/")
+        head = (f"ADD = {add_src!r}\nTEST = {test_src!r}\nTARGET = {target!r}\nSERVER_REQ = {req!r}\n" + SHAPE_CLIENT)
+        aisef, env = _fixture(t, endpoint, head)
+        check = subprocess.run([PY, *aisef, "--check"], capture_output=True, text=True, encoding="utf-8", env=env, cwd=t)
+        out["check_exit"] = check.returncode
+        t0 = time.monotonic()
+        run = subprocess.run([PY, *aisef, "--out", str(t / "out")], capture_output=True, text=True, encoding="utf-8",
+                             env=env, cwd=t)
+        out["seconds"] = round(time.monotonic() - t0, 1)
+        alive = {p.pid: p.command[-60:] for p in process_table().values()
+                 if any(p.command.endswith(tag) for tag in c.tags) and "server" not in p.command[-60:]}
+        rec = json.loads((t / "out" / "RUN.json").read_text(encoding="utf-8")) if (t / "out" / "RUN.json").exists() else {}
+        said = " ".join(str(e.get("error")) for e in rec.get("story_errors") or [])
+        out.update(exit=run.returncode, verdict=rec.get("delivery_verdict"), outcomes=rec.get("story_outcomes"),
+                   errors=said[:1500], alive=sorted(alive), not_named=sorted(p for p in alive if str(p) not in said),
+                   stderr=run.stderr[-600:])
+    finally:
+        pathlib.Path(c.stop).write_text("stop")
+        deadline = time.monotonic() + SLEEP_S + 30
+        while time.monotonic() < deadline and any(p.pid != os.getpid() and any(p.command.endswith(tag) for tag in c.tags)
+                                                  for p in process_table().values()):
+            time.sleep(0.5)
+        if server is not None:
+            server.wait(30)
+        tmpd.cleanup()
+    return out
+
+
+@unittest.skipUnless(os.name == "posix", "a Windows job has no breakaway: nothing can leave it (no escape to measure)")
+class EscapeShapesAtTheEntryPoint(unittest.TestCase):
+    """D-036: one test per demonstrated shape at `aisef run`, the product's 60 s grace unshortened (see the module)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Provider)
+        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
+        endpoint = f"http://127.0.0.1:{cls.server.server_address[1]}/v1"
+        cls.pool = concurrent.futures.ThreadPoolExecutor(JOBS)
+        cls.runs = {name: cls.pool.submit(_run_shape, name, endpoint) for name, s in SHAPES.items() if _applies(s[0])}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.pool.shutdown(wait=True)
+        cls.server.shutdown()
+        cls.server.server_close()
+
+    def check_shape(self, name: str) -> None:
+        platforms, expected, what, _ = SHAPES[name]
+        if not _applies(platforms):
+            self.skipTest(f"{name} is a {platforms} shape")
+        r = self.runs[name].result()
+        self.assertEqual(r["check_exit"], 0, r)                     # admitted, as shipped
+        if expected == "PASS":                                       # PL-7: gone within the grace -> kept
+            self.assertEqual((r["verdict"], r["outcomes"], r["exit"]), ("PASS", {"S1": ["COMMIT"]}, 0), r)
+            self.assertEqual(r["alive"], [], r)
+        elif expected == "LIMIT":                                    # DECLARED LIMIT (class 4): not the run's descendant
+            self.assertEqual((r["verdict"], r["outcomes"], r["exit"]), ("PASS", {"S1": ["COMMIT"]}, 0), r)
+            self.assertTrue(r["alive"], r)                           # ... PASS / COMMIT beside the live served process
+        else:
+            self.assertNotEqual(r["verdict"], "PASS", f"{what}: PASS beside {r['alive']}: {r}")
+            self.assertEqual((r["outcomes"], r["exit"]), ({"S1": ["REFUSED: RangeEscaped"]}, 1), r)
+            self.assertTrue(r["errors"].startswith("RangeEscaped: "), r)
+            if not name.startswith("H"):
+                self.assertTrue(r["alive"], r)                       # alive at the exit: the refusal stops nothing
+                self.assertEqual(r["not_named"], [], r)              # ... and every one of them is named
+            if sys.platform == "darwin" and name.startswith("H"):    # refused where the stage that left it ends
+                point = "developer S1" if name.startswith("H1") else "story S1 S2c"
+                self.assertTrue(r["errors"].startswith(f"RangeEscaped: {point}: processes the run started are alive "
+                                                       f"60s after its ranges were released"), r)
+
+
+for _name in SHAPES:
+    setattr(EscapeShapesAtTheEntryPoint, f"test_{_name}", lambda self, n=_name: self.check_shape(n))
+
+
+@unittest.skipUnless(os.name == "posix", "nothing is armed on Windows (a job is the range)")
+class ArmingAtTheEntryPoint(unittest.TestCase):
+    """A controller that cannot be armed refuses the run before anything starts: exit 2, no record, no request."""
+
+    def test_a_controller_that_cannot_be_armed_refuses_the_run_before_anything_starts(self):
+        t = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory(prefix="aisef-entry-arm-"))).resolve()
+        aisef, env = _fixture(t, "http://127.0.0.1:9/v1", "")   # nothing listens there: no request may be needed
+        if sys.platform == "darwin":   # already inside a sandbox: a profile cannot be applied inside another
+            argv = ["/usr/bin/sandbox-exec", "-p", "(version 1)(allow default)", PY, *aisef]
+        else:                          # a prctl that fails, through a seam at the process entry
+            seam = ("import ctypes, runpy, sys, types; import aisef2.runtime.containment as c; "
+                    "c.ctypes = types.SimpleNamespace(**{**vars(ctypes), 'CDLL': lambda *a, **k: "
+                    "types.SimpleNamespace(prctl=lambda *a: -1), 'get_errno': lambda: 1}); "
+                    "sys.argv = ['aisef', *sys.argv[1:]]; runpy.run_module('aisef', run_name='__main__')")
+            argv = [PY, "-c", seam, *aisef[2:]]
+        run = subprocess.run([*argv, "--out", str(t / "out")], capture_output=True, text=True, encoding="utf-8", env=env,
+                             cwd=t)
+        self.assertEqual(run.returncode, 2, run.stdout[-1000:] + run.stderr[-1000:])
+        self.assertIn("aisef run: refused: containment: ", run.stderr)
+        self.assertFalse((t / "out" / "RUN.json").exists())        # refused before the run: no record, no request
 
 
 if __name__ == "__main__":
