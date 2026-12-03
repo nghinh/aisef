@@ -1,0 +1,256 @@
+"""`aisef grade`: grade a candidate that already exists against an approved bundle (B5, first executable slice).
+
+    aisef grade --project BUNDLE --repo REPO --head REF --out DIR
+
+The contract is docs/v2.3/drafts/B5-GRADE-CONTRACT.md. The candidate is the diff `bundle baseline .. REF` of REPO. It
+goes through the kernel's one story path (`story_runner.run_story`) with `StoryInputs.candidate` given: admission at
+the baseline, the two-party proof at the candidate, engineering quality, the scanner, the merge into this directory's
+own clone and the post-merge proof. No developer and no reviewer exist here: no provider request is made, no client is
+started, and the journal holds no `provider/request`. REPO is cloned and never written.
+
+    <out>/repo          the clone: main at the baseline, then the merge of a candidate that passed
+    <out>/run           the kernel's RunScope: journals/aisef-grade.jsonl (format 3), lease, sentinel
+    <out>/work          the kernel's worktrees (each released by the story that owns it)
+    <out>/test-python   the interpreter the candidate's tests run with (a venv of its own; the probes never use it)
+    <out>/probe-observations   what a probe saw of a proof that was not SATISFIED (app/diagnostics; for the operator)
+    <out>/GRADE.json    the record — written in a `finally`, atomically; a directory without it is not a result
+
+There is no RUN.json, RUN.started.json or EVIDENCE.json: a grade directory is not a run directory, and what reads one
+(`aisef run --verify`, `--parent`, `aisef bundle continue`) finds no run record in it.
+
+What the record states, because it is true of this slice: `review.ran` false; `authenticity` — consistent with the
+journal, not authenticated (nothing is signed, there is no anchor); `confinement` — none: the candidate's tests and
+the code the probes exercise ran under the privileges of whoever ran the command.
+
+Exit status: 0 the verdict is PASS; 1 FAIL (the failing obligation under `failing`); 2 refused, or any error — an
+unexpected exception is never a verdict, and the record it leaves is never PASS."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import pathlib
+import platform
+import re
+import shutil
+import sys
+import time
+
+from aisef2.app import adapters as ad
+from aisef2.app import bundle, diagnostics, tripwire
+from aisef2.app import run as R
+from aisef2.app.bundle import Project
+from aisef2.arch.enums import Enforcement, Owner
+from aisef2.invariants import registry as invariants
+from aisef2.orchestrate import story_runner as sr
+from aisef2.orchestrate.quality import TestsPolicy
+from aisef2.orchestrate.workspace import GitMerger, GitWorkspace, git
+from aisef2.probe import catalog
+from aisef2.probe.calibration import executing
+from aisef2.probe.protocol import FULL_SHA, ExecutionEnv
+from aisef2.product.contract import plain
+from aisef2.quality import test_execution as te
+from aisef2.runtime.capability import opaque, verified
+from aisef2.runtime.run_scope import RunScope
+from aisef2.runtime.runspec import resolve
+
+FORMAT = "aisef-v2-grade-record/1"
+RECORD = "GRADE.json"
+RUN_ID = "aisef-grade"
+#: fixed in this slice: a grade has no settings document (the probes' and the tools' deadlines, in seconds)
+TIMEOUTS_S = {"probe": 60.0, "tool": 120.0}
+REVIEW = {"ran": False, "statement": "no review ran: grade mode has no reviewer and sends no provider request"}
+AUTHENTICITY = ("consistent, not authenticated: the verdict is re-derived from this directory's journal, nothing is "
+                "signed and there is no evidence anchor — whoever can write this directory can rewrite both")
+CONFINEMENT = ("none: the candidate's tests and the code the probes exercise ran unconfined, under the privileges of "
+               "the user who ran `aisef grade`")
+VERIFY = "not supported: `aisef run --verify` refuses a grade directory in this release"
+
+
+def _candidate(repo: pathlib.Path, head: str) -> str:
+    """The full SHA `head` names in the clone: a branch of the source (origin/<head>), a tag, or a commit SHA."""
+    names = [f"refs/remotes/origin/{head}", f"refs/tags/{head}"] + ([head] if re.fullmatch(r"[0-9a-f]{7,40}", head) else [])
+    for name in names:
+        p = git(repo, "rev-parse", "--verify", "--quiet", f"{name}^{{commit}}")
+        if p.returncode == 0 and FULL_SHA.fullmatch(p.stdout.strip()):
+            return p.stdout.strip()
+    raise R.RunRefused(f"--head {head!r} names no branch, tag or commit of the repository (a commit must be reachable "
+                       "from a branch or a tag: the candidate is graded in a clone)")
+
+
+def _diff_paths(project: Project, repo: pathlib.Path, candidate: str) -> list[str]:
+    """The paths the candidate's own change touches — refused unless it is a change (not empty), it is the baseline's
+    descendant, and every path lies under the bundle's product roots (contract §3, rules 10–12)."""
+    base = project.plan.baseline
+    if git(repo, "merge-base", "--is-ancestor", base, candidate).returncode != 0:
+        raise R.RunRefused(f"the plan's baseline {base[:12]} is not an ancestor of the candidate {candidate[:12]}: the "
+                           "diff would not be the candidate's own change")
+    p = git(repo, "diff", "--name-only", "--no-renames", "-z", base, candidate)
+    if p.returncode != 0:
+        raise R.RunRefused(f"the candidate's diff could not be read (git diff exited {p.returncode})")
+    paths = sorted(x for x in p.stdout.split("\0") if x)
+    if not paths:
+        raise R.RunRefused(f"the candidate {candidate[:12]} does not differ from the baseline {base[:12]}: there is no "
+                           "diff to grade")
+    outside = [x for x in paths if x.split("/")[0] not in project.product_roots]
+    if outside:
+        raise R.RunRefused(f"the candidate changes {len(outside)} path(s) outside the bundle's product roots "
+                           f"{sorted(project.product_roots)}: {outside[:10]}")
+    return paths
+
+
+def _runspec(project: Project, candidate: str, python: str, scanner):
+    """The grade's RunSpec: `run.runspec_of` without a model — no developer, no reviewer capability — and with the
+    candidate and the mode among the settings its hash binds; the revision is the baseline."""
+    scan = (verified("scanner", pathlib.Path(scanner.exe), Enforcement.PARTIAL, tool="ruff") if scanner.name == "ruff"
+            else opaque("scanner", Enforcement.PARTIAL, tool="none"))
+    caps = [verified("kernel", R.kernel_digest().encode(), Enforcement.FULL),
+            verified("python", pathlib.Path(sys.executable), Enforcement.PARTIAL, version=platform.python_version()),
+            verified("test-python", pathlib.Path(python), Enforcement.PARTIAL),
+            verified("git", pathlib.Path(shutil.which("git")), Enforcement.PARTIAL),
+            *[verified(e.probe_id, executing(e.factory).encode(), Enforcement.PARTIAL) for e in catalog.CATALOG if e.active],
+            scan]
+    layers = {"mode": {"value": "grade", "layer": "grade"}, "candidate": {"value": candidate, "layer": "grade"},
+              "timeouts_s": {"value": TIMEOUTS_S, "layer": "grade"},
+              "workload": {"value": project.name, "layer": "bundle"},
+              "bundle_digest": {"value": project.digest, "layer": "bundle"},
+              "plan_hash": {"value": project.plan.plan_hash, "layer": "plan"},
+              "requirements_sha256": {"value": project.requirements_sha256, "layer": "bundle"}}
+    return resolve(caps, layers, project.plan.baseline)
+
+
+def _write_record(out: pathlib.Path, rec: dict) -> None:
+    """The record, whole or not at all: written beside its name, then renamed onto it."""
+    partial = out / (RECORD + ".partial")
+    partial.write_text(json.dumps(rec, indent=1, sort_keys=True, default=str) + "\n", encoding="utf-8")
+    os.replace(partial, out / RECORD)
+
+
+def grade(project: Project, source: pathlib.Path, head: str, out: pathlib.Path, *, clock=time.time) -> dict:
+    """Grade `head` of the repository `source` against `project`; the record (also <out>/GRADE.json, whatever happens
+    once <out> exists). Raises `run.RunRefused` for an input that does not hold."""
+    out, source = pathlib.Path(out).absolute(), pathlib.Path(source).absolute()
+    stories = project.order()
+    if len(stories) != 1:
+        raise R.RunRefused(f"the plan holds {len(stories)} stories: this release grades a bundle of exactly one story")
+    if not project.stories[stories[0]]["tests"]:
+        raise R.RunRefused(f"story {stories[0]} names no tests: the kernel judges a candidate's tests (RFC §15), and "
+                           "there are none to judge")
+    if out.exists():
+        raise R.RunRefused(f"{out} exists: a grade directory is never reused or overwritten")
+    R.check_git()
+    out.mkdir(parents=True)
+    rec: dict = {"format": FORMAT, "mode": "grade", "project": project.name, "bundle_digest": project.digest,
+                 "plan_hash": project.plan.plan_hash, "baseline": project.plan.baseline, "head": head, "candidate": None,
+                 "started": clock(), "stage": "invariants", "kernel_digest": R.kernel_digest(),
+                 "platform": {"system": platform.system().lower(), "python": platform.python_version()},
+                 "review": REVIEW, "authenticity": AUTHENTICITY, "confinement": CONFINEMENT, "verify": VERIFY}
+    run = sink = None
+    results: dict = {}
+    failure: BaseException | None = None
+    try:
+        armed = invariants.arm_runtime()    # as a run: the kernel's invariants, armed in this process, or nothing begins
+        rec["invariants"] = {"armed": sorted(i.value for i in armed.invariants), "registry_digest": armed.registry_digest,
+                             "code_mechanism_digest": armed.code_mechanism_digest,
+                             "statement": invariants.RUNTIME_STATEMENT}
+        rec["stage"] = "repository"
+        repo = out / "repo"
+        cloned = git(out, "clone", "--quiet", "--no-hardlinks", str(source.resolve()), str(repo))
+        if cloned.returncode != 0:
+            raise R.RunRefused(f"the project repository could not be cloned: {cloned.stderr.strip()[:200]}")
+        R.check_repository(project, repo, clone=False)
+        if git(repo, "checkout", "-q", "-B", "main", project.plan.baseline).returncode != 0:
+            raise R.RunRefused("the baseline could not be checked out as main")
+        rec["stage"] = "stimulus tripwire"
+        rec["stimulus_tripwire"] = tripwire.scan_repo(repo, project, tripwire.needles_of(project))
+        if rec["stimulus_tripwire"]["hits"]:
+            raise R.RunRefused(tripwire.refusal(rec["stimulus_tripwire"]["hits"], "the repository tree at the baseline"))
+        rec["stage"] = "admission"
+        rec["admission"] = R.admit(project, R.calibrations())
+        if not rec["admission"]["admitted"]:
+            raise R.RunRefused(f"the plan is not admitted (RFC §12): {rec['admission']['failed']}")
+        rec["stage"] = "candidate"
+        candidate = rec["candidate"] = _candidate(repo, head)
+        rec["diff"] = {"files": _diff_paths(project, repo, candidate)}
+        rec["stage"] = "test interpreter"
+        python = R.probe_interpreter(out / "test-python")
+        scanner = ad.scanner()
+        spec = _runspec(project, candidate, python, scanner)
+        rec.update(runspec_hash=spec.runspec_hash, aggregate_min_grade=spec.aggregate_min_grade.value, scanner=scanner.name)
+        rec["stage"] = "run"
+        run = RunScope(out / "run", RUN_ID, spec=lambda: spec, clock=clock)
+        run.begin()
+        work = out / "work"
+        (work / "ws").mkdir(parents=True)
+        (work / "merge").mkdir()
+        sink = diagnostics.Sink(out)
+        story = stories[0]
+        tests = te.DeveloperTests(story, tuple(project.stories[story]["tests"]))
+        inputs = sr.StoryInputs(project.specs, R.probe_factories(sink, R.story_where(run, project, story)),
+                                ExecutionEnv(sys.executable, TIMEOUTS_S["probe"], Enforcement.PARTIAL), tests, tests,
+                                te.Dependencies(frozenset(), frozenset(project.product_roots)), te.UNITTEST,
+                                test_interpreter=python, candidate=candidate)
+        # no developer, no reviewer (the given candidate reaches neither); no retry count for any owner: the candidate
+        # is fixed, so a failure is the story's rollback
+        adapters = sr.Adapters(None, None, scanner, GitMerger(repo, "main", work / "merge"), GitWorkspace(repo, work / "ws"))
+        policy = sr.Policy({o: None for o in Owner}, TestsPolicy(True), tool_timeout_s=TIMEOUTS_S["tool"])
+        results[story] = [a.outcome for a in sr.run_story(run, project.plan, story, inputs, adapters, policy).attempts]
+        rec["stage"] = "finished"
+    except BaseException as e:      # recorded by the `finally` below as it propagates
+        failure = e
+        raise
+    finally:
+        closed = None
+        try:
+            closed = R._close_run(run)
+        finally:    # the record is written even when closing the run raises; that exception then propagates
+            rec["journal"] = R._journal_info(run, closed if closed is not None or run is None
+                                             else f"closing failed in state {run._state}")
+            events = [{"seq": e.seq, "type": e.type, "data": plain(e.data)} for e in run.events] if run is not None else []
+            requests = sum(1 for e in events if e["type"] == "provider/request")
+            verdict, blocked, committed = R.delivery(project, events, results, None, [])
+            if requests:    # cannot happen on this path; if it ever does, it is not a grade and never a PASS
+                blocked.append(f"the journal holds {requests} provider request(s): not a grade")
+            if run is not None and closed != "SHUTDOWN":
+                blocked.append(f"the run did not end in a normal shutdown: {rec['journal']['closed']}")
+            # never PASS when the run raised, when it did not end in a normal shutdown (closing raised: `closed` is still
+            # None; or the shutdown was refused and the run interrupted), or on a provider request
+            if verdict == "PASS" and (failure is not None or closed != "SHUTDOWN" or requests):
+                verdict = "FAIL"
+            final = git(out / "repo", "rev-parse", "main").stdout.strip() if (out / "repo").exists() else None
+            rec.update(finished=clock(), story_outcomes=results, final_main=final or None, delivery_verdict=verdict,
+                       delivery_blocked_by=blocked, provider_requests=requests,
+                       failing=[{"check": e["data"]["check"], "detail": e["data"]["detail"]} for e in events
+                                if e["type"] == "gate/check" and not e["data"]["passed"]],
+                       plan_quality_verdict="NOT_CLAIMED", generalization_claim="NONE",
+                       productproof=R.productproof(project, events, committed) if events else None,
+                       failure=None if failure is None else {"type": type(failure).__name__, "detail": str(failure)[:2000],
+                                                             "stage": rec.get("stage")})
+            if sink is not None:    # the operator's probe observations; its `authority` text speaks of a run's --verify
+                rec["diagnostics"] = {k: v for k, v in sink.report().items() if k != "authority"}
+            _write_record(out, rec)
+    return rec
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="aisef grade", description="Grade a candidate that already exists (the diff bundle "
+                                "baseline .. REF) against an approved bundle: no developer, no reviewer, no provider.")
+    p.add_argument("--project", required=True, type=pathlib.Path, help="the approved project bundle (aisef-v2-project/1)")
+    p.add_argument("--repo", required=True, type=pathlib.Path, help="the project's git repository (cloned; never written)")
+    p.add_argument("--head", required=True, metavar="REF", help="the candidate: a branch, a tag or a commit SHA of REPO")
+    p.add_argument("--out", required=True, type=pathlib.Path, help="the grade directory (a new one; it stays as the record)")
+    a = p.parse_args(argv)
+    try:
+        rec = grade(bundle.read(a.project), a.repo, a.head, a.out)
+    except (bundle.BundleError, R.RunRefused) as e:
+        print(f"aisef grade: refused: {e}", file=sys.stderr)
+        return 2
+    except Exception as e:  # noqa: BLE001 — fail closed: an error is exit 2, never a verdict
+        print(f"aisef grade: error: {type(e).__name__}: {e}"[:2000], file=sys.stderr)
+        return 2
+    print(json.dumps({k: rec.get(k) for k in ("project", "mode", "baseline", "candidate", "delivery_verdict",
+                                              "delivery_blocked_by", "failing", "story_outcomes", "provider_requests",
+                                              "review", "authenticity", "confinement")}
+                     | {"record": str(a.out / RECORD)}, indent=1, sort_keys=True, default=str))
+    return 0 if rec["delivery_verdict"] == "PASS" else 1

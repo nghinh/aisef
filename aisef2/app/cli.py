@@ -97,6 +97,10 @@ def run(argv: list[str]) -> int:
             else:
                 raise refused from None
         if a.verify:
+            if os.path.lexists(a.out / "GRADE.json"):   # B5 slice (docs/v2.3/drafts/B5-GRADE-CONTRACT.md §8): fail closed
+                raise R.RunRefused(f"{a.out} holds a grade record (GRADE.json, written by `aisef grade`), not a run: "
+                                   "`aisef run --verify` does not support grade output in this release; nothing was "
+                                   "verified")
             v = verify(project, a.out, **({"expect_anchor": a.expect_anchor} if a.expect_anchor is not None else {}))
             if release is not None:
                 v.setdefault("notes", []).append(f"the bundle is of release {release}: compiled for identity under its "
