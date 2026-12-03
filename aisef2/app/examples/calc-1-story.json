@@ -1,6 +1,6 @@
 {
  "example": "calc-1-story",
- "readme": "One story, one python_callable contract. Steps: git init the repo/ directory and commit it; `aisef bundle seal authoring.json --repo repo --out bundle.json`; read `aisef bundle explain bundle.json`; `aisef bundle approve bundle.json --contract BC-ADD --approver human:<you> --out approved.json`; `aisef bundle lint approved.json` (READY); `aisef run --check --project approved.json --settings S --repo repo`.",
+ "readme": "One story, one python_callable contract. Steps: git init the repo/ directory and commit it; `aisef bundle seal authoring.json --repo repo --out bundle.json`; read `aisef bundle explain bundle.json`; `aisef bundle approve bundle.json --contract BC-ADD --approver human:<you> --out approved.json`; `aisef bundle approve-scope approved.json --approver human:<you> --out scoped.json` (its product roots, story tests and plan, as `explain` showed them); `aisef bundle lint scoped.json` (READY); `aisef run --check --project scoped.json --settings S --repo repo`.",
  "authoring": {
   "format": "aisef-v2-authoring/1",
   "name": "calc",

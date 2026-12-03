@@ -22,7 +22,7 @@ from typing import Any, Mapping
 
 MIN_NEEDLE = 16
 MAX_FILE_BYTES = 2 * 1024 * 1024    # a serve-surface scan reads text the size of source files, not media
-BUNDLE_MARKERS = ("aisef-v2-project/1", "aisef-v2-authoring/1")
+BUNDLE_MARKERS = ("aisef-v2-project/1", "aisef-v2-project/2", "aisef-v2-authoring/1")
 STATEMENT = ("a mechanical serve-surface tripwire, not confinement: the repository tree at the baseline and every "
              "prompt were scanned for the sealed stimulus/observable content before serving; the run directory "
              "(journal, probe scratch, the clone) remains host-reachable from an unconfined session (V21-02 open). "

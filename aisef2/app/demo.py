@@ -99,8 +99,8 @@ def loopback():
 
 
 def build(work: pathlib.Path):
-    """Init the packaged example, make its repo a git repository, seal the authoring and approve every
-    contract — the real `aisef bundle` path — and return (loaded project, source repo path)."""
+    """Init the packaged example, make its repo a git repository, seal the authoring, approve every contract and
+    then its scope — the real `aisef bundle` path — and return (loaded project, source repo path)."""
     proj = work / "project"
     bundle_cli.init(EXAMPLE, proj)
     repo = proj / "repo"
@@ -111,6 +111,7 @@ def build(work: pathlib.Path):
     sealed, report = bundle_cli.seal(authoring, repo=repo)
     for row in report["to_approve"]:
         sealed = bundle_cli.approve(sealed, row["contract"], APPROVER, APPROVED_AT)
+    sealed = bundle_cli.approve_scope(sealed, APPROVER, APPROVED_AT)     # its scope too, by the same named demo owner
     return bundle.load(sealed), repo
 
 

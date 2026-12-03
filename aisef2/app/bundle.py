@@ -1,6 +1,6 @@
 """The project bundle: everything a run proves a project against, as one JSON document (`FORMAT`).
 
-    {"format": "aisef-v2-project/1", "name": ..., "description": ...,
+    {"format": "aisef-v2-project/2", "name": ..., "description": ...,
      "requirements_document": {"path": "docs/requirements.md", "sha256": ...},
      "product_roots": ["pkg", "tests"],
      "requirements": [Requirement content, with its requirement_hash],
@@ -8,13 +8,23 @@
      "approvals": [ContractApproval content],
      "plan": {Plan content, with its plan_hash; obligations with their roles and expected parents},
      "facts": {criterion_id: {"requirement", "section", "clause", "clause_text", "subject"}},
-     "stories": {story_id: {"depends_on": [story_id, ...], "tests": [path, ...]}}}
+     "stories": {story_id: {"depends_on": [story_id, ...], "tests": [path, ...]}},
+     "scope_approval": null | {"scope_hash": ..., "approver": "human:<name>", "approved_at": ...}}
 
 Loading re-checks every seal (a requirement, contract or plan whose hash does not bind its content is refused by the
 kernel's own constructors), requires a human approval binding each contract to each requirement it cites, compiles
 every contract with THIS release's probe catalog, and refuses a plan that names a spec no approved contract compiles
 to. `facts` are public by construction — what the developer may be told; a probe's stimulus, observable or
 expectation is never among them (`load` refuses a fact field outside FACT_FIELDS).
+
+The scope (lane A, Gate 1 resumption 2026-12-03): what a contract approval does not bind — product_roots, each story's
+tests and depends_on, the plan, the facts, the requirements document, name and description — is bound by the one
+ScopeApproval a named human gives (`aisef bundle approve-scope`): `scope_hash` is the sha256 of the bundle's canonical
+JSON without UNSCOPED (its contract approvals, which come later, and the scope approval itself), so a key added to the
+format is bound unless it is listed there. `load` refuses a bundle no scope approval binds, last, after every other
+check (`ScopeUnapproved`). A bundle of FORMAT_1 (2.0-2.2) carries none: it loads only for IDENTITY (`probes` given,
+CR-8 `--verify`), never to be run, graded or continued. The approval is a name attestation, as a ContractApproval is:
+nothing is signed.
 """
 
 from __future__ import annotations
@@ -34,17 +44,55 @@ from aisef2.product.compiler import ProbeRef, compile_spec
 from aisef2.product.contract import BehaviorContract, plain
 from aisef2.product.spec import ProductProofSpec
 
-FORMAT = "aisef-v2-project/1"
+FORMAT = "aisef-v2-project/2"
+#: 2.0-2.2: no scope approval — read for IDENTITY only (`probes` given: CR-8, `aisef run --verify`) and as `migrate`'s input
+FORMAT_1 = "aisef-v2-project/1"
 FACT_FIELDS = ("requirement", "section", "clause", "clause_text", "subject")
-KEYS = ("format", "name", "description", "requirements_document", "product_roots", "requirements", "contracts",
-        "approvals", "plan", "facts", "stories")
+KEYS_1 = ("format", "name", "description", "requirements_document", "product_roots", "requirements", "contracts",
+          "approvals", "plan", "facts", "stories")
+KEYS = (*KEYS_1, "scope_approval")
+#: what scope_hash leaves out: the contract approvals (given after the scope, they never change it) and the scope approval
+UNSCOPED = ("approvals", "scope_approval")
+HUMAN = "human:"                # aisef2.product.approval.HUMAN_PREFIX, as a literal (authority_limits.REACHES lists no more)
+PLACEHOLDER = "human:NAME"      # the approver a printed command carries for its reader to replace: no one
 
 
 class BundleError(ValueError):
     """The bundle is not a project this release can run: refused, never repaired."""
 
 
+class ScopeUnapproved(BundleError):
+    """Every other check of a FORMAT bundle holds, and no human's scope approval binds its scope: raised last."""
+
+
 _HEX64 = re.compile(r"[0-9a-f]{64}")
+
+
+@dataclass(frozen=True, slots=True)
+class ScopeApproval:
+    """A human's approval of a bundle's scope: it binds `scope_hash`, as a ContractApproval binds a requirement's and a
+    contract's hashes — a name attestation, nothing signed."""
+    scope_hash: str
+    approver: str
+    approved_at: float
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.scope_hash, str) or not _HEX64.fullmatch(self.scope_hash):
+            raise BundleError("$.scope_approval.scope_hash: 64 lowercase hex characters")
+        if not isinstance(self.approver, str) or not self.approver.startswith(HUMAN) \
+                or not self.approver[len(HUMAN):].strip() or self.approver == PLACEHOLDER:
+            raise BundleError(f"$.scope_approval.approver: scope approval belongs to a human identity ({HUMAN}<name>, "
+                              f"the placeholder {PLACEHOLDER} excepted), not {self.approver!r}")
+        if isinstance(self.approved_at, bool) or not isinstance(self.approved_at, (int, float)) \
+                or not float("-inf") < self.approved_at < float("inf"):
+            raise BundleError("$.scope_approval.approved_at: a finite timestamp")
+
+
+def scope_hash(data: Mapping) -> str:
+    """The sha256 of the bundle's canonical JSON without UNSCOPED: what a ScopeApproval binds. Over the parsed value,
+    as `load` reads it (layout, key order and escapes are not part of it), with nothing normalized: another order,
+    spelling or duplicate is another scope."""
+    return hashlib.sha256(_canonical({k: v for k, v in data.items() if k not in UNSCOPED})).hexdigest()
 
 
 def _strings(v, where: str, *, empty: bool = True) -> list[str]:
@@ -120,6 +168,7 @@ class Project:
     facts: dict[str, dict]                      # criterion -> its public facts
     stories: dict[str, dict]                    # story -> {"depends_on": [...], "tests": [...]}
     digest: str                                 # sha256 of the bundle's canonical JSON
+    scope_approval: ScopeApproval | None = None     # FORMAT: the human approval binding the scope; None: FORMAT_1, identity
 
     def order(self) -> list[str]:
         """The plan's stories in dependency order (ties by name); a cycle is refused."""
@@ -150,24 +199,29 @@ def _plan(d: Mapping) -> Plan:
 
 def dump(*, name: str, description: str, requirements_path: str, requirements_sha256: str, product_roots,
          requirements, contracts, approvals, plan: Plan, facts: Mapping, stories: Mapping) -> dict:
-    """A bundle from kernel objects (the inverse of `load`)."""
+    """A bundle from kernel objects (the inverse of `load`), its scope unapproved: dump never approves."""
     return {"format": FORMAT, "name": name, "description": description,
             "requirements_document": {"path": requirements_path, "sha256": requirements_sha256},
             "product_roots": sorted(product_roots), "requirements": [plain(r) for r in requirements],
             "contracts": [c.to_json() for c in contracts], "approvals": [plain(a) for a in approvals],
             "plan": plain(plan), "facts": {k: dict(v) for k, v in facts.items()},
-            "stories": {k: {"depends_on": list(v["depends_on"]), "tests": list(v["tests"])} for k, v in stories.items()}}
+            "stories": {k: {"depends_on": list(v["depends_on"]), "tests": list(v["tests"])} for k, v in stories.items()},
+            "scope_approval": None}
 
 
 def load(data: Mapping, *, probes: Mapping | None = None) -> Project:
     """The project a bundle describes, every seal re-checked and every spec compiled under this release's probes. `probes`
     overrides them with a historical release's identities (CR-8, bundle_cli.load_for_release) to verify a bundle an
     earlier release ran for IDENTITY — the Project.digest is the bundle's own bytes, so it is reproduced; this re-binds
-    nothing, in contrast to `migrate`. Default (None): this release's active catalog, the only path admission uses."""
-    if not isinstance(data, Mapping) or data.get("format") != FORMAT:
+    nothing, in contrast to `migrate`. Default (None): this release's active catalog, the only path admission uses.
+    A FORMAT_1 bundle loads only with `probes` (identity: its Project has no scope_approval); a FORMAT bundle loads,
+    `probes` or not, only when a human's ScopeApproval binds its scope_hash — checked last (ScopeUnapproved)."""
+    fmt = data.get("format") if isinstance(data, Mapping) else None
+    if fmt not in (FORMAT, FORMAT_1):
         raise BundleError(f"not a project bundle of format {FORMAT}")
-    if sorted(data) != sorted(KEYS):
-        raise BundleError(f"a bundle holds exactly {sorted(KEYS)}; it holds {sorted(data)}")
+    keys = KEYS if fmt == FORMAT else KEYS_1
+    if sorted(data) != sorted(keys):
+        raise BundleError(f"a bundle holds exactly {sorted(keys)}; it holds {sorted(data)}")
     shape_problems(data)
     problems: list[str] = []    # ROADMAP-2.2 G7: every object is loaded and every contract compiled; one raise, all of it
     requirements: dict[str, Requirement] = {}
@@ -218,12 +272,36 @@ def load(data: Mapping, *, probes: Mapping | None = None) -> Project:
     stories = {k: {"depends_on": list(v["depends_on"]), "tests": list(v["tests"])} for k, v in data["stories"].items()}
     if set(stories) != {o.story_id for o in plan.obligations}:
         raise BundleError("stories are exactly the plan's stories")
+    approval = None
+    if fmt == FORMAT and data["scope_approval"] is not None:
+        sa = data["scope_approval"]
+        if not isinstance(sa, Mapping) or sorted(sa) != ["approved_at", "approver", "scope_hash"]:
+            raise BundleError("$.scope_approval: null, or an object of exactly scope_hash, approver and approved_at")
+        approval = ScopeApproval(**sa)
+    try:
+        digest, bound = hashlib.sha256(_canonical(dict(data))).hexdigest(), scope_hash(data)
+    except UnicodeEncodeError as e:     # a lone surrogate (a "\ud800" escape) has no UTF-8 form: nothing can bind it
+        raise BundleError(f"the bundle holds text with no UTF-8 form ({e.reason})") from None
     doc = data["requirements_document"]
     roots = tuple(data["product_roots"])     # shape_problems checked them: a non-empty list of top-level names
     project = Project(str(data["name"]), str(data["description"]), str(doc["path"]), str(doc["sha256"]), roots,
-                      requirements, contracts, approvals, specs, plan, facts, stories,
-                      hashlib.sha256(_canonical(dict(data))).hexdigest())
+                      requirements, contracts, approvals, specs, plan, facts, stories, digest, approval)
     project.order()     # a cycle is refused at load
+    if fmt == FORMAT_1:
+        if probes is None:
+            raise BundleError(f"a bundle of format {FORMAT_1} carries no human approval of its scope: it is read only to "
+                              "verify a run of the release that ran it (`aisef run --verify`); to run, grade or continue "
+                              "it, `aisef bundle migrate` it, then approve its contracts and its scope (`aisef bundle "
+                              "approve-scope`)")
+    elif approval is None:
+        raise ScopeUnapproved(f"the bundle's scope is not approved: no human approval binds its scope_hash {bound} "
+                              "(product_roots, each story's tests and depends_on, the plan, the facts, the requirements "
+                              "document, name and description) — `aisef bundle approve-scope BUNDLE --approver "
+                              "human:<you> --out APPROVED`, by the human who read it")
+    elif approval.scope_hash != bound:
+        raise ScopeUnapproved(f"the scope approval by {approval.approver} binds scope_hash {approval.scope_hash[:12]}, not "
+                              f"this bundle's {bound[:12]}: its scope changed after it was approved — approve it as it is "
+                              "now (`aisef bundle approve-scope`), or use the bundle that was approved")
     return project
 
 
