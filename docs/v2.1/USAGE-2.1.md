@@ -346,13 +346,25 @@ kill ngẫu nhiên (`test_v21_continue_integrity`):
   hậu duệ **tự tách nhóm** (`setsid`, `setpgid`) **không** bị kiểm soát: nó sống quá run bị giết (đã đo), và sống quá cả
   một run bình thường. Trong một run bình thường, việc **phát hiện** nó tùy nền tảng: khi tiến trình cha (một thành viên
   của range) còn sống lúc release, mọi nền POSIX đều phát hiện nó là "escaped" (tests/v2/p4/test_process_range); khi nó
-  đã mồ côi, Linux vẫn phát hiện (anchor là child subreaper), còn macOS chỉ phát hiện với phiên model (developer,
-  reviewer), bằng một lần quét sau khi range của phiên được giải phóng (`aisef2/runtime/orphan_scan.py`: token của
-  phiên trong môi trường của nó, hoặc thư mục làm việc trong thư mục của phiên). Trên macOS **không** được phát hiện:
-  tiến trình vừa tự dựng môi trường vừa đổi thư mục, tiến trình do một tiến trình cha có sẵn ngoài phiên khởi động
-  (tmux, launchd, `at`), và tiến trình mồ côi từ range của probe, test của developer hay tool (tests/v2/p4/test_orphan_scan,
-  các test DECLARED_LIMIT). Story có tiến trình bị phát hiện còn sống thì bị từ chối (`REFUSED: RangeEscaped`); tiến
-  trình đó vẫn sống. Không có cách ly OS thì AISEF không tuyên bố kiểm soát nó.
+  đã mồ côi và còn sống lúc release, Linux vẫn phát hiện (anchor là child subreaper), còn macOS chỉ phát hiện với phiên
+  model (developer, reviewer), bằng cách quét máy sau khi range của phiên được giải phóng và quét lại sau mỗi lần kiểm
+  lại trong thời gian ân hạn (`aisef2/runtime/orphan_scan.py`: token của phiên trong môi trường của nó như `ps -E` hiển
+  thị; hoặc cha là 1, sinh ra trong lúc phiên chạy và thư mục làm việc nằm trong thư mục của phiên; hoặc là con của
+  một tiến trình đã tìm thấy). **Không** được phát hiện (mỗi trường hợp được ghim bằng một test DECLARED_LIMIT trong
+  tests/v2/p4/test_orphan_scan): trên macOS — tiến trình không có cả token lẫn thư mục (vừa tự dựng môi trường vừa đổi
+  thư mục; binary hệ thống, vốn bị `ps -E` giấu môi trường, khởi động ở thư mục khác; tiến trình ghi đè dòng lệnh và
+  chuỗi môi trường của chính nó, như `setproctitle`, rồi đổi thư mục; mọi tiến trình con tự dựng môi trường của một
+  phiên không có thư mục), tiến trình nằm trong thư mục nhưng có tiến trình cha còn sống mà chính cha không bị phát
+  hiện (quy tắc thư mục đòi cha là 1), và mọi tiến trình mồ côi từ range của probe, test của developer, tool hay lệnh
+  OCR (review, version); trên Linux — một tiến trình đã bị nêu tên lúc release mà khởi động một tiến trình kế nhiệm rồi
+  thoát trong thời gian ân hạn (lần kiểm lại chỉ theo dõi các pid đã nêu; macOS quét lại máy nên tìm ra tiến trình kế
+  nhiệm đó); trên mọi nền POSIX — tiến trình do một tiến trình cha có sẵn ngoài phiên khởi động hộ (tmux, launchd,
+  `at`, một server đang chạy). Story có tiến trình bị phát hiện còn sống thì bị từ chối (`REFUSED: RangeEscaped`);
+  tiến trình đó vẫn sống. Ở chiều ngược lại, trên macOS quy tắc thư mục nêu tên **mọi** tiến trình mồ côi sinh ra trong
+  thư mục của phiên trong lúc phiên chạy, bất kể ai khởi động nó (một editor mở từ đó rồi đóng terminal, tiến trình
+  thoát ra của một phiên khác): story bị từ chối với lỗi `RangeEscaped ... identified by: {pid: "orphaned (parent 1),
+  born during the session, its working directory in the session's, without the session's token"}`. Không có cách ly
+  OS thì AISEF không tuyên bố kiểm soát nó.
 - **`bundle continue` hợp lệ đúng như `--verify` (cùng hàm).** Trước cửa sổ chỉ cần journal dựng lại được chuỗi hash;
   nay: (1) journal đọc được; (2) là journal mà `RUN.json` nêu (sha256 và số dòng; bỏ qua khi run bị kill chưa có
   `RUN.json`); (3) dựng lại được (từng sự kiện, chuỗi hash, chuỗi seq); (4) không vi phạm projection mà writer của kernel áp
