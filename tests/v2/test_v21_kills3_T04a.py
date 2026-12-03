@@ -67,7 +67,7 @@ def _edit(authoring: dict, edit) -> dict:
 def approve_all(doc: dict) -> dict:
     for c in [x["id"] for x in doc["contracts"]]:
         doc = bundle_cli.approve(doc, c, "human:t", 1.0)
-    return doc
+    return bundle_cli.approve_scope(doc, "human:t", 1.0)     # lane A: and its scope, by the same human
 
 
 class World:

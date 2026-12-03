@@ -43,7 +43,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from aisef2.app import bundle, bundle_cli  # noqa: E402
-from tests.v2.test_app_run import project_bundle  # noqa: E402
+from tests.v2.test_app_run import project_bundle, scoped  # noqa: E402
 
 BASELINE = "a" * 40
 HEX = "b" * 64
@@ -131,11 +131,11 @@ class WindowsFormsAreRefusedLikeTheirPosixForms(_Shape):
     def test_what_stays_inside_the_repository_on_every_platform_is_still_accepted(self):
         for ok in INSIDE:
             with self.subTest(path=ok):
-                p = bundle.load(self.doc(tests=["tests/test_add.py", ok], document_path=ok))
+                p = bundle.load(scoped(self.doc(tests=["tests/test_add.py", ok], document_path=ok)))   # lane A: approved
                 self.assertEqual((p.stories["S1"]["tests"], p.requirements_path), (["tests/test_add.py", ok], ok))
 
     def test_product_roots_that_are_single_names_are_still_accepted(self):
-        p = bundle.load(self.doc(roots=list(ROOTS_ACCEPTED)))
+        p = bundle.load(scoped(self.doc(roots=list(ROOTS_ACCEPTED))))     # lane A: approved
         self.assertEqual(p.product_roots, ROOTS_ACCEPTED)
 
 

@@ -515,11 +515,11 @@ class RunParts(Temp):
         doc = e2e.project_bundle(base)
         doc["requirements_document"]["path"] = "docs/absent.md"
         with self.assertRaisesRegex(R.RunRefused, "is not the bundle's"):
-            R.check_repository(bundle.load(doc), self.tmp / "repo")
+            R.check_repository(bundle.load(e2e.scoped(doc)), self.tmp / "repo")     # lane A: the edit approved
         doc = e2e.project_bundle(base)
         doc["requirements_document"]["sha256"] = "0" * 64
         with self.assertRaisesRegex(R.RunRefused, "is not the bundle's"):
-            R.check_repository(bundle.load(doc), self.tmp / "repo")
+            R.check_repository(bundle.load(e2e.scoped(doc)), self.tmp / "repo")     # lane A: the edit approved
 
     def test_a_git_older_than_b4_needs_is_refused_with_what_was_found(self):
         R.check_git()       # this host's git

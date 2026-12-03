@@ -166,7 +166,7 @@ class Migrate(unittest.TestCase):
             bundle.load(out)
         self.assertIn("is not approved", str(c.exception))
         full = LL.approved(out, report)
-        project = bundle.load(full)
+        project = bundle.load(bundle_cli.approve_scope(full, LL.STAND_IN, 1.0))     # lane A: its scope too, to load
         self.assertEqual(len(project.specs), 59)
         again, report2 = bundle_cli.migrate(full)
         self.assertEqual((again, report2["specs_rebound"], report2["approvals_withheld"]), (full, 0, []))   # idempotent

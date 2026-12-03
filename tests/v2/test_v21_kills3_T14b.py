@@ -87,7 +87,7 @@ class TheRunSpecHashBindsBundleAndSettings(unittest.TestCase):
                             ("stories", {"stories": {"S1": {"depends_on": [], "tests": ["tests/test_other.py"]}}}),
                             ("product_roots", {"product_roots": ["app"]})):
             with self.subTest(field):
-                other = bundle.load({**doc, **edit})
+                other = bundle.load(e2e.scoped({**doc, **edit}))     # lane A: the edit approved
                 self.assertEqual((other.name, other.plan.plan_hash, other.requirements_sha256),
                                  (base.name, base.plan.plan_hash, base.requirements_sha256))
                 self.assertNotEqual(_runspec_hash(other, settings.load(SETTINGS)), _runspec_hash(base, settings.load(SETTINGS)))
@@ -223,7 +223,7 @@ class VerifyRederivesTheRunFromTheJournal(unittest.TestCase):
     def test_a_run_is_tied_to_the_exact_bundle_by_the_journal_not_only_by_the_record(self):
         doc = e2e.project_bundle(self.baseline)
         doc["description"] = "The same calculator, described otherwise."
-        other = bundle.load(doc)
+        other = bundle.load(e2e.scoped(doc))     # lane A: the edit approved
         self.assertEqual((other.name, other.plan.plan_hash, other.requirements_sha256),
                          (self.project.name, self.project.plan.plan_hash, self.project.requirements_sha256))
         self.reseal({**self.pristine, "bundle_digest": other.digest})      # the record's own field forged along with it

@@ -37,7 +37,7 @@ def project(section: str = SECTION):
     C-ADD names `section` — the public facts are strings; "" is a requirement with no section."""
     data = e2e.project_bundle("a" * 40)
     data["facts"]["C-ADD"]["section"] = section
-    return bundle.load(data)
+    return bundle.load(e2e.scoped(data))     # lane A: the edit approved
 
 
 def spec_of(p):

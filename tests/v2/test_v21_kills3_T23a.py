@@ -61,7 +61,8 @@ class Cmd(unittest.TestCase):
         self.addCleanup(t.cleanup)
         self.tmp = pathlib.Path(t.name).resolve()
         self.out = self.tmp / "out"
-        self.project = types.SimpleNamespace(name="p", plan=types.SimpleNamespace(plan_hash="h" * 64))
+        self.project = types.SimpleNamespace(name="p", plan=types.SimpleNamespace(plan_hash="h" * 64),
+                                             scope_approval=types.SimpleNamespace())     # lane A: a project carries one
         self.manifest = {"format": R.MANIFEST_FORMAT, "files": {"RUN.json": "f" * 64}}
         self.anchor = R.anchor_of(self.manifest)        # what the run prints and an operator keeps
         self.record = {k: f"{k}-value" for k in KEYS} | {"delivery_verdict": "PASS", "other": 1}
@@ -286,7 +287,8 @@ class VerifyAgainstTheAnchorEndToEnd(unittest.TestCase):
         (self.out / "run" / "journals" / "j.jsonl").write_bytes(b"")
         self.seal(extra={})
         self.printed = R.anchor_in(self.out)
-        project = types.SimpleNamespace(name="p", digest=self.DIGEST, plan=types.SimpleNamespace(obligations=[]), specs={})
+        project = types.SimpleNamespace(name="p", digest=self.DIGEST, plan=types.SimpleNamespace(obligations=[]), specs={},
+                                        scope_approval=types.SimpleNamespace())     # lane A: a project carries one
         patch = mock.patch.object(bundle, "read", return_value=project)
         patch.start()
         self.addCleanup(patch.stop)

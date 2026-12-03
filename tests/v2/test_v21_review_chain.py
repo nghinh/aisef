@@ -43,7 +43,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from aisef2.app import adapters as ad  # noqa: E402
-from aisef2.app import bundle, client, review_ocr, settings  # noqa: E402
+from aisef2.app import bundle, bundle_cli, client, review_ocr, settings  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from aisef2.arch.enums import ObligationRole, Polarity, SubjectAbsence, SubjectKind  # noqa: E402
 from aisef2.journal import format3  # noqa: E402
@@ -194,10 +194,11 @@ def cli_bundle(baseline: str) -> dict:
                        f"S1 introduces {cid}") for cid, con, _, _ in rows))
     facts = {cid: {"requirement": "R-CLI", "section": "§1", "clause": clause, "clause_text": text, "subject": "python -m app"}
              for cid, _, clause, text in rows}
-    return bundle.dump(name="calc-cli", description="A calculator command.", requirements_path="docs/requirements.md",
-                       requirements_sha256=hashlib.sha256(REQUIREMENTS.encode()).hexdigest(), product_roots=("app", "tests"),
-                       requirements=(req,), contracts=contracts, approvals=approvals, plan=plan, facts=facts,
-                       stories={"S1": {"depends_on": [], "tests": ["tests/test_cli.py"]}})
+    doc = bundle.dump(name="calc-cli", description="A calculator command.", requirements_path="docs/requirements.md",
+                      requirements_sha256=hashlib.sha256(REQUIREMENTS.encode()).hexdigest(), product_roots=("app", "tests"),
+                      requirements=(req,), contracts=contracts, approvals=approvals, plan=plan, facts=facts,
+                      stories={"S1": {"depends_on": [], "tests": ["tests/test_cli.py"]}})
+    return bundle_cli.approve_scope(doc, "human:fixture-owner", 1.0)     # lane A: its scope, by the same fixture owner
 
 
 def answer(cli: str) -> dict:

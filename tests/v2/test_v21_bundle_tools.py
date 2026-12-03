@@ -78,6 +78,11 @@ class Outsider(Tool):
                     self.assertEqual(code, 0, done)
                     current = d / f"b{n}.json"
                 self.assertEqual(done["still_to_approve"], [])
+                code, report = self.tool("lint", current)       # lane A: its scope is not approved yet
+                self.assertEqual((code, report["verdict"], report["admission"]["failed"][0]["check"]), (1, "NOT_READY", "load"))
+                code, done = self.tool("approve-scope", current, "--approver", "human:example-owner", "--out", d / "scoped.json")
+                self.assertEqual(code, 0, done)
+                current = d / "scoped.json"
                 code, report = self.tool("lint", current)
                 self.assertEqual((code, report["verdict"]), (0, "READY"), report)
                 self.assertTrue(report["admission"]["admitted"])
@@ -95,6 +100,7 @@ class Outsider(Tool):
         doc = json.loads((d / "b.json").read_text(encoding="utf-8"))
         for c in CONTRACTS["calc-3-stories"]:
             doc = bundle_cli.approve(doc, c, "human:t", 1.0)
+        doc = bundle_cli.approve_scope(doc, "human:t", 1.0)     # lane A: and its scope
         project = bundle.load(doc)     # compile_spec again, gated: the ids seal minted are the ids the kernel compiles
         self.assertEqual({o.product_proof_spec_id for o in project.plan.obligations}, set(project.specs))
         self.assertEqual(project.plan.baseline, git(d / "repo", "rev-parse", "HEAD").strip())
@@ -136,7 +142,7 @@ class Refusals(Tool):
         a = json.loads((self.d / "authoring.json").read_text(encoding="utf-8"))
         a["requirements"].append({"id": "R-9", "text": "something nobody proves", "source": "docs/requirements.md#9"})
         doc, _ = bundle_cli.seal(a, repo=self.d / "repo")
-        report = bundle_cli.lint(bundle_cli.approve(doc, "BC-ADD", "human:t", 1.0))
+        report = bundle_cli.lint(bundle_cli.approve_scope(bundle_cli.approve(doc, "BC-ADD", "human:t", 1.0), "human:t", 1.0))
         self.assertEqual(report["verdict"], "NOT_READY")
         self.assertEqual([f["check"] for f in report["admission"]["failed"]], ["1. requirement_coverage"])   # the kernel's own
         self.assertEqual(report["coverage"]["requirements"]["R-9"]["status"], "UNCOVERED")

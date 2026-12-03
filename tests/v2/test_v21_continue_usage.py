@@ -112,6 +112,7 @@ class Continue(ProductBase):
         doc, _ = bundle_cli.seal(AUTHORING, repo=self.tmp / "source")
         for c in ("BC-ADD", "BC-MUL"):
             doc = bundle_cli.approve(doc, c, "human:t", 1.0)
+        doc = bundle_cli.approve_scope(doc, "human:t", 1.0)
         self.doc = doc
         self.project = bundle.load(doc)
         self.rec = self.execute("first")
@@ -136,6 +137,7 @@ class Continue(ProductBase):
         s1 = next(e.data["revision"] for e in self.journal("first").events if e.type == "story/commit")
         self.assertEqual((report["carried"], report["baseline"], report["remaining"], report["in_flight"]),
                          (["S1"], s1, ["S2"], None))
+        doc = bundle_cli.approve_scope(doc, "human:t", 1.0)     # lane A: a continuation's scope is a human's to approve
         project = bundle.load(doc)
         self.assertEqual(project.stories["CARRIED"]["depends_on"], [])
         self.assertEqual(project.stories["S2"]["depends_on"], ["CARRIED"])
@@ -161,7 +163,7 @@ class Continue(ProductBase):
         import contextlib
         from aisef2.app.verify import verify
         doc, _ = bundle_cli.continue_from(self.doc, self.first)
-        self.project = bundle.load(doc)
+        self.project = bundle.load(bundle_cli.approve_scope(doc, "human:t", 1.0))     # lane A: its scope approved first
         rec = self.execute("second", source=self.first / "repo", predecessor=self.first)
         self.assertEqual(rec["story_outcomes"]["CARRIED"], ["COMMIT"])
         for given in (self.tmp / "second", pathlib.Path("second")):
@@ -185,7 +187,7 @@ class Continue(ProductBase):
                          [("unknown", False, "in flight")])
 
     def test_refusals(self):
-        other = dict(self.doc, description="another project")
+        other = bundle_cli.approve_scope(dict(self.doc, description="another project"), "human:t", 1.0)   # loads (lane A)
         with self.assertRaises(bundle.BundleError) as c:
             bundle_cli.continue_from(other, self.first)
         self.assertIn("another bundle", str(c.exception))

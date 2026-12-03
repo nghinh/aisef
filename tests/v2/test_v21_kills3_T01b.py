@@ -55,6 +55,7 @@ def setUpModule() -> None:
     doc, _ = bundle_cli.seal(AUTHORING, repo=tmp / "source")
     for c in ("BC-ADD", "BC-MUL"):
         doc = bundle_cli.approve(doc, c, "human:t", 1.0)
+    doc = bundle_cli.approve_scope(doc, "human:t", 1.0)     # lane A: and its scope, by the same human
     client = tmp / "client" / "opencode"
     client.parent.mkdir()
     client.write_text(f"#!{sys.executable}\nADD = {ADD!r}\nTEST = {TEST!r}\n" + FAKE_CLIENT, encoding="utf-8")
@@ -341,18 +342,21 @@ class CarriedStory(Case):
         doc, _ = bundle_cli.seal(authoring, repo=FX.tmp / "source")
         for c in ("BC-ADD", "BC-MUL"):
             doc = bundle_cli.approve(doc, c, "human:t", 1.0)
+        doc = bundle_cli.approve_scope(doc, "human:t", 1.0)     # lane A: and its scope
         record = dict(json.loads(FX.record), bundle_digest=bundle.load(doc).digest)   # the same run, this bundle
         out, report = bundle_cli.continue_from(doc, self.moved(record=json.dumps(record)))
         self.assertEqual(report["carried"], ["S1"])
         self.assertEqual(out["stories"][report["carried_as"]]["tests"], sorted(names))
-        self.assertEqual(bundle.load(out).stories[report["carried_as"]]["tests"], sorted(names))
+        self.assertEqual(bundle.load(bundle_cli.approve_scope(out, "human:t", 1.0)).stories[report["carried_as"]]["tests"],
+                         sorted(names))     # lane A: a continuation loads once its scope is approved
 
     def test_a_carried_obligation_names_its_story_its_run_and_its_criterion_as_separate_words(self):
         doc, report = bundle_cli.continue_from(FX.doc, FX.first)
         anchor = R.anchor_in(FX.first)
         self.assertEqual(report["evidence_anchor"], anchor)
         self.assertRegex(anchor, r"^[0-9a-f]{64}$")
-        carried = [o for o in bundle.load(doc).plan.obligations if o.story_id == report["carried_as"]]
+        carried = [o for o in bundle.load(bundle_cli.approve_scope(doc, "human:t", 1.0)).plan.obligations   # lane A
+                   if o.story_id == report["carried_as"]]
         self.assertEqual([o.criterion_id for o in carried], ["C-ADD"])
         for o in carried:
             words = re.findall(r"[\w-]+", o.ownership_rationale)
@@ -382,7 +386,8 @@ class PredecessorWithoutManifest(Case):
         self.assertGreaterEqual(len(doc["description"].split()), len(anchored_doc["description"].split()))
 
         def rationales(d):
-            return [o.ownership_rationale for o in bundle.load(d).plan.obligations if o.story_id == report["carried_as"]]
+            return [o.ownership_rationale for o in bundle.load(bundle_cli.approve_scope(d, "human:t", 1.0)).plan.obligations
+                    if o.story_id == report["carried_as"]]      # lane A: a continuation loads once its scope is approved
 
         (without,), (anchored,) = rationales(doc), rationales(anchored_doc)
         # the slot holds a marker, not its wording: the literal is cut by the anchor's [:16] ('without a manife' —

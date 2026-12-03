@@ -35,8 +35,8 @@ def two_stories(baseline: str) -> dict:
     keep = PlanObligation("C-KEEP", add.product_proof_spec_id, "S2", ObligationRole.PRESERVE,
                           EXPECTED_AT_PARENT[ObligationRole.PRESERVE], (add.criterion_id,), "S2 keeps addition")
     plan = Plan.create(id="PLAN-CALC-2", baseline=baseline, plan_quality_policy=NOT_PREREGISTERED, obligations=(add, keep))
-    return {**b, "plan": plain(plan), "facts": {**b["facts"], "C-KEEP": b["facts"]["C-ADD"]},
-            "stories": {**b["stories"], "S2": {"depends_on": ["S1"], "tests": ["tests/test_add.py"]}}}
+    return e2e.scoped({**b, "plan": plain(plan), "facts": {**b["facts"], "C-KEEP": b["facts"]["C-ADD"]},   # lane A: approved
+                       "stories": {**b["stories"], "S2": {"depends_on": ["S1"], "tests": ["tests/test_add.py"]}}})
 
 
 @unittest.skipUnless(os.name == "posix", "the fake client is a script started by its shebang")

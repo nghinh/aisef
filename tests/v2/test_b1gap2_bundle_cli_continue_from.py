@@ -52,6 +52,7 @@ def setUpModule() -> None:
     make_repo(tmp / "source")
     doc, _ = bundle_cli.seal(AUTHORING1, repo=tmp / "source")
     doc = bundle_cli.approve(doc, "BC-ADD", "human:t", 1.0)
+    doc = bundle_cli.approve_scope(doc, "human:t", 1.0)     # lane A: and its scope, by the same human
     client = tmp / "client" / "opencode"
     client.parent.mkdir()
     client.write_text(f"#!{sys.executable}\nADD = {ADD!r}\nTEST = {TEST!r}\n" + FAKE_CLIENT, encoding="utf-8")
@@ -99,7 +100,9 @@ class ContinuationPlan(unittest.TestCase):
     # kills: L1013 string 'carried: ' emptied
     def test_a_carried_obligation_rationale_begins_with_the_carried_marker(self):
         doc, report = FX.cont
-        carried = [o for o in bundle.load(doc).plan.obligations if o.story_id == report["carried_as"]]
+        # lane A: a continuation loads once a human approves its scope
+        carried = [o for o in bundle.load(bundle_cli.approve_scope(doc, "human:t", 1.0)).plan.obligations
+                   if o.story_id == report["carried_as"]]
         self.assertEqual([o.criterion_id for o in carried], ["C-ADD"])
         for o in carried:
             self.assertTrue(o.ownership_rationale.startswith("carried: "), o.ownership_rationale)

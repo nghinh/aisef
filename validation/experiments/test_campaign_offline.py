@@ -84,7 +84,8 @@ class Campaign(ProductBase):
         (self.files / "settings.json").write_text(json.dumps(settings), encoding="utf-8")
         (self.files / "bundle.json").write_text(json.dumps(project_bundle(self.baseline)), encoding="utf-8")
         doc, _ = bundle_cli.seal(EVALUATOR, repo=self.tmp / "source")
-        self.evaluator = bundle_cli.approve(doc, "BC-HIDDEN-ADD", "human:experiment-owner", 1.0)
+        self.evaluator = bundle_cli.approve_scope(bundle_cli.approve(doc, "BC-HIDDEN-ADD", "human:experiment-owner", 1.0),
+                                                  "human:experiment-owner", 1.0)
         (self.files / "evaluator.json").write_text(json.dumps(self.evaluator), encoding="utf-8")
         workload = {"id": "calc", "repo": "../source", "commit": self.baseline, "requirements_path": "docs/requirements.md",
                     "task_text": "Implement docs/requirements.md."}

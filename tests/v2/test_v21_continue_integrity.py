@@ -196,7 +196,7 @@ class LineageBase(ProductBase):
         doc, _ = bundle_cli.seal(AUTHORING, repo=self.tmp / "source")
         for c in ("BC-ADD", "BC-MUL"):
             doc = bundle_cli.approve(doc, c, "human:t", 1.0)
-        self.doc = doc
+        self.doc = bundle_cli.approve_scope(doc, "human:t", 1.0)     # lane A: and its scope, by the same human
         self.client.write_text(f"#!{sys.executable}\nADD = {ADD!r}\nTEST_ADD = {TEST_ADD!r}\nTEST_MUL = {TEST_MUL!r}\n" + FAKE)
         self.mul(MUL)
         self.settings_doc = {**SETTINGS, "prices": PRICES}
@@ -251,6 +251,7 @@ class LineageBase(ProductBase):
         self.arm()
         doc, report = bundle_cli.continue_from(self.doc, self.tmp / first,
                                                leave_out_unidentified=kw.pop("leave_out_unidentified", False))
+        doc = bundle_cli.approve_scope(doc, "human:t", 1.0)     # lane A: a continuation runs once its scope is approved
         self.project = bundle.load(doc)
         rec = self.execute(out, source=self.tmp / first / "repo", predecessor=self.tmp / first, **kw)
         return doc, report, rec
@@ -405,7 +406,7 @@ class ClaimLifecycle(LineageBase):
     def setUp(self) -> None:
         super().setUp()
         self.first = self.killed("after-commit")
-        self.cont, _ = bundle_cli.continue_from(self.doc, self.first)
+        self.cont = bundle_cli.approve_scope(bundle_cli.continue_from(self.doc, self.first)[0], "human:t", 1.0)  # lane A
 
     def claim_file(self, n: int = 1) -> pathlib.Path:
         return self.first / (R.CLAIM if n == 1 else f"CONTINUED-BY.{n}.json")

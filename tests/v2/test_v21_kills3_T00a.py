@@ -263,6 +263,7 @@ class ContinueThroughTheCommand(unittest.TestCase):
         doc, _ = bundle_cli.seal(cu.AUTHORING, repo=cls.tmp / "source")
         for c in ("BC-ADD", "BC-MUL"):
             doc = bundle_cli.approve(doc, c, "human:t", 1.0)
+        doc = bundle_cli.approve_scope(doc, "human:t", 1.0)     # lane A: and its scope, by the same human
         cls.doc = doc
         cls.bundle = dump(cls.tmp / "bundle.json", doc)
         client = cls.tmp / "client" / "opencode"
@@ -287,7 +288,7 @@ class ContinueThroughTheCommand(unittest.TestCase):
         code, stdout, stderr = call("continue", self.bundle, "--from-run", self.first, "--out", out)
         self.assertEqual((code, stderr), (0, ""))
         written = json.loads(out.read_text(encoding="utf-8"))
-        project = bundle.load(written)                       # a bundle that holds, every seal re-checked
+        project = bundle.load(bundle_cli.approve_scope(written, "human:t", 1.0))   # every seal re-checked (lane A: its scope approved)
         self.assertEqual(sorted(project.stories), ["CARRIED", "S2"])      # S1's obligations carried, S2 as it was
         self.assertEqual(project.stories["S2"]["depends_on"], ["CARRIED"])
         self.assertEqual(project.plan.baseline, self.s1_commit)           # the journal's last commit

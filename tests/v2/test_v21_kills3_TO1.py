@@ -103,6 +103,7 @@ class CarriedStoryName(unittest.TestCase):
         doc, _ = bundle_cli.seal(AUTHORING, repo=source)
         for contract in AUTHORING["contracts"]:
             doc = bundle_cli.approve(doc, contract["id"], "human:t", 1.0)
+        doc = bundle_cli.approve_scope(doc, "human:t", 1.0)     # lane A: and its scope, by the same human
         client = tmp / "client" / "opencode"
         client.parent.mkdir()
         client.write_text(f"#!{sys.executable}\nADD = {base.ADD!r}\nTEST = {base.TEST!r}\n" + base.FAKE_CLIENT)
@@ -134,14 +135,14 @@ class CarriedStoryName(unittest.TestCase):
         self.assertEqual(report["carried"], ["S1"])
         self.assertNotIn(report["carried_as"], TAKEN)
         self.assertEqual(set(out["stories"]), {report["carried_as"], *TAKEN})
-        self.assertIn(report["carried_as"], bundle.load(out).stories)      # the continuation is itself a bundle
+        self.assertIn(report["carried_as"], bundle.load(bundle_cli.approve_scope(out, "human:t", 1.0)).stories)  # a bundle (lane A: approved)
 
     def test_the_stories_still_to_run_keep_their_names_their_tests_and_their_obligations(self):
         """A carried story that took the name `CARRIED` or `CARRIED_` would overwrite the story still to run: its tests
         and the obligation it introduces would be proved as the carried work. Pins continue_from [20]."""
         out, report = self.continued()
         carried = report["carried_as"]
-        project = bundle.load(out)
+        project = bundle.load(bundle_cli.approve_scope(out, "human:t", 1.0))     # lane A: its scope approved first
         self.assertEqual({o.criterion_id: (o.story_id, o.role.value) for o in project.plan.obligations},
                          {ADD_CRITERION: (carried, "VERIFY"), MUL_CRITERION: ("CARRIED", "INTRODUCE"),
                           DIV_CRITERION: ("CARRIED_", "INTRODUCE")})

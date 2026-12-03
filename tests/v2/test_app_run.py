@@ -21,7 +21,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from aisef2.app import adapters as ad  # noqa: E402
-from aisef2.app import bundle, cli, client, preflight, settings  # noqa: E402
+from aisef2.app import bundle, bundle_cli, cli, client, preflight, settings  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from aisef2.app.verify import verify  # noqa: E402
 from aisef2.arch.enums import ObligationRole, Owner, Polarity, SubjectAbsence, SubjectKind  # noqa: E402
@@ -86,6 +86,12 @@ def make_repo(root: pathlib.Path) -> str:
     return git(root, "rev-parse", "HEAD")
 
 
+def scoped(doc: dict) -> dict:
+    """`doc` with its scope approved by the fixture's owner (lane A: a bundle of aisef-v2-project/2 loads only with a
+    human's scope approval binding it): a test that edits a bundle and expects it to load approves the edit's scope."""
+    return bundle_cli.approve_scope(doc, "human:fixture-owner", 1.0)
+
+
 def project_bundle(baseline: str) -> dict:
     req = Requirement.create(id="R-ADD", text="app.calc.add(a, b) returns the sum of a and b", source="docs/requirements.md 1.1")
     contract = BehaviorContract.create(
@@ -99,12 +105,14 @@ def project_bundle(baseline: str) -> dict:
     plan = Plan.create(id="PLAN-CALC", baseline=baseline, plan_quality_policy=NOT_PREREGISTERED, obligations=(
         PlanObligation("C-ADD", spec_id, "S1", ObligationRole.INTRODUCE, EXPECTED_AT_PARENT[ObligationRole.INTRODUCE], (),
                        "S1 introduces addition"),))
-    return bundle.dump(name="calc", description="A calculator.", requirements_path="docs/requirements.md",
-                       requirements_sha256=hashlib.sha256(REQUIREMENTS.encode()).hexdigest(), product_roots=("app", "tests"),
-                       requirements=(req,), contracts=(contract,), approvals=(approval,), plan=plan,
-                       facts={"C-ADD": {"requirement": "R-ADD", "section": "§1", "clause": "1.1",
-                                        "clause_text": "app.calc.add(a, b) returns the sum of a and b", "subject": "app.calc:add"}},
-                       stories={"S1": {"depends_on": [], "tests": ["tests/test_add.py"]}})
+    return scoped(bundle.dump(name="calc", description="A calculator.", requirements_path="docs/requirements.md",
+                              requirements_sha256=hashlib.sha256(REQUIREMENTS.encode()).hexdigest(),
+                              product_roots=("app", "tests"), requirements=(req,), contracts=(contract,),
+                              approvals=(approval,), plan=plan,
+                              facts={"C-ADD": {"requirement": "R-ADD", "section": "§1", "clause": "1.1",
+                                               "clause_text": "app.calc.add(a, b) returns the sum of a and b",
+                                               "subject": "app.calc:add"}},
+                              stories={"S1": {"depends_on": [], "tests": ["tests/test_add.py"]}}))
 
 
 SETTINGS = {"format": settings.FORMAT, "client": "opencode", "route": ROUTE,

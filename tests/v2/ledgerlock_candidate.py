@@ -32,8 +32,9 @@ def approved(candidate: dict, report: dict) -> dict:
 
 
 def loadable(doc: dict | None = None) -> dict:
-    """The migrated bundle of `doc` (the 2.0.0 LedgerLock by default) with the withheld approvals approved by the stand-in."""
-    return approved(*bundle_cli.migrate(read() if doc is None else doc))
+    """The migrated bundle of `doc` (the 2.0.0 LedgerLock by default) with the withheld approvals approved by the
+    stand-in, and its scope (a candidate's is never approved: lane A) approved by the stand-in too."""
+    return bundle_cli.approve_scope(approved(*bundle_cli.migrate(read() if doc is None else doc)), STAND_IN, 1.0)
 
 
 @functools.lru_cache(maxsize=1)

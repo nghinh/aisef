@@ -87,8 +87,10 @@ class ReportScopeStatement(_LedgerLock):
         for section in named:
             self.assertEqual(out[section], self.doc[section], section)
         self.assertNotIn("plan", named)
-        # the two sections that did change: the plan, and the approvals the candidate does not carry over
-        self.assertEqual({k for k in out if out[k] != self.doc[k]}, {"plan", "approvals"})
+        # the sections that did change: the plan, the approvals the candidate does not carry over and — lane A — the
+        # format (aisef-v2-project/2) and its scope approval, null: migrate never approves a scope
+        self.assertEqual({k for k in out if out[k] != self.doc.get(k, "absent")}, {"plan", "approvals", "format", "scope_approval"})
+        self.assertEqual((out["format"], out["scope_approval"]), (B.FORMAT, None))
         self.assertNotIn("approvals", named)
 
     def test_the_report_names_the_sections_migration_leaves_as_they_were(self):
@@ -141,7 +143,8 @@ class ReportMapping(_LedgerLock):
         self.assertEqual(report["specs_rebound"], len(report["mapping"]))
         # the new ids are the specs this release compiles from the bundle's approved contracts — once the owner has
         # approved the ones the candidate lacks (the candidate itself does not load: an unapproved contract compiles to nothing)
-        self.assertLessEqual({v["to"] for v in report["mapping"].values()}, set(B.load(LL.approved(out, report)).specs))
+        self.assertLessEqual({v["to"] for v in report["mapping"].values()},
+                             set(B.load(bundle_cli.approve_scope(LL.approved(out, report), LL.STAND_IN, 1.0)).specs))
 
 
 class KernelObjectsThatDoNotLoad(_LedgerLock):

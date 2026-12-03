@@ -259,7 +259,7 @@ class AppRepositoryAndInterpreter(unittest.TestCase):
             doc = e2e.project_bundle(base)
             doc["requirements_document"]["path"] = "docs/absent.md"
             with self.assertRaises(R.RunRefused) as c:
-                R.check_repository(bundle.load(doc), repo)
+                R.check_repository(bundle.load(e2e.scoped(doc)), repo)      # lane A: the edit approved
             self.assertEqual(str(c.exception), "the requirements document docs/absent.md at the baseline is not the bundle's")
 
     def test_the_probe_venv_is_made_isolated_from_the_hosts_python_path(self):
@@ -970,7 +970,8 @@ class AppCommand(unittest.TestCase):
     def test_each_mode_prints_its_document_and_exits_by_its_verdict(self):
         from aisef2.app import cli, settings
         from aisef2.app.client import SessionRefused
-        project = types.SimpleNamespace(name="p", plan=types.SimpleNamespace(plan_hash="h" * 64))
+        project = types.SimpleNamespace(name="p", plan=types.SimpleNamespace(plan_hash="h" * 64),
+                                        scope_approval=types.SimpleNamespace())     # lane A: a project carries its approval
         bundles = mock.patch.object(bundle, "read", lambda path: project)
         runs = mock.patch.object(settings, "read", lambda path: types.SimpleNamespace(route="r/m"))
         with bundles, runs:

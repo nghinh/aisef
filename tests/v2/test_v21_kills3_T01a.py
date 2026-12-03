@@ -34,7 +34,7 @@ from aisef2.app import bundle, bundle_cli, cli, lineage, settings  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from aisef2.journal import format3  # noqa: E402
 from tests.v2.test_app_run import (ADD, FAKE_CLIENT, SETTINGS, TEST, client_config, make_repo, project_bundle,  # noqa: E402
-                                   provider)
+                                   provider, scoped)
 from tests.v2.test_v21_continue_usage import AUTHORING  # noqa: E402
 
 
@@ -42,7 +42,7 @@ def _seal_and_approve(authoring: dict, repo: pathlib.Path) -> dict:
     doc, _ = bundle_cli.seal(authoring, repo=repo)
     for contract in ("BC-ADD", "BC-MUL"):
         doc = bundle_cli.approve(doc, contract, "human:t", 1.0)
-    return doc
+    return bundle_cli.approve_scope(doc, "human:t", 1.0)     # lane A: and its scope, by the same human
 
 
 class World:
@@ -190,7 +190,7 @@ class CarriedStory(unittest.TestCase):
         carried = report["carried_as"]
         self.assertEqual(carried, "CARRIED")
         self.assertIn(carried, doc["stories"])
-        plan = bundle.load(doc).plan
+        plan = bundle.load(scoped(doc)).plan        # lane A: a continuation loads once its scope is approved
         self.assertEqual({o.criterion_id: (o.story_id, o.role.value) for o in plan.obligations},
                          {"C-ADD": (carried, "VERIFY")})
 
@@ -206,7 +206,7 @@ class CarriedStory(unittest.TestCase):
         self.assertEqual((report["carried"], report["remaining"]), (["S1"], ["CARRIED"]))
         self.assertEqual(out["stories"], {carried: {"depends_on": [], "tests": ["tests/test_add.py"]},
                                           "CARRIED": {"depends_on": [carried], "tests": ["tests/test_mul.py"]}})
-        plan = bundle.load(out).plan
+        plan = bundle.load(scoped(out)).plan        # lane A: a continuation loads once its scope is approved
         self.assertEqual({o.criterion_id: (o.story_id, o.role.value) for o in plan.obligations},
                          {"C-ADD": (carried, "VERIFY"), "C-MUL": ("CARRIED", "INTRODUCE")})
 
@@ -250,7 +250,9 @@ class NextCommand(unittest.TestCase):
         if re.search(r"\s", str(W.first)):
             self.skipTest("`next` does not quote the run directory (defect-1): a path with whitespace is not a command line")
         _, report = bundle_cli.continue_from(W.doc, W.first)
-        words = shlex.split(re.sub(r"<[^<>]*>", "BUNDLE.json", report["next"]))      # the operator's bundle: one path
+        scope, run = report["next"].split(", then ")       # lane A: the continuation's scope is approved first
+        self.assertTrue(scope.startswith("aisef bundle approve-scope <this bundle> "), scope)
+        words = shlex.split(re.sub(r"<[^<>]*>", "BUNDLE.json", run))      # the operator's (approved) bundle: one path
         self.assertEqual(words[:2], ["aisef", "run"])
         stderr = io.StringIO()
         with contextlib.redirect_stderr(stderr):
@@ -284,11 +286,13 @@ class BaselineRequirementsDocument(unittest.TestCase):
     def test_a_document_there_with_another_sha256_is_refused(self):
         doc = copy.deepcopy(W.doc)
         doc["requirements_document"]["sha256"] = "1" * 64
+        doc = scoped(doc)       # lane A: the edit approved, so that the refusal is the document's
         self.assert_names_the_document_and_the_baseline(self.refusal("another-sha", doc))
 
     def test_a_document_missing_at_the_baseline_is_refused(self):
         doc = copy.deepcopy(W.doc)
         doc["requirements_document"]["path"] = "docs/absent.md"
+        doc = scoped(doc)       # lane A: the edit approved, so that the refusal is the document's
         self.assert_names_the_document_and_the_baseline(self.refusal("absent", doc))
 
     def test_the_bundles_own_document_is_continued(self):

@@ -52,7 +52,7 @@ class Parser(unittest.TestCase):
             " -h, --help show this help message and exit"
             " --check check the inputs and the plan's admission; no provider request"
             " --verify verify a finished run directory against its journal"
-            " --project PROJECT the project bundle (aisef-v2-project/1)"
+            " --project PROJECT the project bundle (aisef-v2-project/2)"
             " --settings SETTINGS the run settings (aisef-v2-run/1)"
             " --repo REPO the project's git repository (cloned; never written)"
             " --out OUT the run directory (a new one to run; an existing one to verify)"

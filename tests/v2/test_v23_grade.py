@@ -85,7 +85,7 @@ def branch(repo: pathlib.Path, name: str, files: dict, *, base: str = "main", or
 
 def authored(tmp: pathlib.Path, example: str, name: str, *, baseline_files: dict | None = None,
              story_tests: list | None = None) -> tuple[pathlib.Path, pathlib.Path]:
-    """`aisef bundle init/seal/approve` for `example` under tmp/name: (the repository, the approved bundle).
+    """`aisef bundle init/seal/approve/approve-scope` for `example` under tmp/name: (the repository, the approved bundle).
     `baseline_files` are written before the baseline commit; `story_tests` replaces story S1's declared tests in the
     authoring document (the one edit a user makes by hand here)."""
     home = tmp / name
@@ -109,7 +109,9 @@ def authored(tmp: pathlib.Path, example: str, name: str, *, baseline_files: dict
         assert cli("bundle", "approve", current, "--contract", row["contract"], "--approver", "human:test-operator",
                    "--out", nxt)[0] == 0
         current = nxt
-    shutil.copyfile(current, home / "approved.json")
+    code, _, err = cli("bundle", "approve-scope", current, "--approver", "human:test-operator", "--out", home / "scoped.json")
+    assert code == 0, err
+    shutil.copyfile(home / "scoped.json", home / "approved.json")
     return repo, home / "approved.json"
 
 
@@ -330,20 +332,18 @@ class Verdicts(Base):
         self.assertEqual(git(out / "repo", "rev-parse", "main^1"), baseline)
         self.assertEqual(self.record(out)["diff"]["files"], sorted([*GOOD, "app/extra.py"]))
 
-    def test_the_record_names_the_scope_it_enforced_which_no_approval_binds(self):
-        """Contract §3 after rule 12, §9: product_roots is the bundle file's own declaration. An approved bundle edited
-        afterwards (roots += README.md) still loads and grades `outside` PASS — a known gap, left to the Owner (a
-        bundle-format change). The record names the roots it enforced and the digest of the file that declared them,
-        so a reader can compare both with the approved bundle."""
+    def test_an_approved_bundle_whose_scope_was_edited_afterwards_is_refused_before_anything_is_written(self):
+        """Contract §3 after rule 12, §9 (lane A, inverting Gate-1 D2): a human's scope approval binds product_roots.
+        An approved bundle edited afterwards (roots += README.md) used to load and grade `outside` PASS; it is now
+        refused at load, before the grade directory exists. tests.v2.test_v23_scope_approval holds the rest."""
         doc = json.loads(W.approved.read_text(encoding="utf-8"))
         edited = W.tmp / "edited-roots.json"
         edited.write_text(json.dumps({**doc, "product_roots": doc["product_roots"] + ["README.md"]}), encoding="utf-8")
-        code, _, err, out = self.grade("outside", project=edited)
-        rec = self.record(out)
-        self.assertEqual((code, rec["delivery_verdict"]), (0, "PASS"), err)
-        self.assertEqual(rec["scope"]["product_roots"], ["README.md", "app", "tests"])
-        self.assertTrue(rec["scope"]["bound"].startswith("the bundle file's own declaration: no seal or approval binds"))
-        self.assertNotEqual(rec["bundle_digest"], bundle.read(W.approved).digest)
+        code, text, err, out = self.grade("outside", project=edited)
+        self.assertEqual((code, text), (2, ""), err)
+        self.assertIn("aisef grade: refused: ", err)
+        self.assertIn("its scope changed after it was approved", err)
+        self.assertFalse(out.exists())
         self.assertNothingLeftBehind(out)
 
 

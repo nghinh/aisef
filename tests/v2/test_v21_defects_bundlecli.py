@@ -41,7 +41,7 @@ from aisef2.app import adapters as ad  # noqa: E402
 from aisef2.app import bundle, bundle_cli, cli, settings  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from tests.v2.test_app_run import (ADD, FAKE_CLIENT, SETTINGS, TEST, client_config, git, make_repo,  # noqa: E402
-                                   project_bundle, provider)
+                                   project_bundle, provider, scoped)
 
 LEDGERLOCK_2_0_0 = ROOT / "closure-evidence/v2/release/LEDGERLOCK-PROJECT.json"
 POSIX = unittest.skipUnless(os.name == "posix", "the fake client is a script started by its shebang")
@@ -105,11 +105,14 @@ class NextIsACommandLine(unittest.TestCase):
              "tab\there": False, "chạy-lần-1": True}
 
     def printed(self, run_dir: pathlib.Path) -> str:
-        """`next` as `aisef bundle continue` prints it for `run_dir`."""
+        """The `aisef run` of `next` as `aisef bundle continue` prints it for `run_dir` (lane A: `next` first approves
+        the continuation's scope — `approve-scope <this bundle> ... --out <approved>, then ` — and runs `<approved>`)."""
         out = pathlib.Path(tempfile.mkdtemp(dir=W.tmp)) / "continued.json"
         code, text, err = run_main("continue", W.tmp / "bundle.json", "--from-run", run_dir, "--out", out)
         self.assertEqual((code, err), (0, ""), text)
-        return json.loads(text)["next"]
+        scope, run = json.loads(text)["next"].split(", then ")
+        self.assertEqual(scope, f"aisef bundle approve-scope <this bundle> --approver {bundle_cli.PLACEHOLDER} --out <approved>")
+        return run.replace("<approved>", "<this bundle>")
 
     def test_it_parses_as_the_aisef_run_that_continues_that_run(self):
         for name in self.NAMES:
@@ -168,6 +171,7 @@ class CarriedRationaleIsNotCutThroughAWord(unittest.TestCase):
     def carried(self, run_dir: pathlib.Path) -> tuple[dict, str]:
         """(the report, the ownership_rationale of the one carried obligation of the continuation of `run_dir`)."""
         doc, report = bundle_cli.continue_from(W.doc, run_dir)
+        doc = scoped(doc)       # lane A: a continuation's scope is approved by a human before it loads
         [o] = [o for o in bundle.load(doc).plan.obligations if o.story_id == report["carried_as"]]
         return report, o.ownership_rationale
 

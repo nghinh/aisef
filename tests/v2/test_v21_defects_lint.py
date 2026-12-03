@@ -62,6 +62,7 @@ class LintReportsClauseFactsThatDoNotHold(unittest.TestCase):
         cls.approved = cls.sealed
         for c in [c["id"] for c in cls.sealed["contracts"]]:
             cls.approved = bundle_cli.approve(cls.approved, c, "human:t", 1.0)
+        cls.approved = bundle_cli.approve_scope(cls.approved, "human:t", 1.0)     # lane A: and its scope
 
     def setUp(self) -> None:
         t = tempfile.TemporaryDirectory()
@@ -77,6 +78,8 @@ class LintReportsClauseFactsThatDoNotHold(unittest.TestCase):
                 del doc["facts"][cid]["clause"]
             else:
                 doc["facts"][cid]["clause"] = value
+        if exit_code == 0:      # lane A: an edit expected READY is an edit its human approved the scope of
+            doc = bundle_cli.approve_scope(doc, "human:t", 1.0)
         path = self.tmp / "bundle.json"
         path.write_text(json.dumps(doc), encoding="utf-8")
         code, out, err = run_main("lint", path)
