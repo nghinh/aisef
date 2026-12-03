@@ -20,7 +20,8 @@ import time
 
 from aisef2.app import confine as confinement
 from aisef2.app import tripwire
-from aisef2.runtime.process_range import ProcessRange, ProcessTableError, RangeEscaped, pid_alive, process_table
+from aisef2.runtime import orphan_scan
+from aisef2.runtime.process_range import Proc, ProcessRange, ProcessTableError, RangeEscaped, pid_alive, process_table
 
 POLL_S = 5.0
 #: PL-7: a process that left a session's range (setsid) can be caught mid-exit at release(); a session is not refused for
@@ -48,7 +49,7 @@ def _is_gone(pid: int, proc) -> bool:
     return not pid_alive(pid)   # read-only existence probe; provably absent -> gone, anything else -> conservatively not gone
 
 
-def _release_session(r: ProcessRange) -> list[int]:
+def _release_session(r: ProcessRange, watch: orphan_scan.Watch | None = None) -> list[int]:
     """release() the session's range. RangeNotEmpty (the range would not empty) propagates — a genuine residual. For
     RangeEscaped (something left the range and was seen alive at release), re-check each named process over
     ESCAPEE_GRACE_S with `_is_gone` (positive confirmation, matched by start time so a reused pid does not count and an
@@ -56,23 +57,43 @@ def _release_session(r: ProcessRange) -> list[int]:
     pids are returned (named on the result, never silent); when one is not proved gone within the grace RangeEscaped is
     re-raised — a structured refusal — and the session is refused (a live developer process could still write). This is
     the range's teardown contract (P4-LIFETIME-SEMANTICS §3), not a wider timeout, not a suppressed leak, and not a
-    claim about the sandbox boundary (the confinement is measured separately, app/confine and the S3t/S3c probe)."""
+    claim about the sandbox boundary (the confinement is measured separately, app/confine and the S3t/S3c probe).
+
+    `watch` (macOS, which has no child subreaper: `orphan_scan.watch`): once the range is disposed, what the session's
+    token or directory still ties to it (`orphan_scan.find`: an escapee orphaned to launchd, which release() cannot
+    see) joins what release() named — re-checked the same way, named with the rule that found it, never signalled. A
+    host that cannot be read there refuses the session (fail closed). None (Linux, Windows): exactly as before."""
+    escaped = None
     try:
         r.release()
+    except RangeEscaped as e:
+        escaped = e
+    left = {p.pid: p for p in r.left_the_range()} if escaped is not None else {}
+    if escaped is not None and not left:
+        raise escaped   # nothing named to re-check: the refusal stands as release() made it
+    how: dict[int, str] = {}
+    if watch is not None:
+        try:
+            found = orphan_scan.find(watch)
+        except orphan_scan.Unreadable as e:
+            raise RangeEscaped(f"{r.name}: the host could not be read ({e}): a process that left the range and was "
+                               f"orphaned cannot be ruled out" + (f"; {escaped}" if escaped is not None else "")) from None
+        for pid, (ppid, group, rule) in found.items():
+            if pid not in left:
+                left[pid], how[pid] = Proc(pid, ppid, group, None), rule
+    if not left:
         return []
-    except RangeEscaped:
-        left = {p.pid: p for p in r.left_the_range()}
-        if not left:
-            raise
-        deadline = time.monotonic() + ESCAPEE_GRACE_S
-        while True:
-            still = [p for pid, p in left.items() if not _is_gone(pid, p)]
-            if not still:
-                return sorted(left)
-            if time.monotonic() >= deadline:
-                raise RangeEscaped(f"{r.name}: processes left the range and were not proved gone {ESCAPEE_GRACE_S:g}s "
-                                   f"after release: {sorted(p.pid for p in still)}") from None
-            time.sleep(POLL_S)
+    deadline = time.monotonic() + ESCAPEE_GRACE_S
+    while True:
+        still = [p for pid, p in left.items() if not _is_gone(pid, p)]
+        if not still:
+            return sorted(left)
+        if time.monotonic() >= deadline:
+            named = {pid: how[pid] for pid in sorted(p.pid for p in still) if pid in how}
+            raise RangeEscaped(f"{r.name}: processes left the range and were not proved gone {ESCAPEE_GRACE_S:g}s "
+                               f"after release: {sorted(p.pid for p in still)}"
+                               + (f"; orphaned, not signalled, identified by: {named}" if named else "")) from None
+        time.sleep(POLL_S)
 #: what the client's telemetry cannot show (recorded with every account of the budget)
 LIMITATION = ("spend is what the client reports per finished step: an HTTP request that finishes no step (a client "
               "retry, a failed request, the one in flight when a stop is issued) is not in the telemetry, and a stop is "
@@ -354,12 +375,13 @@ def session(name: str, prompt: str, cwd: str, log: pathlib.Path, timeout_s: floa
         left_gone: list[int] = []
         try:
             with log.open("w", encoding="utf-8") as fh:
-                r = ProcessRange(name, argv, cwd=cwd, env=env, output=fh)
+                w = orphan_scan.watch(cwd)   # macOS: what this session's orphans are found by; None elsewhere
+                r = ProcessRange(name, argv, cwd=cwd, env=env if w is None else w.env(env), output=fh)
                 r.start()
                 try:
                     code, stopped = wait_within(r, log, timeout_s, budget, turn_cap)
                 finally:
-                    left_gone = _release_session(r)   # PL-7: gone-within-grace escapees are named, not a refusal
+                    left_gone = _release_session(r, w)   # PL-7: gone-within-grace escapees are named, not a refusal
         finally:    # however the session ends — an interrupt, a budget read that fails — its stream is redacted (V2.1)
             redacted = redact(log, secrets)
         seen = read_session(log)
