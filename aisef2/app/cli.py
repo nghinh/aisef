@@ -22,6 +22,7 @@ import sys
 import tempfile
 
 from aisef2.app import bundle, bundle_cli, confine, lineage, preflight, settings
+from aisef2.app import grade as G
 from aisef2.app import run as R
 from aisef2.app.client import SessionRefused
 from aisef2.app.verify import verify
@@ -55,6 +56,15 @@ def _parser() -> argparse.ArgumentParser:
 
 def _print(doc: dict) -> None:
     print(json.dumps(doc, indent=1, sort_keys=True, default=str))
+
+
+def _holds_grade_record(out: pathlib.Path) -> bool:
+    """`out` holds a grade record (B5 slice), known by its format, not by its file name: a run directory that also holds
+    some other file named GRADE.json verifies as it always did."""
+    try:
+        return json.loads((out / G.RECORD).read_text(encoding="utf-8")).get("format") == G.FORMAT
+    except (OSError, ValueError, AttributeError):
+        return False
 
 
 def run(argv: list[str]) -> int:
@@ -97,7 +107,7 @@ def run(argv: list[str]) -> int:
             else:
                 raise refused from None
         if a.verify:
-            if os.path.lexists(a.out / "GRADE.json"):   # B5 slice (docs/v2.3/drafts/B5-GRADE-CONTRACT.md §8): fail closed
+            if _holds_grade_record(a.out):   # B5 slice (docs/v2.3/drafts/B5-GRADE-CONTRACT.md §8): fail closed
                 raise R.RunRefused(f"{a.out} holds a grade record (GRADE.json, written by `aisef grade`), not a run: "
                                    "`aisef run --verify` does not support grade output in this release; nothing was "
                                    "verified")

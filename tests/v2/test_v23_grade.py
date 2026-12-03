@@ -20,6 +20,7 @@ import json
 import os
 import pathlib
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -36,6 +37,7 @@ from aisef2.app import grade as G  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from aisef2.app.verify import verify  # noqa: E402
 from aisef2.journal import format3  # noqa: E402
+from tests.v2 import test_app_run as A  # noqa: E402
 from tests.v2.test_app_run import git  # noqa: E402
 
 GOOD = {"app/calc.py": demo.BODIES["correct"], "tests/__init__.py": "", "tests/test_add.py": demo.TEST}
@@ -123,13 +125,17 @@ def setUpModule() -> None:
                  "        child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(600)'])\n"
                  f"        open({str(pidfile)!r}, 'a').write(str(child.pid) + '\\n')\n"
                  "        self.assertEqual(calc.add(2, 3), 5)\n")
+    # the same, in a session of its own (setsid): it leaves the range's process group; it ends by itself after 60 s
+    detached = lingering.replace("time.sleep(600)'])", "time.sleep(60)'], start_new_session=True)").replace(
+        str(pidfile), str(tmp / "detached.pid"))
     shas = {"good": branch(repo, "good", GOOD), "wrong": branch(repo, "wrong", WRONG),
             "notests": branch(repo, "notests", {"app/calc.py": GOOD["app/calc.py"]}),
             "outside": branch(repo, "outside", {**GOOD, "README.md": "read me\n"}),
             "reqdoc": branch(repo, "reqdoc", {**GOOD, "docs/requirements.md": "# Calc\n\nanything goes\n"}),
             "empty": branch(repo, "empty", {}),
             "orphan": branch(repo, "orphan", GOOD, orphan=True),
-            "lingering": branch(repo, "lingering", {**GOOD, "tests/test_add.py": lingering})}
+            "lingering": branch(repo, "lingering", {**GOOD, "tests/test_add.py": lingering}),
+            "detached": branch(repo, "detached", {**GOOD, "tests/test_add.py": detached})}
     git(repo, "tag", "v-good", shas["good"])
     doc = json.loads(approved.read_text(encoding="utf-8"))
     (tmp / "broken-seal.json").write_text(json.dumps(
@@ -159,6 +165,19 @@ def children() -> set[str]:
                               encoding="utf-8").stdout.split())
 
 
+def running(pid: int) -> bool:
+    return subprocess.run(["ps", "-p", str(pid)], capture_output=True).returncode == 0
+
+
+def end(pid: int) -> None:
+    with contextlib.suppress(ProcessLookupError):
+        os.kill(pid, signal.SIGKILL)
+
+
+#: FINDING-D2-MACOS-ORPHAN-ESCAPE-001 (inherited; lane 3-setsid): on macOS a detached process is not seen once orphaned
+MACOS_ORPHAN_GAP = unittest.expectedFailure if sys.platform == "darwin" else (lambda f: f)
+
+
 @unittest.skipUnless(os.name == "posix", "the candidate's tests and the canary client are started as POSIX processes")
 class Base(unittest.TestCase):
     def setUp(self) -> None:
@@ -179,8 +198,9 @@ class Base(unittest.TestCase):
 
     def assertNothingLeftBehind(self, out: pathlib.Path) -> None:
         """What a grade must not leave, whatever its outcome: a kernel worktree or scratch directory, a registered
-        worktree in its clone, a half-written record, a temporary directory of the kernel's, a child process — and
-        any change at all in the source repository."""
+        worktree in its clone, a half-written record, a temporary directory of the kernel's, a child process of this
+        one (a process the candidate detaches is not this process's child: Isolation, contract §7) — and any change at
+        all in the source repository."""
         for sub in ("ws", "merge"):
             if (out / "work" / sub).exists():
                 self.assertEqual(os.listdir(out / "work" / sub), [], sub)
@@ -235,7 +255,13 @@ class Verdicts(Base):
         self.assertTrue(rec["authenticity"].startswith("consistent, not authenticated"), rec["authenticity"])
         self.assertTrue(rec["confinement"].startswith("none: the candidate's tests and the code the probes exercise ran "
                                                       "unconfined, under the privileges of the user"), rec["confinement"])
+        self.assertIn("the exit status of `aisef grade` is the verdict, this file is not evidence against the candidate "
+                      "it graded", rec["confinement"])
         self.assertTrue(rec["verify"].startswith("not supported"))
+        self.assertEqual((rec["scope"]["product_roots"], rec["scope"]["tests"]), (["app", "tests"], ["tests/test_add.py"]))
+        self.assertTrue(rec["diagnostics"]["authority"].startswith(
+            "none: no delivery verdict, retry, budget, merge or route reads these files; nothing checks them against "
+            "the journal"), rec["diagnostics"]["authority"])
         # the journal: the kernel's own, closed, and without one provider event, developer row or review row
         events = self.events(out)
         types = [e.type for e in events]
@@ -289,6 +315,36 @@ class Verdicts(Base):
         self.assertIn("tests/adequacy", types)
         self.assertEqual((code, [f["check"] for f in json.loads(text)["failing"]]), (1, ["S1:quality"]))
         self.assertEqual([t for t in types if t.startswith("provider/")], [])
+
+    def test_the_grade_starts_from_the_plans_baseline_when_the_sources_main_has_moved_on(self):
+        """Admission at the baseline and the merge onto it (contract §1) — not onto the source's main, which here has
+        moved on to the candidate's parent after the bundle was sealed."""
+        repo, approved = authored(W.tmp, "calc-1-story", "ahead")
+        baseline = git(repo, "rev-parse", "main")
+        branch(repo, "good", GOOD)
+        branch(repo, "good2", {"app/extra.py": "X = 1\n"}, base="good")
+        git(repo, "merge", "-q", "--ff-only", "good")
+        code, _, err, out = self.grade("good2", project=approved, repo=repo)
+        self.assertEqual(code, 0, err)
+        self.assertEqual([e.data["parent"] for e in self.events(out) if e.type == "story/begin"], [baseline])
+        self.assertEqual(git(out / "repo", "rev-parse", "main^1"), baseline)
+        self.assertEqual(self.record(out)["diff"]["files"], sorted([*GOOD, "app/extra.py"]))
+
+    def test_the_record_names_the_scope_it_enforced_which_no_approval_binds(self):
+        """Contract §3 after rule 12, §9: product_roots is the bundle file's own declaration. An approved bundle edited
+        afterwards (roots += README.md) still loads and grades `outside` PASS — a known gap, left to the Owner (a
+        bundle-format change). The record names the roots it enforced and the digest of the file that declared them,
+        so a reader can compare both with the approved bundle."""
+        doc = json.loads(W.approved.read_text(encoding="utf-8"))
+        edited = W.tmp / "edited-roots.json"
+        edited.write_text(json.dumps({**doc, "product_roots": doc["product_roots"] + ["README.md"]}), encoding="utf-8")
+        code, _, err, out = self.grade("outside", project=edited)
+        rec = self.record(out)
+        self.assertEqual((code, rec["delivery_verdict"]), (0, "PASS"), err)
+        self.assertEqual(rec["scope"]["product_roots"], ["README.md", "app", "tests"])
+        self.assertTrue(rec["scope"]["bound"].startswith("the bundle file's own declaration: no seal or approval binds"))
+        self.assertNotEqual(rec["bundle_digest"], bundle.read(W.approved).digest)
+        self.assertNothingLeftBehind(out)
 
 
 class Refusals(Base):
@@ -344,9 +400,36 @@ class Refusals(Base):
         self.refused("orphan", "is not an ancestor of the candidate", record=True)
 
     def test_an_unknown_ref_is_refused(self):
-        for head in ("no-such-branch", "0" * 40, "good^{tree}", "good..wrong", "refs/heads/good"):
+        """Names git itself would resolve (origin/good, remotes/origin/good, refs/heads/good) name no branch, tag or
+        SHA of the source here: only origin/<REF>, a tag and 7-40 hex digits are looked up."""
+        for head in ("no-such-branch", "0" * 40, "refs/heads/good", "origin/good", "remotes/origin/good"):
             with self.subTest(head=head):
                 self.refused(head, "names no branch, tag or commit", record=True)
+
+    def test_a_revision_expression_is_refused(self):
+        """Contract §2: a name, never a revision expression — each of these resolves to a real commit in the clone."""
+        for head in ("good~0", "good^0", "good^", "v-good~0", "good^{commit}", "good^{tree}", "good..wrong", "good@{0}",
+                     "good:app", "HEAD"):
+            with self.subTest(head=head):
+                self.refused(head, r"is not the name of a branch, a tag or a commit: no revision expression", record=True)
+
+    def test_sealed_content_in_the_baseline_tree_is_refused_before_anything_runs(self):
+        """Rule 7, the serve-surface tripwire at the baseline: here the project's own authoring document, committed
+        into the repository before the bundle was sealed."""
+        leaked = (W.tmp / "calc" / "authoring.json").read_text(encoding="utf-8")
+        repo, approved = authored(W.tmp, "calc-1-story", "leaky", baseline_files={"notes/authoring.json": leaked})
+        branch(repo, "good", GOOD)
+        out = self.refused("good", r"sealed stimulus/observable content would reach the developer via the repository "
+                                   r"tree at the baseline: notes/authoring\.json", record=True, project=approved, repo=repo)
+        self.assertEqual((self.record(out)["failure"]["stage"], self.record(out)["candidate"]), ("stimulus tripwire", None))
+
+    def test_an_out_inside_the_repository_is_refused_before_anything_is_written(self):
+        for repo, out in ((W.repo, W.repo / "gout"), (W.repo / ".git", W.repo / "gout"), (W.repo, W.repo / ".git" / "g")):
+            with self.subTest(repo=repo, out=out):
+                code, text, err = cli("grade", "--project", W.approved, "--repo", repo, "--head", "good", "--out", out)
+                self.assertEqual((code, text, out.exists()), (2, "", False), err)
+                self.assertRegex(err, r"^aisef grade: refused: .* lies inside the repository .*: a grade never writes there")
+                self.assertNothingLeftBehind(out)
 
     def test_a_repository_whose_baseline_is_not_the_bundles_is_refused(self):
         """Baseline identity: another repository (here the pre-satisfied twin) does not hold this plan's baseline."""
@@ -422,6 +505,21 @@ class Isolation(Base):
         self.assertEqual(self.record(out)["journal"]["closed"], "SHUTDOWN")
         self.assertNothingLeftBehind(out)
 
+    @MACOS_ORPHAN_GAP
+    def test_a_process_the_candidates_test_detaches_does_not_outlive_a_PASS(self):
+        """The same child in a session of its own (setsid). The range does not end it; on Linux its anchor is a
+        subreaper and sees it (the story is not committed); on macOS it re-parents to launchd unseen, and the grade says
+        PASS while it runs — FINDING-D2-MACOS-ORPHAN-ESCAPE-001, inherited (contract §7, §9). An expected failure on
+        macOS: it says so the day it stops being one. Linux was not measured in this lane."""
+        code, _, err, out = self.grade("detached")
+        pids = [int(p) for p in (W.tmp / "detached.pid").read_text().split()]
+        for p in pids:      # this test's own processes: ended here, whatever the outcome
+            self.addCleanup(end, p)
+        self.assertTrue(pids, err)
+        alive = [p for p in pids if running(p)]
+        self.assertFalse(alive and self.record(out)["delivery_verdict"] == "PASS",
+                         f"PASS (exit {code}) while the candidate's detached process(es) {alive} still run")
+
 
 class FailClosed(Base):
     def test_an_unexpected_exception_is_exit_2_and_never_a_PASS_record(self):
@@ -437,7 +535,8 @@ class FailClosed(Base):
         self.assertNothingLeftBehind(out)
 
     def test_an_exception_after_the_story_committed_still_lowers_the_verdict(self):
-        """The journal alone re-derives PASS here; the record must not say it: the run did not end as a grade ends."""
+        """The journal alone re-derives PASS here, and the record takes the story's outcome from it (COMMIT, what
+        happened); the record still must not say PASS — the run did not end as a grade ends — and it names why."""
         real = G.sr.run_story
 
         def then_break(*a, **k):
@@ -448,7 +547,25 @@ class FailClosed(Base):
             code, _, err, out = self.grade("good")
         self.assertEqual(code, 2)
         self.assertIn("story/commit", [e.type for e in self.events(out)])
-        self.assertEqual((self.record(out)["delivery_verdict"], self.record(out)["failure"]["type"]), ("FAIL", "RuntimeError"))
+        rec = self.record(out)
+        self.assertEqual((rec["delivery_verdict"], rec["failure"]["type"], rec["story_outcomes"]),
+                         ("FAIL", "RuntimeError", {"S1": ["COMMIT"]}))
+        self.assertEqual(rec["delivery_blocked_by"], ["the grade did not finish: RuntimeError at stage 'run'"])
+        self.assertNotAPass(out)
+
+    def test_a_SystemExit_raised_inside_the_grade_is_exit_2_whatever_its_code(self):
+        """Exit 0 is PASS only: a SystemExit(0) from inside the grade (not argparse's) must not pass through as 0."""
+        real = G.sr.run_story
+
+        def then_exit(*a, **k):
+            real(*a, **k)
+            raise SystemExit(0)
+
+        with mock.patch.object(G.sr, "run_story", then_exit):
+            code, text, err, out = self.grade("good")
+        self.assertEqual((code, text), (2, ""), err)
+        self.assertIn("aisef grade: error: SystemExit(0) raised inside the grade", err)
+        self.assertEqual((self.record(out)["delivery_verdict"], self.record(out)["failure"]["type"]), ("FAIL", "SystemExit"))
         self.assertNotAPass(out)
 
     def test_a_provider_request_in_the_journal_is_never_a_grade(self):
@@ -553,12 +670,19 @@ class VerifyIsNotSupported(Base):
         self.assertEqual((code, (W.tmp / "continued.json").exists()), (2, False))
         self.assertIn("EVIDENCE_MISSING", err)
 
-    def test_a_run_directory_still_verifies_as_before(self):
-        """The refusal is of a grade directory only: a directory without GRADE.json takes the path it always took."""
-        empty = W.tmp / "not-a-run"
-        empty.mkdir()
-        code, text, _ = cli("run", "--verify", "--project", W.approved, "--out", empty)
-        self.assertEqual((code, json.loads(text)["verdict"]), (1, "REFUTED"))
+
+
+@unittest.skipUnless(os.name == "posix", "the fake client is a script started by its shebang")
+class RunDirectoryStillVerifies(A.ProductBase):
+    def test_a_run_directory_that_also_holds_a_file_named_GRADE_json_verifies_as_before(self):
+        """The refusal is of a grade record (its format), not of a file name: a real run directory — PASS, VERIFIED —
+        verifies as it always did with some other GRADE.json beside its record."""
+        self.assertEqual(self.execute()["delivery_verdict"], "PASS")
+        project = self.tmp / "bundle.json"
+        project.write_text(json.dumps(A.project_bundle(self.baseline)), encoding="utf-8")
+        (self.tmp / "out" / G.RECORD).write_text("{}", encoding="utf-8")
+        code, text, err = cli("run", "--verify", "--project", project, "--out", self.tmp / "out")
+        self.assertEqual((code, json.loads(text)["verdict"]), (0, "VERIFIED"), err)
 
 
 class Dispatch(unittest.TestCase):

@@ -6,7 +6,7 @@ The contract is docs/v2.3/drafts/B5-GRADE-CONTRACT.md. The candidate is the diff
 goes through the kernel's one story path (`story_runner.run_story`) with `StoryInputs.candidate` given: admission at
 the baseline, the two-party proof at the candidate, engineering quality, the scanner, the merge into this directory's
 own clone and the post-merge proof. No developer and no reviewer exist here: no provider request is made, no client is
-started, and the journal holds no `provider/request`. REPO is cloned and never written.
+started, and the journal holds no `provider/request`. REPO is cloned and never written (an --out inside it is refused).
 
     <out>/repo          the clone: main at the baseline, then the merge of a candidate that passed
     <out>/run           the kernel's RunScope: journals/aisef-grade.jsonl (format 3), lease, sentinel
@@ -20,7 +20,10 @@ There is no RUN.json, RUN.started.json or EVIDENCE.json: a grade directory is no
 
 What the record states, because it is true of this slice: `review.ran` false; `authenticity` — consistent with the
 journal, not authenticated (nothing is signed, there is no anchor); `confinement` — none: the candidate's tests and
-the code the probes exercise ran under the privileges of whoever ran the command.
+the code the probes exercise ran under the privileges of whoever ran the command, and a process they detach can
+outlive the grade (on macOS undetected) and rewrite this directory: the exit status is the verdict, GRADE.json is not
+evidence against the candidate it graded; `scope` — the product roots and tests enforced, which the bundle file
+declares and no seal or approval binds.
 
 Exit status: 0 the verdict is PASS; 1 FAIL (the failing obligation under `failing`); 2 refused, or any error — an
 unexpected exception is never a verdict, and the record it leaves is never PASS."""
@@ -64,12 +67,23 @@ REVIEW = {"ran": False, "statement": "no review ran: grade mode has no reviewer 
 AUTHENTICITY = ("consistent, not authenticated: the verdict is re-derived from this directory's journal, nothing is "
                 "signed and there is no evidence anchor — whoever can write this directory can rewrite both")
 CONFINEMENT = ("none: the candidate's tests and the code the probes exercise ran unconfined, under the privileges of "
-               "the user who ran `aisef grade`")
+               "the user who ran `aisef grade`; a process they detach (setsid) is not stopped and, on macOS, not "
+               "detected: it can outlive the grade and rewrite this directory, this record included — the exit status "
+               "of `aisef grade` is the verdict, this file is not evidence against the candidate it graded")
 VERIFY = "not supported: `aisef run --verify` refuses a grade directory in this release"
+SCOPE_BOUND = ("the bundle file's own declaration: no seal or approval binds product_roots or a story's tests in this "
+               "release (an edit of them after approval still loads); bundle_digest names the file that declared them")
+#: what the probe observations are to a grade: the first clause of diagnostics.AUTHORITY holds; its --verify clause does not
+DIAGNOSTICS_AUTHORITY = (diagnostics.AUTHORITY.split(";", 1)[0] + "; nothing checks them against the journal: "
+                         "`aisef run --verify` refuses a grade directory")
 
 
 def _candidate(repo: pathlib.Path, head: str) -> str:
-    """The full SHA `head` names in the clone: a branch of the source (origin/<head>), a tag, or a commit SHA."""
+    """The full SHA `head` names in the clone: a branch of the source (origin/<head>), a tag, or a commit SHA — a name,
+    never a revision expression (`~`, `^`, `@{`, `:`, `..` fail git's ref-name rules; HEAD is no branch)."""
+    if head == "HEAD" or git(repo, "check-ref-format", f"refs/heads/{head}").returncode != 0:
+        raise R.RunRefused(f"--head {head!r} is not the name of a branch, a tag or a commit: no revision expression "
+                           "(HEAD, ~n, ^, @{...}, :path, a..b) is accepted")
     names = [f"refs/remotes/origin/{head}", f"refs/tags/{head}"] + ([head] if re.fullmatch(r"[0-9a-f]{7,40}", head) else [])
     for name in names:
         p = git(repo, "rev-parse", "--verify", "--quiet", f"{name}^{{commit}}")
@@ -137,12 +151,17 @@ def grade(project: Project, source: pathlib.Path, head: str, out: pathlib.Path, 
     if not project.stories[stories[0]]["tests"]:
         raise R.RunRefused(f"story {stories[0]} names no tests: the kernel judges a candidate's tests (RFC §15), and "
                            "there are none to judge")
+    src = source.resolve()
+    if out.resolve().is_relative_to(src.parent if src.name == ".git" else src):     # REPO/.git: its work tree too
+        raise R.RunRefused(f"{out} lies inside the repository {source}: a grade never writes there")
     if out.exists():
         raise R.RunRefused(f"{out} exists: a grade directory is never reused or overwritten")
     R.check_git()
     out.mkdir(parents=True)
     rec: dict = {"format": FORMAT, "mode": "grade", "project": project.name, "bundle_digest": project.digest,
                  "plan_hash": project.plan.plan_hash, "baseline": project.plan.baseline, "head": head, "candidate": None,
+                 "scope": {"product_roots": sorted(project.product_roots), "tests": list(project.stories[stories[0]]["tests"]),
+                           "bound": SCOPE_BOUND},
                  "started": clock(), "stage": "invariants", "kernel_digest": R.kernel_digest(),
                  "platform": {"system": platform.system().lower(), "python": platform.python_version()},
                  "review": REVIEW, "authenticity": AUTHENTICITY, "confinement": CONFINEMENT, "verify": VERIFY}
@@ -209,7 +228,11 @@ def grade(project: Project, source: pathlib.Path, head: str, out: pathlib.Path, 
                                              else f"closing failed in state {run._state}")
             events = [{"seq": e.seq, "type": e.type, "data": plain(e.data)} for e in run.events] if run is not None else []
             requests = sum(1 for e in events if e["type"] == "provider/request")
+            if failure is not None:     # what the journal decided before the raise, in its words (as run.execute's E5)
+                results = results or R.outcomes_from(events)
             verdict, blocked, committed = R.delivery(project, events, results, None, [])
+            if failure is not None:
+                blocked.append(f"the grade did not finish: {type(failure).__name__} at stage {rec.get('stage')!r}")
             if requests:    # cannot happen on this path; if it ever does, it is not a grade and never a PASS
                 blocked.append(f"the journal holds {requests} provider request(s): not a grade")
             if run is not None and closed != "SHUTDOWN":
@@ -228,7 +251,7 @@ def grade(project: Project, source: pathlib.Path, head: str, out: pathlib.Path, 
                        failure=None if failure is None else {"type": type(failure).__name__, "detail": str(failure)[:2000],
                                                              "stage": rec.get("stage")})
             if sink is not None:    # the operator's probe observations; its `authority` text speaks of a run's --verify
-                rec["diagnostics"] = {k: v for k, v in sink.report().items() if k != "authority"}
+                rec["diagnostics"] = {**sink.report(), "authority": DIAGNOSTICS_AUTHORITY}
             _write_record(out, rec)
     return rec
 
@@ -245,6 +268,9 @@ def main(argv: list[str] | None = None) -> int:
         rec = grade(bundle.read(a.project), a.repo, a.head, a.out)
     except (bundle.BundleError, R.RunRefused) as e:
         print(f"aisef grade: refused: {e}", file=sys.stderr)
+        return 2
+    except SystemExit as e:     # raised inside the grade (argparse's own exit is above): never a verdict's exit status
+        print(f"aisef grade: error: SystemExit({e.code!r}) raised inside the grade", file=sys.stderr)
         return 2
     except Exception as e:  # noqa: BLE001 — fail closed: an error is exit 2, never a verdict
         print(f"aisef grade: error: {type(e).__name__}: {e}"[:2000], file=sys.stderr)
