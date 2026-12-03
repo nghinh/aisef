@@ -75,8 +75,8 @@ def _candidate(repo: pathlib.Path, head: str) -> str:
         p = git(repo, "rev-parse", "--verify", "--quiet", f"{name}^{{commit}}")
         if p.returncode == 0 and FULL_SHA.fullmatch(p.stdout.strip()):
             return p.stdout.strip()
-    raise R.RunRefused(f"--head {head!r} names no branch, tag or commit of the repository (a commit must be reachable "
-                       "from a branch or a tag: the candidate is graded in a clone)")
+    raise R.RunRefused(f"--head {head!r} names no branch, tag or commit of the repository (resolved in the grade's own "
+                       "clone: a branch, a tag, or 7 to 40 hex digits of a commit)")
 
 
 def _diff_paths(project: Project, repo: pathlib.Path, candidate: str) -> list[str]:
