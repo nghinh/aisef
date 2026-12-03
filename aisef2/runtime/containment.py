@@ -1,0 +1,208 @@
+"""What the run's processes leave alive, found at the points of a story where no range is open (D-036): named, never
+signalled.
+
+A range's own release sees what left it while the escapee's parent is a member (POSIX) or, on Linux, once it is
+orphaned to the range's anchor (a child subreaper) before the anchor is reaped; `orphan_scan` adds, on macOS, what a
+developer session's token or directory still shows. None of them sees (measured on 635b5b83, FINDING-D2-MACOS-ORPHAN-
+ESCAPE-001): on Linux, a hand-off after the anchor is reaped; on macOS, an orphan with neither the token nor the
+directory, and every orphan of a probe, test, tool or OCR range. This module arms the CONTROLLER once, at process entry
+(`aisef run`, before any range starts), so that every process the run starts, through any depth and any detachment,
+stays recognisable for the controller's life:
+
+* **Linux** — the controller is a child subreaper. An orphan below it re-parents to the nearest live subreaper above
+  it — a range's anchor, then the controller — never to init, so every live process the run started stays in the
+  controller's subtree (setsid, a double fork, the escapee's own subreaper flag and a pid namespace whose init is its
+  descendant do not leave it).
+* **macOS** — the controller enters a Seatbelt profile that allows everything, lets `/bin/ps` (setuid: refused inside
+  any profile otherwise, measured) run outside it, and denies the mach-lookup of one global name A that holds 128
+  random bits; its sibling B stays allowed. The profile is inherited through fork, exec, setsid, posix_spawn (a
+  disclaimed one too), chdir, a rebuilt environment and a rewritten argv, and no process can leave it. A process of this
+  run is one for which `sandbox_check` reads deny on A and allow on B: an unsandboxed process reads allow on both, an
+  app-sandboxed one deny on both (measured). The mark is a name, not a file: there is nothing on disk a process of the
+  run could remove or rename to hide from a reading (a file-path mark reads deny for every process once its file is
+  gone).
+* **Windows** — a range is a job no member can leave: nothing is armed, nothing is read (`strays` is empty).
+
+`settle` reads the host until nothing of the run but the controller is alive, or the PL-7 grace ends: what was found
+and went within the grace is returned (named; the outcome is kept); what stays refuses (`RangeEscaped`). Nothing is
+signalled, by this module or by its callers (INV-MUTATION-AUTHORITY: what the code under test did never widens
+destructive authority; the process is identified by the OS — a subtree under a subreaper, a Seatbelt label the process
+cannot drop — never by anything it printed). Fail closed: a controller that cannot be armed refuses the run before it
+starts (`ArmFailed`); an armed controller whose own mark does not read as armed, a host listing that fails or is cut, a
+check that errors on a live pid, or a `ps` that does not list the controller refuses the story (`Unreadable` becomes
+`RangeEscaped`). Not armed (an in-process call: a test, a library use of `execute()`): nothing is found, exactly as
+before — the arming is a process entry's, never a library's.
+
+Costs, macOS: code inside the run cannot apply a sandbox of its own (EPERM) nor exec a setuid binary other than
+`/bin/ps`; a controller that already runs inside a sandbox refuses to start; `sandbox_check` is a private SPI and
+`sandbox_init` deprecated — a change there fails closed (the self-check), never open. Linux: an adopted orphan that
+ends stays a zombie of the controller until the controller exits (a zombie is never counted as alive).
+"""
+
+from __future__ import annotations
+
+import ctypes
+import os
+import subprocess
+import sys
+import time
+
+from aisef2.runtime.process_range import RangeEscaped, descendants, pid_alive, process_table
+
+LINUX = sys.platform.startswith("linux")
+MACOS = sys.platform == "darwin"
+#: PL-7: the same grace and poll as a session's escapee (client.ESCAPEE_GRACE_S, client.POLL_S); never shortened here
+GRACE_S, POLL_S = 60.0, 5.0
+#: a `ps` that has not answered by then is no reading (fail closed), as orphan_scan.READ_TIMEOUT_S
+READ_TIMEOUT_S = 60.0
+BY_TREE = "a live descendant of the controller (the controller is a child subreaper)"
+BY_MARK = "carries this run's Seatbelt mark"
+_PR_SET_CHILD_SUBREAPER = 36
+_SANDBOX_FILTER_GLOBAL_NAME = 2   # enum sandbox_filter_type: NONE 0, PATH 1, GLOBAL_NAME 2
+_PID_SLOTS = 32768                # proc_listallpids buffer: a listing that fills it is cut (fail closed)
+
+
+class Unreadable(Exception):
+    """Whether a process of the run is alive cannot be read."""
+
+
+class ArmFailed(Exception):
+    """The controller could not be armed: the run must not start."""
+
+
+#: Linux "subreaper"; macOS the mark's 128-bit token; None: not armed (Windows, or nobody armed this process)
+ARMED: str | None = None
+#: set by a process entry (`python3 -m aisef`, the console script, `python3 -m aisef2.app.cli`): only then does
+#: `aisef run` arm — an in-process call (a test, a library) never sandboxes or re-parents the process it runs in
+ENTRY = False
+
+
+def _sb():
+    sb = ctypes.CDLL("/usr/lib/libSystem.B.dylib", use_errno=True)
+    sb.sandbox_check.restype, sb.sandbox_check.argtypes = ctypes.c_int, [ctypes.c_int, ctypes.c_char_p, ctypes.c_int]
+    sb.sandbox_init.restype = ctypes.c_int
+    sb.sandbox_init.argtypes = [ctypes.c_char_p, ctypes.c_uint64, ctypes.POINTER(ctypes.c_char_p)]
+    return sb
+
+
+def _names(token: str) -> tuple[str, str]:
+    return f"com.aisef.containment.{token}.a", f"com.aisef.containment.{token}.b"
+
+
+def _denies(sb, pid: int, name: str) -> int:
+    """sandbox_check(pid, "mach-lookup", GLOBAL_NAME | NO_REPORT, name): 1 deny, 0 allow, -1 error. The name is the
+    variadic argument: passed beyond argtypes, so ctypes passes it as one (a fixed 4-argument prototype reads -1 on
+    arm64, measured)."""
+    flags = _SANDBOX_FILTER_GLOBAL_NAME | ctypes.c_int.in_dll(sb, "SANDBOX_CHECK_NO_REPORT").value
+    return sb.sandbox_check(pid, b"mach-lookup", flags, ctypes.c_char_p(name.encode()))
+
+
+def _self_check(sb) -> None:
+    a, b = _names(ARMED)
+    if (_denies(sb, os.getpid(), a), _denies(sb, os.getpid(), b)) != (1, 0):
+        raise Unreadable("the controller's own mark does not read as armed (deny A, allow B)")
+
+
+def arm() -> None:
+    """Arm this process (the controller), once, before any range starts. ArmFailed: the run must not start."""
+    global ARMED
+    if ARMED is not None or os.name == "nt":
+        return
+    if LINUX:
+        if ctypes.CDLL(None, use_errno=True).prctl(_PR_SET_CHILD_SUBREAPER, ctypes.c_ulong(1), ctypes.c_ulong(0),
+                                                    ctypes.c_ulong(0), ctypes.c_ulong(0)) != 0:
+            raise ArmFailed(f"the controller could not become a child subreaper (errno {ctypes.get_errno()})")
+        ARMED = "subreaper"
+        return
+    if not MACOS:
+        raise ArmFailed(f"no containment for {sys.platform}: a process the run starts could not be told from others")
+    sb = _sb()
+    if sb.sandbox_check(os.getpid(), None, 0) != 0:
+        raise ArmFailed("the controller already runs inside a sandbox: a profile cannot be applied inside another "
+                        "(sandbox_apply: EPERM, measured)")
+    token = os.urandom(16).hex()
+    a, _ = _names(token)
+    profile = ('(version 1)(allow default)(allow process-exec (literal "/bin/ps") (with no-sandbox))'
+               f'(deny mach-lookup (global-name "{a}"))')
+    err = ctypes.c_char_p()
+    if sb.sandbox_init(profile.encode(), 0, ctypes.byref(err)) != 0:
+        raise ArmFailed(f"sandbox_init: {err.value!r}")
+    ARMED = token
+    try:
+        _self_check(sb)
+    except Unreadable as e:
+        raise ArmFailed(str(e)) from None
+
+
+def _live(pids: list[int]) -> dict[int, str]:
+    """`pids` without the zombies and the ones already gone, as /bin/ps lists them — asked about the controller too,
+    and an answer that does not list it is no answer."""
+    me = os.getpid()
+    try:
+        r = subprocess.run(["/bin/ps", "-o", "pid=,stat=", "-p", ",".join(map(str, [me, *pids]))],
+                           capture_output=True, timeout=READ_TIMEOUT_S)
+    except (OSError, subprocess.SubprocessError) as e:
+        raise Unreadable(f"/bin/ps: {type(e).__name__}: {e}") from None
+    rows = {}
+    for line in r.stdout.decode("utf-8", "replace").split("\n"):
+        f = line.split()
+        if len(f) == 2 and f[0].isdigit():
+            rows[int(f[0])] = f[1]
+    if me not in rows:
+        raise Unreadable(f"/bin/ps (exit {r.returncode}) did not list the controller")
+    return {pid: BY_MARK for pid in pids if pid in rows and not rows[pid].startswith("Z")}   # a zombie cannot write
+
+
+def strays() -> dict[int, str]:
+    """{pid: why} for every live process of this run but the controller, read now. {} when not armed."""
+    if ARMED is None:
+        return {}
+    me = os.getpid()
+    if LINUX:
+        try:
+            table = process_table()   # /proc; a zombie or dead task is skipped there
+        except Exception as e:   # noqa: BLE001 — any failure to read the table is no reading
+            raise Unreadable(f"/proc: {type(e).__name__}: {e}") from None
+        return {pid: BY_TREE for pid in descendants(table, me)}
+    sb = _sb()
+    _self_check(sb)
+    lp = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+    lp.proc_listallpids.restype, lp.proc_listallpids.argtypes = ctypes.c_int, [ctypes.c_void_p, ctypes.c_int]
+    buf = (ctypes.c_int * _PID_SLOTS)()
+    n = lp.proc_listallpids(buf, ctypes.sizeof(buf))
+    if n <= 0 or n >= _PID_SLOTS:
+        raise Unreadable("proc_listallpids failed or the listing was cut")
+    a, b = _names(ARMED)
+    found = []
+    for pid in buf[:n]:
+        if pid <= 0 or pid == me:
+            continue
+        ra, rb = _denies(sb, pid, a), _denies(sb, pid, b)
+        if (ra, rb) == (1, 0):
+            found.append(pid)
+        elif -1 in (ra, rb) and pid_alive(pid):   # the existing read-only probe: no new signal site
+            raise Unreadable(f"sandbox_check could not read live pid {pid}")
+    return _live(found) if found else {}
+
+
+def settle(name: str, grace_s: float = GRACE_S, poll_s: float = POLL_S, find=None) -> list[int]:
+    """Read the host until nothing of the run but the controller is alive — the pids seen and gone are returned, to be
+    named, and the outcome is kept — or until `grace_s` has passed: RangeEscaped (the story is refused). Each reading
+    follows what a process seen before started meanwhile. A host that cannot be read refuses at once. Never signals.
+    Call it only where no range of the run is open: a range's own members would be found."""
+    find = strays if find is None else find
+    seen: dict[int, str] = {}
+    deadline = time.monotonic() + grace_s
+    while True:
+        try:
+            now = find()
+        except Unreadable as e:
+            raise RangeEscaped(f"{name}: the host could not be read ({e}): a process the run started cannot be "
+                               f"ruled out") from None
+        seen.update(now)
+        if not now:
+            return sorted(seen)
+        if time.monotonic() >= deadline:
+            raise RangeEscaped(f"{name}: processes the run started are alive {grace_s:g}s after its ranges were "
+                               f"released, not signalled, identified by: {now}")
+        time.sleep(poll_s)
