@@ -22,8 +22,9 @@ What the record states, because it is true of this slice: `review.ran` false; `a
 journal, not authenticated (nothing is signed, there is no anchor); `confinement` — none: the candidate's tests and
 the code the probes exercise ran under the privileges of whoever ran the command, and a process they detach can
 outlive the grade (on macOS undetected) and rewrite this directory: the exit status is the verdict, GRADE.json is not
-evidence against the candidate it graded; `scope` — the product roots and tests enforced, which the bundle file
-declares and no seal or approval binds.
+evidence against the candidate it graded; `scope` — the product roots and tests enforced, the scope_hash a human's
+scope approval binds (who, when): an edit of the scope after it was approved is refused at load, before anything is
+written.
 
 Exit status: 0 the verdict is PASS; 1 FAIL (the failing obligation under `failing`); 2 refused, or any error — an
 unexpected exception is never a verdict, and the record it leaves is never PASS."""
@@ -71,8 +72,9 @@ CONFINEMENT = ("none: the candidate's tests and the code the probes exercise ran
                "detected: it can outlive the grade and rewrite this directory, this record included — the exit status "
                "of `aisef grade` is the verdict, this file is not evidence against the candidate it graded")
 VERIFY = "not supported: `aisef run --verify` refuses a grade directory in this release"
-SCOPE_BOUND = ("the bundle file's own declaration: no seal or approval binds product_roots or a story's tests in this "
-               "release (an edit of them after approval still loads); bundle_digest names the file that declared them")
+SCOPE_BOUND = ("a human's scope approval binds it (scope_hash: every key of the bundle but its approvals — product_roots, "
+               "each story's tests and depends_on, the plan, the facts, the requirements document, name and description): "
+               "an edit after the approval is refused at load; the approval is a name attestation, nothing is signed")
 #: what the probe observations are to a grade: the first clause of diagnostics.AUTHORITY holds; its --verify clause does not
 DIAGNOSTICS_AUTHORITY = (diagnostics.AUTHORITY.split(";", 1)[0] + "; nothing checks them against the journal: "
                          "`aisef run --verify` refuses a grade directory")
@@ -144,6 +146,9 @@ def _write_record(out: pathlib.Path, rec: dict) -> None:
 def grade(project: Project, source: pathlib.Path, head: str, out: pathlib.Path, *, clock=time.time) -> dict:
     """Grade `head` of the repository `source` against `project`; the record (also <out>/GRADE.json, whatever happens
     once <out> exists). Raises `run.RunRefused` for an input that does not hold."""
+    if project.scope_approval is None:      # a bundle of aisef-v2-project/1 (identity only), or a Project no load made
+        raise R.RunRefused("the project carries no human approval of its scope (a bundle of aisef-v2-project/1 is read "
+                           "for identity only): nothing is graded — `aisef bundle migrate` it, then approve its scope")
     out, source = pathlib.Path(out).absolute(), pathlib.Path(source).absolute()
     stories = project.order()
     if len(stories) != 1:
@@ -161,7 +166,9 @@ def grade(project: Project, source: pathlib.Path, head: str, out: pathlib.Path, 
     rec: dict = {"format": FORMAT, "mode": "grade", "project": project.name, "bundle_digest": project.digest,
                  "plan_hash": project.plan.plan_hash, "baseline": project.plan.baseline, "head": head, "candidate": None,
                  "scope": {"product_roots": sorted(project.product_roots), "tests": list(project.stories[stories[0]]["tests"]),
-                           "bound": SCOPE_BOUND},
+                           "bound": SCOPE_BOUND, "scope_hash": project.scope_approval.scope_hash,
+                           "approved_by": project.scope_approval.approver,
+                           "approved_at": project.scope_approval.approved_at},
                  "started": clock(), "stage": "invariants", "kernel_digest": R.kernel_digest(),
                  "platform": {"system": platform.system().lower(), "python": platform.python_version()},
                  "review": REVIEW, "authenticity": AUTHENTICITY, "confinement": CONFINEMENT, "verify": VERIFY}
@@ -259,7 +266,7 @@ def grade(project: Project, source: pathlib.Path, head: str, out: pathlib.Path, 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="aisef grade", description="Grade a candidate that already exists (the diff bundle "
                                 "baseline .. REF) against an approved bundle: no developer, no reviewer, no provider.")
-    p.add_argument("--project", required=True, type=pathlib.Path, help="the approved project bundle (aisef-v2-project/1)")
+    p.add_argument("--project", required=True, type=pathlib.Path, help="the approved project bundle (aisef-v2-project/2)")
     p.add_argument("--repo", required=True, type=pathlib.Path, help="the project's git repository (cloned; never written)")
     p.add_argument("--head", required=True, metavar="REF", help="the candidate: a branch, a tag or a commit SHA of REPO")
     p.add_argument("--out", required=True, type=pathlib.Path, help="the grade directory (a new one; it stays as the record)")

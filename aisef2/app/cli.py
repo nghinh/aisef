@@ -33,7 +33,7 @@ def _parser() -> argparse.ArgumentParser:
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="check the inputs and the plan's admission; no provider request")
     mode.add_argument("--verify", action="store_true", help="verify a finished run directory against its journal")
-    p.add_argument("--project", required=True, type=pathlib.Path, help="the project bundle (aisef-v2-project/1)")
+    p.add_argument("--project", required=True, type=pathlib.Path, help="the project bundle (aisef-v2-project/2)")
     p.add_argument("--settings", type=pathlib.Path, help="the run settings (aisef-v2-run/1)")
     p.add_argument("--repo", type=pathlib.Path, help="the project's git repository (cloned; never written)")
     p.add_argument("--out", type=pathlib.Path, help="the run directory (a new one to run; an existing one to verify)")
@@ -92,6 +92,8 @@ def run(argv: list[str]) -> int:
             # moved. It is compiled for IDENTITY under the newest release of bundle_cli.RELEASES that compiles it: its
             # digest is its own bytes, nothing is re-bound, nothing runs. No known release compiles it: the refusal
             # stands. A run and --check take this release's probes only (an earlier bundle: `aisef bundle migrate`).
+            # A bundle of aisef-v2-project/1 (2.0-2.2) carries no scope approval: it loads only here, for identity; one
+            # of this release's format is scope-checked on this path too (a stale scope is refused, never VERIFIED).
             if not a.verify:
                 raise
             try:
@@ -113,9 +115,13 @@ def run(argv: list[str]) -> int:
                                    "verified")
             v = verify(project, a.out, **({"expect_anchor": a.expect_anchor} if a.expect_anchor is not None else {}))
             if release is not None:
-                v.setdefault("notes", []).append(f"the bundle is of release {release}: compiled for identity under its "
-                                                 "probe identities (CR-8), nothing re-bound or executed; this release's "
-                                                 "probes do not compile it")
+                v.setdefault("notes", []).append(f"the bundle is compiled for identity under release {release}'s probe "
+                                                 "identities (CR-8): nothing re-bound or executed; this release does not "
+                                                 "admit it to run")
+            if project.scope_approval is None:
+                v.setdefault("notes", []).append(f"the bundle is {bundle.FORMAT_1}, which carries no human approval of its "
+                                                 "product scope: VERIFIED says the run is consistent with its journal and "
+                                                 "this bundle, not that a human approved its product_roots, tests or plan")
             _print(v)
             return 0 if v["verdict"] == "VERIFIED" else 1
         s = settings.read(a.settings)

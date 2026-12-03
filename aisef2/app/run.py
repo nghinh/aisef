@@ -471,6 +471,9 @@ def execute(project: Project, settings: Settings, source: pathlib.Path, out: pat
     is written — a run refused after the claim leaves its own record and the one claim generation it took (append-only
     history on the predecessor, with the operator's `supersede_claim` assertion if given), never a rewrite — and it is a
     run, never a revision: nothing runs at it."""
+    if project.scope_approval is None:      # a bundle of aisef-v2-project/1 (identity only), or a Project no load made
+        raise RunRefused("the project carries no human approval of its scope (a bundle of aisef-v2-project/1 is read for "
+                         "identity only): nothing is run — `aisef bundle migrate` it, then approve its scope")
     # every path the run hands git or records is absolute: a relative --out given to `git -C out clone ... out/repo`
     # would clone into out/out/repo (found by the CLI integration run, V2.1)
     out, source = pathlib.Path(out).absolute(), pathlib.Path(source).absolute()
