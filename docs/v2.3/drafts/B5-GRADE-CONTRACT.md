@@ -14,7 +14,8 @@ with the kernel's own story path minus DEVELOP and minus the review: ADMIT at th
 (two parties, two checkouts) → QUALITY (the story's tests: execution, vacuity, relevance, regressions) → SCAN (the
 local scanner, informational) → MERGE into the run's own clone → POST_MERGE re-proof → DECIDE.
 
-It makes no provider request, starts no client, and imports no client module. Nothing in `REPO` is written.
+It makes no provider request and starts no client: nothing of `app/client.py` or `app/preflight.py` is called (both
+are imported, through `app/run.py`, whose helpers `grade` reuses). Nothing in `REPO` is written.
 
 ## 2. Inputs
 
@@ -22,7 +23,7 @@ It makes no provider request, starts no client, and imports no client module. No
 |---|---|---|
 | `--project` | a project bundle, `aisef-v2-project/1` | loaded by `bundle.read`, the function `aisef run` loads it with: every seal re-checked, every contract approved by a `human:<name>`, every spec compiled under this release's probes |
 | `--repo` | the project's git repository | cloned (`--no-hardlinks`) into `DIR/repo`; the source is never written; every git runs under the kernel's isolated configuration (B4) |
-| `--head` | the candidate: a branch, a tag, or a commit SHA (7–40 hex) of `REPO` | resolved in the run's own clone, in this order: branch (`origin/<REF>`), tag, SHA. A commit no branch or tag reaches is not in the clone: refused |
+| `--head` | the candidate: a branch, a tag, or a commit SHA (7–40 hex) of `REPO` | resolved in the grade's own clone, in this order: branch (`origin/<REF>`), tag, SHA (a commit the clone holds; a clone of a local repository copies its object store, so a commit no ref reaches still resolves by SHA). No revision expression (`a..b`, `x^{tree}`, `refs/...`) is accepted |
 | `--out` | the grade directory | must not exist; never reused, never removed |
 
 `grade` approves nothing. There is no flag that approves, skips a check, or names a different baseline: the baseline
@@ -35,24 +36,26 @@ Refused before anything is written (no `DIR`):
 1. the bundle does not load — unreadable, not a bundle, a seal that does not bind, **a contract without a binding
    human approval** (`bundle.BundleError`, the text `aisef run` prints);
 2. the plan holds more than one story (this slice grades exactly one);
-3. `DIR` exists;
-4. git is older than 2.31 (B4).
+3. the story names no tests (the kernel's quality stage judges the candidate's tests, and its `DeveloperTests`
+   refuses an empty set: with none there is nothing to judge);
+4. `DIR` exists;
+5. git is older than 2.31 (B4).
 
 Refused after `DIR` was created (the directory stays as the record of the refusal, `GRADE.json` says
 `delivery_verdict: NOT_REACHED` with the refusal under `failure`; nothing of the candidate was executed):
 
-5. the repository cannot be cloned, does not hold the plan's baseline, or its requirements document at the baseline is
+6. the repository cannot be cloned, does not hold the plan's baseline, or its requirements document at the baseline is
    not the bundle's (`run.check_repository`) — **baseline identity**;
-6. the serve-surface tripwire finds sealed stimulus/observable content or the bundle in the tree at the baseline
+7. the serve-surface tripwire finds sealed stimulus/observable content or the bundle in the tree at the baseline
    (`tripwire.scan_repo`, as a run);
-7. **the plan is not admitted** — the nine static checks of RFC §12 with this release's calibrations (`run.admit`); this
+8. **the plan is not admitted** — the nine static checks of RFC §12 with this release's calibrations (`run.admit`); this
    is what `aisef bundle lint` reports as NOT_READY;
-8. `--head` names no branch, tag or commit of the repository;
-9. the candidate is the baseline, or its tree does not differ from the baseline's (an empty diff is not a candidate);
+9. `--head` names no branch, tag or commit of the repository;
 10. the baseline is not an ancestor of the candidate (the diff would not be the candidate's own change);
-11. **scope**: the diff touches a path outside the bundle's `product_roots` (each path is named).
+11. the candidate is the baseline, or its tree does not differ from the baseline's (an empty diff is not a candidate);
+12. **scope**: the diff touches a path outside the bundle's `product_roots` (up to ten paths are named).
 
-Rule 11 is new in `grade`. A normal run tells its developer session to work inside `product_roots` but does not
+Rule 12 is new in `grade`. A normal run tells its developer session to work inside `product_roots` but does not
 enforce it on the commit; `grade` receives a diff nobody constrained, so it enforces the only scope a bundle
 declares. The requirements document is outside `product_roots` in every shipped example, so a candidate that edits
 it is refused by the same rule.
@@ -69,7 +72,7 @@ A grade run writes one journal, format 3, at `DIR/run/journals/aisef-grade.jsonl
 and its six control projections (the writer refuses anything they refuse). Event types it may hold:
 
     run/begin  capability/resolved  run/spec-resolved  plan/frozen
-    story/begin  story/resource-acquired  story/resource-released  probe/evaluated  story/admitted
+    story/begin  story/resource-acquired  story/resource-released  probe/evaluated  story/admitted  story/plan-drift
     gate/check  proof/verified  tests/adequacy  tool/invoked  tool/result
     gate/decision  story/commit | failure/observed + story/rollback  story/dispose  story/end
     run/dispose-begin  run/end        (run/interrupted when the run is interrupted)
@@ -91,7 +94,7 @@ directory ends with a record. A directory without `GRADE.json` is not a grade re
 |---|---|
 | `mode` | `"grade"` |
 | `baseline`, `head`, `candidate`, `diff` | the bundle's baseline, the ref as given, the full SHA graded, the paths the diff touches |
-| `delivery_verdict` | `PASS`, `FAIL` or `NOT_REACHED`, re-derived from the journal by `run.delivery`; never `PASS` when the run raised or when the journal holds a provider request |
+| `delivery_verdict` | `PASS`, `FAIL` or `NOT_REACHED`, re-derived from the journal by `run.delivery`; never `PASS` when the run raised, when it did not end in a normal shutdown (closing raised, or the shutdown was refused and the run interrupted), or when the journal holds a provider request |
 | `failing` | on FAIL: each `gate/check` row that did not pass — the obligation (`S1:proof:C-ADD`, `S1:quality`, `S1:post-merge:C-ADD`, …) and its detail |
 | `productproof`, `story_outcomes`, `admission`, `journal`, `runspec_hash`, `invariants`, `stimulus_tripwire`, `scanner`, `diagnostics` | as a run record |
 | `provider_requests` | counted from the journal; `0` |
@@ -110,7 +113,7 @@ and every reader of one (`aisef run --verify`, `aisef run --parent`, `aisef bund
 |---|---|
 | 0 | `delivery_verdict` PASS |
 | 1 | FAIL (the failing obligation is printed under `failing`) |
-| 2 | refused (§3), or any error: an unexpected exception is printed as `aisef grade: error: …`, exit 2, and the record — if `DIR` was created — is never PASS |
+| 2 | refused (§3), or any error: an unexpected exception is printed as `aisef grade: error: …`, exit 2, and the record — if `DIR` was created — is never PASS. A kernel `InvariantError` is a `BaseException` that nothing inside `aisef2` may hold (RFC §4): `grade` does not catch it; the `aisef` dispatcher (`aisef/cli/parser.py`) lets the process end with its traceback and status 2 — never the status 1 an uncaught exception would exit with, which is FAIL's. An interruption (Ctrl-C) is not mapped: the record is written, never PASS, and the process ends as Python ends it |
 
 stdout: one JSON object (`project`, `mode`, `baseline`, `candidate`, `delivery_verdict`, `delivery_blocked_by`,
 `failing`, `story_outcomes`, `provider_requests`, `review`, `authenticity`, `confinement`, `record`). Refusals and
