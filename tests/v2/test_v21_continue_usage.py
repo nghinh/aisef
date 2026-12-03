@@ -171,6 +171,24 @@ class Continue(ProductBase):
                 v = verify(self.project, given)
             self.assertEqual((v["verdict"], v.get("problems")), ("VERIFIED", []), given)
 
+    def test_a_continuation_carries_no_scope_approval_and_loads_once_a_human_approves_its_scope(self):
+        """Lane A (N28): a continuation is a new scope (plan, baseline, stories) — written with `scope_approval` null,
+        reported unapproved with the scope_hash a human approves, refused at load until `approve_scope`."""
+        doc, report = bundle_cli.continue_from(self.doc, self.first)
+        self.assertIsNone(doc["scope_approval"])
+        self.assertIsNotNone(self.doc["scope_approval"])
+        self.assertEqual((report["scope_hash"], report["scope_approved"]), (bundle.scope_hash(doc), False))
+        self.assertTrue(report["next"].startswith(f"aisef bundle approve-scope <this bundle> --approver {bundle_cli.PLACEHOLDER} "),
+                        report["next"])
+        with self.assertRaises(bundle.ScopeUnapproved) as c:
+            bundle.load(doc)
+        self.assertIn("the bundle's scope is not approved", str(c.exception))
+        copied = dict(doc, scope_approval=self.doc["scope_approval"])     # the run's approval does not carry over
+        with self.assertRaises(bundle.ScopeUnapproved) as c:
+            bundle.load(copied)
+        self.assertIn("its scope changed after it was approved", str(c.exception))
+        self.assertEqual(bundle.load(bundle_cli.approve_scope(doc, "human:t", 1.0)).scope_approval.approver, "human:t")
+
     def test_a_merge_the_journal_never_committed_is_left_out(self):
         s1 = next(e.data["revision"] for e in self.journal("first").events if e.type == "story/commit")
         repo = self.first / "repo"
