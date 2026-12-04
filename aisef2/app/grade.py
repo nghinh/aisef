@@ -279,7 +279,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", required=True, type=pathlib.Path, help="the grade directory (a new one; it stays as the record)")
     a = p.parse_args(argv)
     try:
-        rec = grade(scope_signature.read(a.project, scope_signature.trust_of(a.trusted_approver)), a.repo, a.head, a.out)
+        rec = grade(scope_signature.read(a.project, a.trusted_approver), a.repo, a.head, a.out)
     except (bundle.BundleError, R.RunRefused) as e:
         print(f"aisef grade: refused: {e}", file=sys.stderr)
         return 2

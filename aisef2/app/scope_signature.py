@@ -128,9 +128,12 @@ def load(data: Mapping, trust: Trust) -> B.Project:
     return _authenticate(B.load(data), trust)
 
 
-def read(path, trust: Trust) -> B.Project:
-    """The project of the bundle file at `path` (`bundle.read`), its scope approval authenticated under `trust`."""
-    return _authenticate(B.read(path), trust)
+def read(path, trust) -> B.Project:
+    """The project of the bundle file at `path` (`bundle.read`), its scope approval authenticated under `trust`: a Trust,
+    or the operator's `--trusted-approver` values, parsed (`trust_of`) once the bundle has loaded — a bundle that does
+    not hold is refused for what it is before an anchor is asked for."""
+    project = B.read(path)
+    return _authenticate(project, trust if isinstance(trust, Trust) else trust_of(trust))
 
 
 def unsigned(bundle: Mapping) -> dict:

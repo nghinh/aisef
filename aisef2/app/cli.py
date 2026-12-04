@@ -96,7 +96,7 @@ def run(argv: list[str]) -> int:
     try:
         release = None
         try:
-            project = scope_signature.read(a.project, scope_signature.trust_of(a.trusted_approver))
+            project = scope_signature.read(a.project, a.trusted_approver)
         except bundle.BundleError as refused:
             # CR-8 (docs/v2.3/COMPATIBILITY-MATRIX.md), `--verify` of a bundle of aisef-v2-project/1 (2.0-2.2) only: it
             # carries no scope approval, and an earlier release ran it under spec ids of that release's probe
