@@ -269,11 +269,11 @@ class _Real(unittest.TestCase):
         argv = [*wrap, PY, "-c", CONTROLLER, json.dumps(spec)]
         env = {**os.environ, "PYTHONPATH": str(ROOT), "PYTHONDONTWRITEBYTECODE": "1"}
         if background:
-            p = subprocess.Popen(argv, stdout=subprocess.PIPE, text=True, env=env, cwd=self.tmp)
+            p = subprocess.Popen(argv, stdout=subprocess.PIPE, text=True, encoding="utf-8", env=env, cwd=self.tmp)
             self.started.append(p)
             self.addCleanup(p.stdout.close)
             return p
-        r = subprocess.run(argv, capture_output=True, text=True, env=env, cwd=self.tmp, timeout=120)
+        r = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", env=env, cwd=self.tmp, timeout=120)
         self.assertEqual(r.returncode, 0, r.stderr[-2000:])
         return json.loads(r.stdout.splitlines()[-1])
 
