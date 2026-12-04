@@ -151,7 +151,8 @@ with a fake client and provider). On Windows the package installs and the kernel
   verifies (V21-30).
 - **VERIFIED is evidence about the journaled revisions only (X3).** It re-derives the final `main` from the journal —
   the last committed revision, reached from the baseline only through the kernel's own merges of candidates the
-  journal proved — and checks the run's `repo/` holds it. It runs no probe: it says nothing of a later HEAD, another
+  journal proved (past it, on a run that did not deliver, at most the kernel's merge of a story refused before its
+  commit) — and checks the run's `repo/` holds it. It runs no probe: it says nothing of a later HEAD, another
   repository or a commit the journal does not name (`aisef run --verify` prints this as `scope`).
 
 The whole 2.1 backlog, each item with its reproducer status: [V2.1-BACKLOG.md](V2.1-BACKLOG.md).

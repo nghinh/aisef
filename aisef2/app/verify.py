@@ -105,9 +105,10 @@ _HEX64 = re.compile(r"[0-9a-f]{64}")
 #: X3 (Delivery Gate 1): what VERIFIED attests, and what it does not
 SCOPE = ("VERIFIED attests the run directory as its journal decided it: the journal reconstructs and is the one "
          "RUN.json names; the record's verdict, outcomes, ProductProof account, spend, settings and usage re-derive from "
-         "it; and, where the run's repo/ is there, the record's final_main is the main the journal leaves (its last "
+         "it; and, where the run's repo/ is there, the record's final_main is the main the journal leaves - its last "
          "committed revision, reached from the plan baseline only through the kernel's merges of candidates the journal "
-         "proved) and is that repository's main now. It is evidence about the journaled revisions only: no probe runs "
+         "proved, and past it at most the kernel's own merge of a story refused after that merge, before its commit - "
+         "and is that repository's main now. It is evidence about the journaled revisions only: no probe runs "
          "here, and it says nothing of a later HEAD, another repository or a commit the journal does not name. "
          "Consistency, not authenticity: a consistent rewrite of the record, the journal and the manifest is refuted "
          "only against the anchor the run printed (--expect-anchor).")
