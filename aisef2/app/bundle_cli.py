@@ -9,7 +9,9 @@
                      its human, once its contracts are approved: every key of the bundle but the signature (contract
                      approvals, product roots, each story's tests and depends_on, the plan, facts, requirements
                      document, name and description) — an edit of any of them afterwards is refused at load
-    aisef bundle sign-scope B --approver human:NAME --show  what would be signed (the whole bundle): no key, no file
+    aisef bundle sign-scope B --approver human:NAME --show  what would be signed (the whole bundle, non-ASCII escaped):
+                     no key, no file; `--expect-bundle-hash H` (the bundle_hash it printed) then refuses to sign any
+                     other bundle the file holds by the time it is signed
     aisef bundle lint B [--trusted-approver human:NAME=PUBLIC_KEY ...]   approvals, the scope signature, admission
                      (RFC §12), calibration, clause coverage; READY only with the trust anchor `aisef run` will be given
     aisef bundle explain B                                  per story: each criterion, its contract, probe and class
@@ -1211,6 +1213,8 @@ def main(argv: list[str] | None = None) -> int:
                                                      "(openssl genpkey -algorithm ed25519), readable by you only")
     sc.add_argument("--out", type=pathlib.Path)
     sc.add_argument("--show", action="store_true", help="print what would be signed; read no key, write nothing")
+    sc.add_argument("--expect-bundle-hash", metavar="SHA256",
+                    help="the bundle_hash --show printed, of the bundle you read: refused when the one signed is another")
     ln = sub.add_parser("lint", help="approvals, the scope signature, admission, calibration, clause coverage")
     ln.add_argument("bundle", type=pathlib.Path)
     ln.add_argument("--trusted-approver", action="append", metavar="human:NAME=PUBLIC_KEY",
@@ -1253,8 +1257,10 @@ def main(argv: list[str] | None = None) -> int:
         if a.command == "sign-scope":
             if not a.show and (a.key is None or a.out is None):
                 p.error("sign-scope needs --key and --out (or --show)")
-            if a.show and (a.key is not None or a.out is not None):
-                p.error("--show reads no key and writes nothing: give neither --key nor --out")
+            if a.show and (a.key is not None or a.out is not None or a.expect_bundle_hash is not None):
+                p.error("--show reads no key and writes nothing: give neither --key, --out nor --expect-bundle-hash")
+            if a.expect_bundle_hash is not None and not re.fullmatch(r"[0-9a-f]{64}", a.expect_bundle_hash):
+                p.error("--expect-bundle-hash is the 64-hex bundle_hash `sign-scope --show` printed")
             src = _read(a.bundle)
             if a.approver == PLACEHOLDER:
                 raise B.BundleError(f"{PLACEHOLDER} is the placeholder of a printed command, not a person: write "
@@ -1264,11 +1270,15 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps({"approver": a.approver, "bundle_hash": B.bundle_hash(doc), "replaced": _replaced(src),
                                   "not_bound": NOT_BOUND,
                                   "signs": {k: v for k, v in doc.items() if k != "scope_approval"}},
-                                 indent=1, sort_keys=True, ensure_ascii=False))
+                                 indent=1, sort_keys=True))     # escaped: no bidi or control character reaches the terminal
                 return 0
             import time
             key = scope_signature.read_key(a.key)
             doc = scope_signature.signed(src, a.approver, key, int(time.time()))
+            if a.expect_bundle_hash is not None and doc["scope_approval"]["payload"]["bundle_hash"] != a.expect_bundle_hash:
+                raise B.BundleError(f"{a.bundle} holds a bundle of bundle_hash "
+                                    f"{doc['scope_approval']['payload']['bundle_hash'][:16]}, not the "
+                                    f"{a.expect_bundle_hash[:16]} you read: its signature is discarded, nothing is written")
             _write_new(a.out, doc)
             payload, plan = doc["scope_approval"]["payload"], doc["plan"]
             print(json.dumps({"written": str(a.out), "approver": a.approver, "key_fingerprint": payload["key_fingerprint"],

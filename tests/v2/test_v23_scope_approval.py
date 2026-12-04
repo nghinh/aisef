@@ -546,6 +546,16 @@ class Shapes(Base):
                 self.assertEqual(len(err.splitlines()), 1, err)
                 self.assertIn(NO_ONE, err)
 
+    def test_SN31_show_prints_no_bidi_or_control_character_raw(self):
+        """fix round (attack review F5): what the Owner reads before signing is escaped, as the signing output is."""
+        d = doc(which=1)
+        d["description"] += " \u202e\u0085 reversed"
+        code, text, err = cli("bundle", "sign-scope", self.write(d), "--approver", OWNER, "--show")
+        self.assertEqual(code, 0, err)
+        self.assertTrue(text.isascii(), text)
+        self.assertIn("\\u202e", text)
+        self.assertEqual(json.loads(text)["signs"]["description"], d["description"])
+
 
 @needs_backend
 class TrustAndSignature(Base):
@@ -746,6 +756,31 @@ class KeyCustody(Base):
                                       "--out", out)
                 self.assertEqual((code, text, out.exists()), (2, "", False), err)
                 self.assertEqual(len(err.splitlines()), 1, err)
+
+    def test_SN30_sign_scope_signs_only_the_bundle_show_printed(self):
+        """fix round (attack review F5): the file is swapped between `--show` and signing — refused, nothing written."""
+        src = self.write(doc(which=1))
+        code, text, err = cli("bundle", "sign-scope", src, "--approver", OWNER, "--show")
+        self.assertEqual(code, 0, err)
+        shown = json.loads(text)["bundle_hash"]
+        swapped = doc(which=1)
+        swapped["description"] += " SWAPPED AFTER THE OWNER READ IT"
+        src.write_text(json.dumps(swapped), encoding="utf-8")
+        out = out_dir("swapped")
+        code, text, err = cli("bundle", "sign-scope", src, "--approver", OWNER, "--key", KEY, "--expect-bundle-hash",
+                              shown, "--out", out)
+        self.assertEqual((code, text, out.exists()), (2, "", False), err)
+        self.assertIn(f"not the {shown[:16]} you read", err)
+        src.write_text(json.dumps(doc(which=1)), encoding="utf-8")
+        code, text, err = cli("bundle", "sign-scope", src, "--approver", OWNER, "--key", KEY, "--expect-bundle-hash",
+                              shown, "--out", out)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(json.loads(text)["signed_scope"]["bundle_hash"], shown)
+        for name, argv in (("uppercase", ("--key", KEY, "--expect-bundle-hash", shown.upper(), "--out", out_dir("x"))),
+                           ("with --show", ("--show", "--expect-bundle-hash", shown))):
+            with self.subTest(name):
+                code, text, err = cli("bundle", "sign-scope", src, "--approver", OWNER, *argv)
+                self.assertEqual((code, text), (2, ""), err)
 
 
 @needs_backend
