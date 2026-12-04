@@ -36,7 +36,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from aisef2.app import bundle, bundle_cli  # noqa: E402
+from aisef2.app import bundle  # noqa: E402
 from aisef2.app import review_verify as V  # noqa: E402
 from aisef2.arch.enums import ObligationRole, Polarity, SubjectAbsence, SubjectKind  # noqa: E402
 from aisef2.plan.obligation import EXPECTED_AT_PARENT, NOT_PREREGISTERED, Plan, PlanObligation  # noqa: E402
@@ -44,6 +44,7 @@ from aisef2.probe import catalog  # noqa: E402
 from aisef2.product.approval import ContractApproval, Requirement  # noqa: E402
 from aisef2.product.compiler import ProbeRef, compile_spec  # noqa: E402
 from aisef2.product.contract import BehaviorContract, Subject  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 APP = "app:__main__"
 REFERENCE = ROOT / "tests/v2/fixtures/workloads/ledgerlock-reference/reference/ledgerlock"
@@ -71,7 +72,7 @@ def _project() -> bundle.Project:
     facts = {f"C{n}": {"requirement": req.id, "section": "§1", "clause": "1.2", "clause_text": "it behaves",
                        "subject": "python -m app"} for n in (1, 2)}
     doc = "# Calc\n"
-    return bundle.load(bundle_cli.approve_scope(bundle.dump(      # lane A: its scope approved by the same fixture owner
+    return bundle.load(scope_keys.signed(bundle.dump(      # lane A: its scope approved by the same fixture owner
         name="calc", description="A calculator command.", requirements_path="docs/requirements.md",
         requirements_sha256=hashlib.sha256(doc.encode()).hexdigest(), product_roots=("app", "tests"), requirements=(req,),
         contracts=contracts, approvals=approvals, plan=plan, facts=facts,

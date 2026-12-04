@@ -40,7 +40,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from aisef2.app import adapters as ad  # noqa: E402
-from aisef2.app import bundle, cli, settings, usage  # noqa: E402
+from aisef2.app import cli, settings, usage  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from aisef2.app.verify import _projection_refusal, verify  # noqa: E402
 from aisef2.arch.enums import EventType as T  # noqa: E402
@@ -48,13 +48,14 @@ from aisef2.journal import compat, event as ev, format2, format3  # noqa: E402
 from aisef2.product.contract import canonical  # noqa: E402
 from tests.v2 import test_app_run as e2e  # noqa: E402
 from tests.v2.test_v21_r3_usage_no_progress import SHA, TESTS, UNSAT, Script, events_of, repeat, written  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 _PROJECT = None
 
 
 def setUpModule() -> None:
     global _PROJECT
-    _PROJECT = bundle.load(e2e.project_bundle("a" * 40))
+    _PROJECT = scope_keys.load(e2e.project_bundle("a" * 40))
 
 
 def run_dir(tmp: pathlib.Path, text: str, *, no_progress=None) -> pathlib.Path:
@@ -239,7 +240,7 @@ class RefusedJournals(_Tmp):
         (self.tmp / "project.json").write_text(json.dumps(e2e.project_bundle("a" * 40)), encoding="utf-8")
         shown, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(shown), contextlib.redirect_stderr(err):
-            code = cli.run(["--project", str(self.tmp / "project.json"), "--verify", "--out", str(out)])
+            code = cli.run(["--project", str(self.tmp / "project.json"), "--verify", "--out", str(out), *scope_keys.trusted()])
         self.assertEqual(code, 1)
         doc = json.loads(shown.getvalue())
         self.assertEqual(doc["verdict"], "REFUTED")
@@ -321,7 +322,7 @@ class ExecutedRun(unittest.TestCase):
     def test_a_story_that_failed_twice_the_same_way_is_reported_by_the_run_and_verified(self):
         with tempfile.TemporaryDirectory() as t:
             tmp = pathlib.Path(t).resolve()
-            project = bundle.load(e2e.project_bundle(e2e.make_repo(tmp / "source")))
+            project = scope_keys.load(e2e.project_bundle(e2e.make_repo(tmp / "source")))
             client = tmp / "client" / "opencode"
             client.parent.mkdir()
             client.write_text(f"#!{sys.executable}\nADD = {e2e.ADD!r}\nTEST = {e2e.TEST!r}\n" + e2e.FAKE_CLIENT)

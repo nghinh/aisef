@@ -33,6 +33,7 @@ from aisef2.app import bundle as B  # noqa: E402
 from aisef2.app import bundle_cli  # noqa: E402
 from aisef2.app import calibrations as shipped  # noqa: E402
 from tests.v2 import ledgerlock_candidate as LL  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 LEDGERLOCK_2_0_0 = ROOT / "closure-evidence/v2/release/LEDGERLOCK-PROJECT.json"
 CALC3 = ("BC-ADD", "BC-MUL", "BC-TOTAL", "BC-STDLIB")
@@ -73,8 +74,9 @@ def build_calc3(tmp: pathlib.Path) -> dict:
                                 "--out", d / f"b{n}.json")
         _ok(code, err, f"approve {c}")
         cur = d / f"b{n}.json"
-    code, _, err = run_main("approve-scope", cur, "--approver", "human:example-owner", "--out", d / "scoped.json")
-    _ok(code, err, "approve-scope")     # lane A: and its scope, by the same owner
+    code, _, err = run_main("sign-scope", cur, "--approver", "human:example-owner", "--key", scope_keys.key_file(d),
+                            "--out", d / "scoped.json")
+    _ok(code, err, "sign-scope")     # lane A: and its scope, signed by the same owner (the TEST-ONLY key)
     cur = d / "scoped.json"
     return {"dir": d, "authoring": json.loads((d / "authoring.json").read_text(encoding="utf-8")),
             "sealed": d / "b0.json", "approved": cur}
@@ -89,11 +91,15 @@ def plan_order(bundle_path: pathlib.Path) -> list[str]:
 def lint_of(path: pathlib.Path, calibrations=None) -> tuple[int, dict, str]:
     """`aisef bundle lint PATH` (with the shipped calibrations table replaced by `calibrations`, when given):
     (exit status, the printed report — {} when it printed none, as a refused input does —, stderr)."""
+    try:        # lane A: lint is READY only under a trust anchor — the TEST-ONLY key, for the approver the file names
+        trust = scope_keys.trusted(scope_keys.claimed(json.loads(path.read_text(encoding="utf-8"))))
+    except ValueError:
+        trust = []
     if calibrations is None:
-        code, out, err = run_main("lint", path)
+        code, out, err = run_main("lint", path, *trust)
     else:
         with mock.patch.object(shipped, "CALIBRATIONS", calibrations):
-            code, out, err = run_main("lint", path)
+            code, out, err = run_main("lint", path, *trust)
     return code, json.loads(out) if out.strip() else {}, err
 
 
@@ -246,7 +252,7 @@ class LintCoverageByFactsIsPartOfTheVerdict(_Calc3):
         doc, _ = bundle_cli.seal(a, repo=self.calc3["dir"] / "repo")
         for c in (*CALC3, "BC-9"):
             doc = bundle_cli.approve(doc, c, "human:t", 1.0)
-        doc = bundle_cli.approve_scope(doc, "human:t", 1.0)     # lane A: and its scope
+        doc = scope_keys.signed(doc, "human:t", 1.0)     # lane A: and its scope
         path = self.calc3["dir"] / "with-r9.json"
         path.write_text(json.dumps(doc), encoding="utf-8")
         code, report, err = lint_of(path)
@@ -313,7 +319,7 @@ class MigrateStatesTheTwoPlanHashes(unittest.TestCase):
         self.assertNotEqual(self.doc["plan"]["plan_hash"], out["plan"]["plan_hash"])     # the plan did change
         self.assertEqual(report["plan_hash"]["from"], self.doc["plan"]["plan_hash"])
         self.assertEqual(report["plan_hash"]["to"], out["plan"]["plan_hash"])
-        self.assertEqual(B.load(bundle_cli.approve_scope(LL.approved(out, report), LL.STAND_IN, 1.0)).plan.plan_hash,
+        self.assertEqual(B.load(scope_keys.signed(LL.approved(out, report), LL.STAND_IN, 1.0)).plan.plan_hash,
                          report["plan_hash"]["to"])     # lane A: once its contracts and its scope are approved
 
     def test_the_command_prints_the_same_pair_for_the_file_it_wrote(self):

@@ -34,11 +34,12 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from aisef2.app import adapters as ad  # noqa: E402
-from aisef2.app import bundle, client, review_ocr  # noqa: E402
+from aisef2.app import client, review_ocr  # noqa: E402
 from aisef2.orchestrate.adapters import CapabilityUnrunnable  # noqa: E402
 from tests.v2 import test_app_run as e2e  # noqa: E402
 from tests.v2 import test_v21_review_chain as chain  # noqa: E402
 from tests.v2.test_v21_ocr_declared import ANSWERS, PINNED_LINE, REFUSED  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 POSIX = unittest.skipUnless(os.name == "posix", "the finder is a script started by its shebang")
 
@@ -119,7 +120,7 @@ class Gate(unittest.TestCase):
         run = types.SimpleNamespace(events=[types.SimpleNamespace(type="story/begin",
                                                                   data={"story_id": "S1", "parent": self.baseline})],
                                     state=lambda proj: {"S1": {"attempt": 1}})
-        return ad.Reviewer(run, bundle.load(e2e.project_bundle(self.baseline)), self.logs,
+        return ad.Reviewer(run, scope_keys.load(e2e.project_bundle(self.baseline)), self.logs,
                            {"budget": budget, "secrets": ()}, 60.0, review=pin,
                            route={"url": "http://127.0.0.1:9/v1", "token": "fixture-token-value", "model": "m",
                                   "env": {"PATH": os.environ["PATH"]}})

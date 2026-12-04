@@ -21,7 +21,8 @@ if str(ROOT) not in sys.path:
 
 from aisef2.app import cli  # noqa: E402
 
-USAGE = ("usage: aisef run [-h] [--check | --verify] --project PROJECT [--settings SETTINGS] [--repo REPO] [--out OUT] "
+USAGE = ("usage: aisef run [-h] [--check | --verify] --project PROJECT [--trusted-approver human:NAME=PUBLIC_KEY] "
+         "[--settings SETTINGS] [--repo REPO] [--out OUT] "
          "[--expect-anchor SHA256] [--parent PARENT] [--anchor-out ANCHOR_OUT] [--accept-unaccounted] "
          "[--supersede-claim SHA256]")
 
@@ -52,7 +53,9 @@ class Parser(unittest.TestCase):
             " -h, --help show this help message and exit"
             " --check check the inputs and the plan's admission; no provider request"
             " --verify verify a finished run directory against its journal"
-            " --project PROJECT the project bundle (aisef-v2-project/2)"
+            " --project PROJECT the signed project bundle (aisef-v2-project/2)"
+            " --trusted-approver human:NAME=PUBLIC_KEY an approver whose scope signature you accept (repeatable): a"
+            " value kept where the developer cannot write, never a path"      # lane A (A-Q4): the trust anchor
             " --settings SETTINGS the run settings (aisef-v2-run/1)"
             " --repo REPO the project's git repository (cloned; never written)"
             " --out OUT the run directory (a new one to run; an existing one to verify)"

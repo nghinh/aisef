@@ -21,6 +21,7 @@ if str(ROOT) not in sys.path:
 from aisef2.app import bundle_cli, client, settings  # noqa: E402
 from tests.v2.test_app_run import ROUTE, SETTINGS, ProductBase, git  # noqa: E402
 from validation.experiments import harness as H  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 #: the hidden evaluator: one approved contract no arm is shown (add(10, -4) == 6, not the public example)
 EVALUATOR = {"format": "aisef-v2-authoring/1", "name": "calc-hidden", "description": "hidden evaluator",
@@ -40,7 +41,7 @@ class Experiment(ProductBase):
     def setUp(self) -> None:
         super().setUp()
         doc, _ = bundle_cli.seal(EVALUATOR, repo=self.tmp / "source")
-        self.evaluator = bundle_cli.approve_scope(bundle_cli.approve(doc, "BC-HIDDEN-ADD", "human:experiment-owner", 1.0),
+        self.evaluator = scope_keys.signed(bundle_cli.approve(doc, "BC-HIDDEN-ADD", "human:experiment-owner", 1.0),
                                                   "human:experiment-owner", 1.0)     # lane A: and its scope
         self.evaluator_path = self.tmp / "hidden" / "evaluator.json"
         self.evaluator_path.parent.mkdir()

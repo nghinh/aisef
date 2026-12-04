@@ -36,13 +36,14 @@ from aisef2.journal import format3  # noqa: E402
 from tests.v2.test_app_run import (ADD, FAKE_CLIENT, SETTINGS, TEST, client_config, make_repo, project_bundle,  # noqa: E402
                                    provider, scoped)
 from tests.v2.test_v21_continue_usage import AUTHORING  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 
 def _seal_and_approve(authoring: dict, repo: pathlib.Path) -> dict:
     doc, _ = bundle_cli.seal(authoring, repo=repo)
     for contract in ("BC-ADD", "BC-MUL"):
         doc = bundle_cli.approve(doc, contract, "human:t", 1.0)
-    return bundle_cli.approve_scope(doc, "human:t", 1.0)     # lane A: and its scope, by the same human
+    return scope_keys.signed(doc, "human:t", 1.0)     # lane A: and its scope, by the same human
 
 
 class World:
@@ -59,7 +60,7 @@ class World:
         (client.parent / "mode").write_text("write")
         self.first = tmp / "first"
         with mock.patch.object(ad, "scanner", lambda: ad.NoScanner()), mock.patch.dict(os.environ, client_config(tmp)):
-            rec = R.execute(bundle.load(self.doc), settings.load(SETTINGS), self.source, self.first,
+            rec = R.execute(scope_keys.load(self.doc), settings.load(SETTINGS), self.source, self.first,
                             client_exe=str(client), cals=R.calibrations(), transport=provider())
         if rec["story_outcomes"] != {"S1": ["COMMIT"]}:
             raise RuntimeError(f"the fixture run is not the one these tests need: {rec['story_outcomes']}")
@@ -190,7 +191,7 @@ class CarriedStory(unittest.TestCase):
         carried = report["carried_as"]
         self.assertEqual(carried, "CARRIED")
         self.assertIn(carried, doc["stories"])
-        plan = bundle.load(scoped(doc)).plan        # lane A: a continuation loads once its scope is approved
+        plan = scope_keys.load(scoped(doc)).plan        # lane A: a continuation loads once its scope is approved
         self.assertEqual({o.criterion_id: (o.story_id, o.role.value) for o in plan.obligations},
                          {"C-ADD": (carried, "VERIFY")})
 
@@ -198,15 +199,15 @@ class CarriedStory(unittest.TestCase):
         authoring = copy.deepcopy(AUTHORING)
         authoring["stories"]["CARRIED"] = authoring["stories"].pop("S2")       # S2 (mul), not done, is now CARRIED
         doc = _seal_and_approve(authoring, W.source)
-        run = W.twin("collision", digest=bundle.load(doc).digest)
+        run = W.twin("collision", digest=scope_keys.load(doc).digest)
         with _within(20):
             out, report = bundle_cli.continue_from(doc, run)
         carried = report["carried_as"]
-        self.assertNotIn(carried, bundle.load(doc).stories)     # not S1, not the project's own CARRIED (the spelling is free)
+        self.assertNotIn(carried, scope_keys.load(doc).stories)     # not S1, not the project's own CARRIED (the spelling is free)
         self.assertEqual((report["carried"], report["remaining"]), (["S1"], ["CARRIED"]))
         self.assertEqual(out["stories"], {carried: {"depends_on": [], "tests": ["tests/test_add.py"]},
                                           "CARRIED": {"depends_on": [carried], "tests": ["tests/test_mul.py"]}})
-        plan = bundle.load(scoped(out)).plan        # lane A: a continuation loads once its scope is approved
+        plan = scope_keys.load(scoped(out)).plan        # lane A: a continuation loads once its scope is approved
         self.assertEqual({o.criterion_id: (o.story_id, o.role.value) for o in plan.obligations},
                          {"C-ADD": (carried, "VERIFY"), "C-MUL": ("CARRIED", "INTRODUCE")})
 
@@ -250,8 +251,8 @@ class NextCommand(unittest.TestCase):
         if re.search(r"\s", str(W.first)):
             self.skipTest("`next` does not quote the run directory (defect-1): a path with whitespace is not a command line")
         _, report = bundle_cli.continue_from(W.doc, W.first)
-        scope, run = report["next"].split(", then ")       # lane A: the continuation's scope is approved first
-        self.assertTrue(scope.startswith("aisef bundle approve-scope <this bundle> "), scope)
+        scope, run = report["next"].split(", then ")       # lane A: the continuation's scope is signed first
+        self.assertTrue(scope.startswith("aisef bundle sign-scope <this bundle> "), scope)
         words = shlex.split(re.sub(r"<[^<>]*>", "BUNDLE.json", run))      # the operator's (approved) bundle: one path
         self.assertEqual(words[:2], ["aisef", "run"])
         stderr = io.StringIO()
@@ -273,7 +274,7 @@ class BaselineRequirementsDocument(unittest.TestCase):
     Pins aisef2/app/bundle_cli.py::continue_from [18] (present with another sha256), [125, 126] (the refusal)."""
 
     def refusal(self, name: str, doc: dict) -> str:
-        run = W.twin(name, digest=bundle.load(doc).digest)         # the same run, as the run of this bundle
+        run = W.twin(name, digest=scope_keys.load(doc).digest)         # the same run, as the run of this bundle
         with self.assertRaises(bundle.BundleError) as c:
             bundle_cli.continue_from(doc, run)
         return str(c.exception)

@@ -27,6 +27,7 @@ if str(ROOT) not in sys.path:
 from aisef2.app import bundle, bundle_cli, settings, usage  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from tests.v2.test_app_run import SETTINGS, ProductBase, git  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 PRICES = {"currency": "USD", "input_per_mtok": 1.0, "cache_read_per_mtok": 0.1, "cache_write_per_mtok": 1.25,
           "output_per_mtok": 4.0, "source": "test table", "effective_date": "2026-10-06"}
@@ -112,9 +113,9 @@ class Continue(ProductBase):
         doc, _ = bundle_cli.seal(AUTHORING, repo=self.tmp / "source")
         for c in ("BC-ADD", "BC-MUL"):
             doc = bundle_cli.approve(doc, c, "human:t", 1.0)
-        doc = bundle_cli.approve_scope(doc, "human:t", 1.0)
+        doc = scope_keys.signed(doc, "human:t", 1.0)
         self.doc = doc
-        self.project = bundle.load(doc)
+        self.project = scope_keys.load(doc)
         self.rec = self.execute("first")
         self.first = self.tmp / "first"
 
@@ -137,8 +138,8 @@ class Continue(ProductBase):
         s1 = next(e.data["revision"] for e in self.journal("first").events if e.type == "story/commit")
         self.assertEqual((report["carried"], report["baseline"], report["remaining"], report["in_flight"]),
                          (["S1"], s1, ["S2"], None))
-        doc = bundle_cli.approve_scope(doc, "human:t", 1.0)     # lane A: a continuation's scope is a human's to approve
-        project = bundle.load(doc)
+        doc = scope_keys.signed(doc, "human:t", 1.0)     # lane A: a continuation's scope is a human's to approve
+        project = scope_keys.load(doc)
         self.assertEqual(project.stories["CARRIED"]["depends_on"], [])
         self.assertEqual(project.stories["S2"]["depends_on"], ["CARRIED"])
         self.assertEqual({o.criterion_id: (o.story_id, o.role.value) for o in project.plan.obligations},
@@ -163,7 +164,7 @@ class Continue(ProductBase):
         import contextlib
         from aisef2.app.verify import verify
         doc, _ = bundle_cli.continue_from(self.doc, self.first)
-        self.project = bundle.load(bundle_cli.approve_scope(doc, "human:t", 1.0))     # lane A: its scope approved first
+        self.project = scope_keys.load(scope_keys.signed(doc, "human:t", 1.0))     # lane A: its scope approved first
         rec = self.execute("second", source=self.first / "repo", predecessor=self.first)
         self.assertEqual(rec["story_outcomes"]["CARRIED"], ["COMMIT"])
         for given in (self.tmp / "second", pathlib.Path("second")):
@@ -173,21 +174,21 @@ class Continue(ProductBase):
 
     def test_a_continuation_carries_no_scope_approval_and_loads_once_a_human_approves_its_scope(self):
         """Lane A (N28): a continuation is a new scope (plan, baseline, stories) — written with `scope_approval` null,
-        reported unapproved with the scope_hash a human approves, refused at load until `approve_scope`."""
+        reported unsigned with the bundle_hash a human signs, refused at load until it is signed (`sign-scope`)."""
         doc, report = bundle_cli.continue_from(self.doc, self.first)
         self.assertIsNone(doc["scope_approval"])
         self.assertIsNotNone(self.doc["scope_approval"])
-        self.assertEqual((report["scope_hash"], report["scope_approved"]), (bundle.scope_hash(doc), False))
-        self.assertTrue(report["next"].startswith(f"aisef bundle approve-scope <this bundle> --approver {bundle_cli.PLACEHOLDER} "),
+        self.assertEqual((report["bundle_hash"], report["scope_signed"]), (bundle.bundle_hash(doc), False))
+        self.assertTrue(report["next"].startswith(f"aisef bundle sign-scope <this bundle> --approver {bundle_cli.PLACEHOLDER} "),
                         report["next"])
         with self.assertRaises(bundle.ScopeUnapproved) as c:
-            bundle.load(doc)
+            scope_keys.load(doc)
         self.assertIn("the bundle's scope is not approved", str(c.exception))
         copied = dict(doc, scope_approval=self.doc["scope_approval"])     # the run's approval does not carry over
         with self.assertRaises(bundle.ScopeUnapproved) as c:
-            bundle.load(copied)
-        self.assertIn("its scope changed after it was approved", str(c.exception))
-        self.assertEqual(bundle.load(bundle_cli.approve_scope(doc, "human:t", 1.0)).scope_approval.approver, "human:t")
+            scope_keys.load(copied)
+        self.assertIn("the bundle changed after it was signed", str(c.exception))
+        self.assertEqual(scope_keys.load(scope_keys.signed(doc, "human:t", 1.0)).scope_approval.approver, "human:t")
 
     def test_a_merge_the_journal_never_committed_is_left_out(self):
         s1 = next(e.data["revision"] for e in self.journal("first").events if e.type == "story/commit")
@@ -205,7 +206,7 @@ class Continue(ProductBase):
                          [("unknown", False, "in flight")])
 
     def test_refusals(self):
-        other = bundle_cli.approve_scope(dict(self.doc, description="another project"), "human:t", 1.0)   # loads (lane A)
+        other = scope_keys.signed(dict(self.doc, description="another project"), "human:t", 1.0)   # loads (lane A)
         with self.assertRaises(bundle.BundleError) as c:
             bundle_cli.continue_from(other, self.first)
         self.assertIn("another bundle", str(c.exception))

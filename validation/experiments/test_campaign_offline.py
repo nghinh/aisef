@@ -29,6 +29,7 @@ from tests.v2.test_app_run import ADD, SETTINGS, ProductBase, client_config, git
 from tests.v2.test_v21_experiment import EVALUATOR  # noqa: E402
 from validation.experiments import campaign as C  # noqa: E402
 from validation.experiments import harness as H  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 
 class Provider(http.server.BaseHTTPRequestHandler):
@@ -84,7 +85,7 @@ class Campaign(ProductBase):
         (self.files / "settings.json").write_text(json.dumps(settings), encoding="utf-8")
         (self.files / "bundle.json").write_text(json.dumps(project_bundle(self.baseline)), encoding="utf-8")
         doc, _ = bundle_cli.seal(EVALUATOR, repo=self.tmp / "source")
-        self.evaluator = bundle_cli.approve_scope(bundle_cli.approve(doc, "BC-HIDDEN-ADD", "human:experiment-owner", 1.0),
+        self.evaluator = scope_keys.signed(bundle_cli.approve(doc, "BC-HIDDEN-ADD", "human:experiment-owner", 1.0),
                                                   "human:experiment-owner", 1.0)
         (self.files / "evaluator.json").write_text(json.dumps(self.evaluator), encoding="utf-8")
         workload = {"id": "calc", "repo": "../source", "commit": self.baseline, "requirements_path": "docs/requirements.md",

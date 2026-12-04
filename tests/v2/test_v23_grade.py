@@ -32,13 +32,14 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from aisef.cli.parser import main as aisef  # noqa: E402
-from aisef2.app import bundle, demo  # noqa: E402
+from aisef2.app import demo  # noqa: E402
 from aisef2.app import grade as G  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from aisef2.app.verify import verify  # noqa: E402
 from aisef2.journal import format3  # noqa: E402
 from tests.v2 import test_app_run as A  # noqa: E402
 from tests.v2.test_app_run import git  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 GOOD = {"app/calc.py": demo.BODIES["correct"], "tests/__init__.py": "", "tests/test_add.py": demo.TEST}
 WRONG = {**GOOD, "app/calc.py": demo.BODIES["caught"]}
@@ -57,6 +58,14 @@ AUDITED = ("import json, sys\nseen = []\nsys.addaudithook(lambda event, args: se
 
 
 _OUT = itertools.count(1)     # grade directories are named g1, g2, ...: a path that says nothing a test looks for
+
+
+OPERATOR = "human:test-operator"
+
+
+def trusted() -> list[str]:
+    """The trust anchor a grade or run of these bundles is given: OPERATOR's TEST-ONLY key (lane A)."""
+    return scope_keys.trusted(OPERATOR)
 
 
 def cli(*argv) -> tuple[int, str, str]:
@@ -85,7 +94,8 @@ def branch(repo: pathlib.Path, name: str, files: dict, *, base: str = "main", or
 
 def authored(tmp: pathlib.Path, example: str, name: str, *, baseline_files: dict | None = None,
              story_tests: list | None = None) -> tuple[pathlib.Path, pathlib.Path]:
-    """`aisef bundle init/seal/approve/approve-scope` for `example` under tmp/name: (the repository, the approved bundle).
+    """`aisef bundle init/seal/approve/sign-scope` for `example` under tmp/name (the scope signed by OPERATOR with the
+    TEST-ONLY key, tests/v2/scope_keys.py): (the repository, the approved bundle).
     `baseline_files` are written before the baseline commit; `story_tests` replaces story S1's declared tests in the
     authoring document (the one edit a user makes by hand here)."""
     home = tmp / name
@@ -109,7 +119,8 @@ def authored(tmp: pathlib.Path, example: str, name: str, *, baseline_files: dict
         assert cli("bundle", "approve", current, "--contract", row["contract"], "--approver", "human:test-operator",
                    "--out", nxt)[0] == 0
         current = nxt
-    code, _, err = cli("bundle", "approve-scope", current, "--approver", "human:test-operator", "--out", home / "scoped.json")
+    code, _, err = cli("bundle", "sign-scope", current, "--approver", OPERATOR, "--key", scope_keys.key_file(home),
+                       "--out", home / "scoped.json")
     assert code == 0, err
     shutil.copyfile(home / "scoped.json", home / "approved.json")
     return repo, home / "approved.json"
@@ -189,7 +200,7 @@ class Base(unittest.TestCase):
         """(exit status, stdout, stderr, the grade directory) of `aisef grade` on `head`, into a new directory."""
         out = W.tmp / f"g{next(_OUT)}"
         code, text, err = cli("grade", "--project", project or W.approved, "--repo", repo or W.repo, "--head", head,
-                              "--out", out)
+                              "--out", out, *trusted())
         return code, text, err, out
 
     def record(self, out: pathlib.Path) -> dict:
@@ -218,7 +229,7 @@ class Base(unittest.TestCase):
         if (out / G.RECORD).exists():
             self.assertNotEqual(self.record(out)["delivery_verdict"], "PASS")
         if out.exists():
-            self.assertNotEqual(verify(bundle.read(W.approved), out)["verdict"], "VERIFIED")
+            self.assertNotEqual(verify(scope_keys.read(W.approved), out)["verdict"], "VERIFIED")
 
 
 class Authoring(Base):
@@ -231,7 +242,7 @@ class Authoring(Base):
                          (1, "NOT_READY", ["BC-ADD"]))
         code, out, _ = cli("bundle", "explain", unapproved)
         self.assertEqual((code, json.loads(out)["stories"]["S1"][0]["approved"]), (0, False))
-        code, out, _ = cli("bundle", "lint", approved)
+        code, out, _ = cli("bundle", "lint", approved, *trusted())
         self.assertEqual((code, json.loads(out)["verdict"], json.loads(out)["admission"]["admitted"]), (0, "READY", True))
         code, _, err = cli("bundle", "approve", unapproved, "--contract", "BC-ADD", "--approver", "human:NAME",
                            "--out", W.tmp / "fresh" / "placeholder.json")
@@ -333,16 +344,17 @@ class Verdicts(Base):
         self.assertEqual(self.record(out)["diff"]["files"], sorted([*GOOD, "app/extra.py"]))
 
     def test_an_approved_bundle_whose_scope_was_edited_afterwards_is_refused_before_anything_is_written(self):
-        """Contract §3 after rule 12, §9 (lane A, inverting Gate-1 D2): a human's scope approval binds product_roots.
-        An approved bundle edited afterwards (roots += README.md) used to load and grade `outside` PASS; it is now
-        refused at load, before the grade directory exists. tests.v2.test_v23_scope_approval holds the rest."""
+        """Contract §3 after rule 12, §9 (lane A, inverting Gate-1 D2): a human's signed scope approval binds
+        product_roots, explicitly. An approved bundle edited afterwards (roots += README.md) used to load and grade
+        `outside` PASS; it is now refused at load, before the grade directory exists. tests.v2.test_v23_scope_approval
+        holds the rest."""
         doc = json.loads(W.approved.read_text(encoding="utf-8"))
         edited = W.tmp / "edited-roots.json"
         edited.write_text(json.dumps({**doc, "product_roots": doc["product_roots"] + ["README.md"]}), encoding="utf-8")
         code, text, err, out = self.grade("outside", project=edited)
         self.assertEqual((code, text), (2, ""), err)
         self.assertIn("aisef grade: refused: ", err)
-        self.assertIn("its scope changed after it was approved", err)
+        self.assertIn("signed product_roots ['app', 'tests'], not this bundle's ['app', 'tests', 'README.md']", err)
         self.assertFalse(out.exists())
         self.assertNothingLeftBehind(out)
 
@@ -373,9 +385,9 @@ class Refusals(Base):
                 before = bundle_file.read_bytes()
                 self.refused("good", pattern, record=False, project=bundle_file)
                 _, _, graded = cli("grade", "--project", bundle_file, "--repo", W.repo, "--head", "good", "--out",
-                                   W.tmp / f"never-{name}")
+                                   W.tmp / f"never-{name}", *trusted())
                 code, _, ran = cli("run", "--check", "--project", bundle_file, "--settings", W.tmp / "none.json",
-                                   "--repo", W.repo)
+                                   "--repo", W.repo, *trusted())
                 self.assertEqual(code, 2)
                 self.assertEqual(graded.split("refused: ", 1)[1], ran.split("refused: ", 1)[1])
                 self.assertEqual(bundle_file.read_bytes(), before)
@@ -426,7 +438,8 @@ class Refusals(Base):
     def test_an_out_inside_the_repository_is_refused_before_anything_is_written(self):
         for repo, out in ((W.repo, W.repo / "gout"), (W.repo / ".git", W.repo / "gout"), (W.repo, W.repo / ".git" / "g")):
             with self.subTest(repo=repo, out=out):
-                code, text, err = cli("grade", "--project", W.approved, "--repo", repo, "--head", "good", "--out", out)
+                code, text, err = cli("grade", "--project", W.approved, "--repo", repo, "--head", "good", "--out", out,
+                                      *trusted())
                 self.assertEqual((code, text, out.exists()), (2, "", False), err)
                 self.assertRegex(err, r"^aisef grade: refused: .* lies inside the repository .*: a grade never writes there")
                 self.assertNothingLeftBehind(out)
@@ -446,7 +459,7 @@ class Refusals(Base):
         code, _, _, out = self.grade("good")
         self.assertEqual(code, 0)
         before = (out / G.RECORD).read_bytes()
-        code, _, err = cli("grade", "--project", W.approved, "--repo", W.repo, "--head", "wrong", "--out", out)
+        code, _, err = cli("grade", "--project", W.approved, "--repo", W.repo, "--head", "wrong", "--out", out, *trusted())
         self.assertEqual(code, 2)
         self.assertIn("never reused", err)
         self.assertEqual((out / G.RECORD).read_bytes(), before)
@@ -465,7 +478,8 @@ class NoClient(Base):
         path = {"PATH": str(fake.parent) + os.pathsep + os.environ["PATH"]}
         self.assertEqual(shutil.which("opencode", path=path["PATH"]), str(fake))     # the client a run would find
         out = W.tmp / "noclient"
-        argv = ["grade", "--project", str(W.approved), "--repo", str(W.repo), "--head", "good", "--out", str(out)]
+        argv = ["grade", "--project", str(W.approved), "--repo", str(W.repo), "--head", "good", "--out", str(out),
+                *trusted()]
         p = self.audited(f"from aisef.cli.parser import main\ncode = main({argv!r})", W.tmp / "sockets.json", path)
         self.assertEqual((p.returncode, json.loads(p.stdout)["delivery_verdict"]), (0, "PASS"), p.stderr[-600:])
         self.assertEqual(json.loads((W.tmp / "sockets.json").read_text()), [])
@@ -602,7 +616,8 @@ class FailClosed(Base):
         self.assertIn("InvariantError: an invariant was about to be violated", err)
         self.assertEqual((self.record(out)["delivery_verdict"], self.record(out)["failure"]["type"]), ("FAIL", "InvariantError"))
         with mock.patch.object(G.sr, "run_story", violated), self.assertRaises(InvariantError):
-            G.main(["--project", str(W.approved), "--repo", str(W.repo), "--head", "good", "--out", str(W.tmp / "direct")])
+            G.main(["--project", str(W.approved), "--repo", str(W.repo), "--head", "good", "--out", str(W.tmp / "direct"),
+                    *trusted()])
         self.assertNotAPass(out)
         self.assertNothingLeftBehind(out)
 
@@ -642,7 +657,7 @@ class FailClosed(Base):
         with mock.patch.object(G.os, "replace", side_effect=OSError("disk full")), self.assertRaises(OSError):
             G._write_record(out, {"delivery_verdict": "PASS"})
         self.assertEqual(os.listdir(out), [G.RECORD + ".partial"])
-        code, text, _ = cli("run", "--verify", "--project", W.approved, "--out", out)
+        code, text, _ = cli("run", "--verify", "--project", W.approved, "--out", out, *trusted())
         self.assertEqual((code, json.loads(text)["verdict"]), (1, "REFUTED"))
         with mock.patch.object(G, "_write_record", side_effect=OSError("disk full")):
             code, text, err, out = self.grade("good")
@@ -657,13 +672,13 @@ class VerifyIsNotSupported(Base):
         _, _, _, out = self.grade("good")
         for extra in ((), ("--expect-anchor", "0" * 64)):
             with self.subTest(extra=extra):
-                code, text, err = cli("run", "--verify", "--project", W.approved, "--out", out, *extra)
+                code, text, err = cli("run", "--verify", "--project", W.approved, "--out", out, *extra, *trusted())
                 self.assertEqual((code, text), (2, ""))
                 self.assertRegex(err, r"^aisef run: refused: .* holds a grade record \(GRADE\.json, written by `aisef grade`\), "
                                       r"not a run: `aisef run --verify` does not support grade output")
                 self.assertNotIn("VERIFIED", text + err)
         # the reader itself, called directly, finds no run record: REFUTED — and so do the other readers of a run
-        v = verify(bundle.read(W.approved), out)
+        v = verify(scope_keys.read(W.approved), out)
         self.assertEqual(v["verdict"], "REFUTED")
         self.assertRegex(v["problems"][0], r"RUN\.json: no readable run record")
         code, _, err = cli("bundle", "continue", W.approved, "--from-run", out, "--out", W.tmp / "continued.json")
@@ -681,7 +696,7 @@ class RunDirectoryStillVerifies(A.ProductBase):
         project = self.tmp / "bundle.json"
         project.write_text(json.dumps(A.project_bundle(self.baseline)), encoding="utf-8")
         (self.tmp / "out" / G.RECORD).write_text("{}", encoding="utf-8")
-        code, text, err = cli("run", "--verify", "--project", project, "--out", self.tmp / "out")
+        code, text, err = cli("run", "--verify", "--project", project, "--out", self.tmp / "out", *scope_keys.trusted())
         self.assertEqual((code, json.loads(text)["verdict"]), (0, "VERIFIED"), err)
 
 

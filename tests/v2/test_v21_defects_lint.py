@@ -28,6 +28,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from aisef2.app import bundle_cli  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 MISSING = object()      # the clause fact is not there at all
 ADD, ADD_PRESERVED = "C-ADD", "C-ADD-3"      # the two criteria of requirement R-1 (clause "1.1" in the example)
@@ -62,7 +63,7 @@ class LintReportsClauseFactsThatDoNotHold(unittest.TestCase):
         cls.approved = cls.sealed
         for c in [c["id"] for c in cls.sealed["contracts"]]:
             cls.approved = bundle_cli.approve(cls.approved, c, "human:t", 1.0)
-        cls.approved = bundle_cli.approve_scope(cls.approved, "human:t", 1.0)     # lane A: and its scope
+        cls.approved = scope_keys.signed(cls.approved, "human:t", 1.0)     # lane A: and its scope
 
     def setUp(self) -> None:
         t = tempfile.TemporaryDirectory()
@@ -79,10 +80,10 @@ class LintReportsClauseFactsThatDoNotHold(unittest.TestCase):
             else:
                 doc["facts"][cid]["clause"] = value
         if exit_code == 0:      # lane A: an edit expected READY is an edit its human approved the scope of
-            doc = bundle_cli.approve_scope(doc, "human:t", 1.0)
+            doc = scope_keys.signed(doc, "human:t", 1.0)
         path = self.tmp / "bundle.json"
         path.write_text(json.dumps(doc), encoding="utf-8")
-        code, out, err = run_main("lint", path)
+        code, out, err = run_main("lint", path, *scope_keys.trusted("human:t"))
         self.assertEqual((code, err), (exit_code, ""), out)
         return json.loads(out), out
 
@@ -92,7 +93,7 @@ class LintReportsClauseFactsThatDoNotHold(unittest.TestCase):
     def test_the_bundle_as_sealed_and_approved_is_ready(self):      # the baseline every case below edits
         path = self.tmp / "bundle.json"
         path.write_text(json.dumps(self.approved), encoding="utf-8")
-        code, out, err = run_main("lint", path)
+        code, out, err = run_main("lint", path, *scope_keys.trusted("human:t"))
         self.assertEqual((code, err, json.loads(out)["verdict"]), (0, "", "READY"))
         self.assertEqual(self.groups(json.loads(out)), {"1.1": [ADD, ADD_PRESERVED]})
 

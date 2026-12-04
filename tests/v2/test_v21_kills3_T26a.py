@@ -28,6 +28,7 @@ from aisef2.app import bundle, cli, preflight, settings  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from aisef2.app.review_verify import POLICIES, SEVERITIES  # noqa: E402
 from tests.v2 import test_app_run as e2e  # noqa: E402 — the module, so its test classes are not collected again
+from tests.v2 import scope_keys  # noqa: E402
 
 #: a confinement setting that is only ever loaded (nothing here runs it)
 CONFINEMENT = {"backend": "bwrap", "bwrap": "/usr/bin/bwrap", "network": "host", "read_only": []}
@@ -333,7 +334,7 @@ class ReadRefusal(unittest.TestCase):
         err = io.StringIO()
         with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
             code = cli.run(["--check", "--project", str(project), "--settings", str(self.non_utf8()),
-                            "--repo", str(self.root / "repo")])
+                            "--repo", str(self.root / "repo"), *scope_keys.trusted()])
         self.assertEqual(code, 2, err.getvalue())
         self.assertIn("refused", err.getvalue())
         self.assertIn("latin1.json", err.getvalue())

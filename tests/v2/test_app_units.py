@@ -34,6 +34,7 @@ from aisef2.runtime.capability import verified  # noqa: E402
 from aisef2.runtime.run_scope import RunScope  # noqa: E402
 from aisef2.runtime.runspec import resolve  # noqa: E402
 from tests.v2 import test_app_run as e2e  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 BUDGET = {"provider_requests": 5, "turns": 10, "input_tokens": 1000, "output_tokens": 100}
 BASE = {"provider_requests": 1, "turns": 0, "input_tokens": 10, "output_tokens": 1}
@@ -387,14 +388,14 @@ class Bundle(unittest.TestCase):
 
     def refused(self, pattern: str, doc: dict) -> None:
         with self.assertRaisesRegex(bundle.BundleError, pattern):
-            bundle.load(doc)
+            scope_keys.load(doc)
 
     def test_a_bundle_loads_with_every_spec_compiled_and_its_digest(self):
-        p = bundle.load(self.doc)
+        p = scope_keys.load(self.doc)
         self.assertEqual((p.name, p.requirements_path, p.product_roots), ("calc", "docs/requirements.md", ("app", "tests")))
         self.assertEqual(p.digest, hashlib.sha256(json.dumps(self.doc, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest())
         self.assertEqual(set(p.specs), {o.product_proof_spec_id for o in p.plan.obligations})
-        self.assertEqual(bundle.load(json.loads(json.dumps(self.doc))).digest, p.digest)
+        self.assertEqual(scope_keys.load(json.loads(json.dumps(self.doc))).digest, p.digest)
 
     def test_what_a_bundle_must_hold(self):
         self.refused("not a project bundle", {**self.doc, "format": "x"})
@@ -418,7 +419,7 @@ class Bundle(unittest.TestCase):
                 self.refused("product_roots", {**self.doc, "product_roots": roots})
 
     def test_stories_run_in_dependency_order_ties_by_name_and_a_cycle_is_refused(self):
-        p = bundle.load(self.doc)
+        p = scope_keys.load(self.doc)
         stories = {"S3": {"depends_on": ["S1"]}, "S2": {"depends_on": ["S3", "OUTSIDE"]}, "S1": {"depends_on": []}, "S0": {"depends_on": []}}
         plan = types.SimpleNamespace(obligations=[types.SimpleNamespace(story_id=s) for s in stories])
         q = bundle.Project(**{**{f: getattr(p, f) for f in p.__dataclass_fields__}, "plan": plan, "stories": stories})
@@ -436,7 +437,7 @@ def ev(seq: int, type_: str, **data) -> dict:
 
 class Verdicts(unittest.TestCase):
     def setUp(self) -> None:
-        self.p = bundle.load(e2e.project_bundle("a" * 40))
+        self.p = scope_keys.load(e2e.project_bundle("a" * 40))
         self.spec = next(iter(self.p.specs.values()))
 
     def test_the_delivery_verdict(self):
@@ -498,7 +499,7 @@ class RunParts(Temp):
             self.assertEqual([c.probe_id for c in R.calibrations()], ["p"])
 
     def test_admission_is_re_derived_and_names_every_failed_check(self):
-        p = bundle.load(e2e.project_bundle("a" * 40))
+        p = scope_keys.load(e2e.project_bundle("a" * 40))
         ok = R.admit(p, e2e.calibrations())
         self.assertEqual((ok["admitted"], ok["failed"]), (True, []))
         self.assertEqual(len(ok["engine_digest"]), 64)
@@ -508,18 +509,18 @@ class RunParts(Temp):
 
     def test_the_repository_must_hold_the_baseline_and_its_requirements(self):
         base = e2e.make_repo(self.tmp / "repo")
-        p = bundle.load(e2e.project_bundle(base))
+        p = scope_keys.load(e2e.project_bundle(base))
         R.check_repository(p, self.tmp / "repo")
         with self.assertRaisesRegex(R.RunRefused, "does not hold the plan's baseline"):
-            R.check_repository(bundle.load(e2e.project_bundle("b" * 40)), self.tmp / "repo")
+            R.check_repository(scope_keys.load(e2e.project_bundle("b" * 40)), self.tmp / "repo")
         doc = e2e.project_bundle(base)
         doc["requirements_document"]["path"] = "docs/absent.md"
         with self.assertRaisesRegex(R.RunRefused, "is not the bundle's"):
-            R.check_repository(bundle.load(e2e.scoped(doc)), self.tmp / "repo")     # lane A: the edit approved
+            R.check_repository(scope_keys.load(e2e.scoped(doc)), self.tmp / "repo")     # lane A: the edit approved
         doc = e2e.project_bundle(base)
         doc["requirements_document"]["sha256"] = "0" * 64
         with self.assertRaisesRegex(R.RunRefused, "is not the bundle's"):
-            R.check_repository(bundle.load(e2e.scoped(doc)), self.tmp / "repo")     # lane A: the edit approved
+            R.check_repository(scope_keys.load(e2e.scoped(doc)), self.tmp / "repo")     # lane A: the edit approved
 
     def test_a_git_older_than_b4_needs_is_refused_with_what_was_found(self):
         R.check_git()       # this host's git
@@ -556,7 +557,7 @@ class RunParts(Temp):
                 seen.append(cmd[:2])
             return subprocess.CompletedProcess(cmd, 0, "git version 2.30.2\n", "") if cmd == ["git", "--version"] else real(cmd, *a, **k)
         with mock.patch.object(R.subprocess, "run", old_git), self.assertRaisesRegex(R.RunRefused, r"^git 2\.31 or newer"):
-            R.execute(bundle.read(self.tmp / "p.json"), settings.read(self.tmp / "s.json"), self.tmp / "source", self.tmp / "out")
+            R.execute(scope_keys.read(self.tmp / "p.json"), settings.read(self.tmp / "s.json"), self.tmp / "source", self.tmp / "out")
         self.assertEqual(seen, [["git", "--version"]])
         self.assertFalse((self.tmp / "out" / "repo").exists())
         rec = json.loads((self.tmp / "out" / "RUN.json").read_text(encoding="utf-8"))
@@ -565,7 +566,7 @@ class RunParts(Temp):
         err = io.StringIO()
         with mock.patch.object(R.subprocess, "run", old_git), contextlib.redirect_stderr(err):
             code = cli.run(["--check", "--project", str(self.tmp / "p.json"), "--settings", str(self.tmp / "s.json"),
-                            "--repo", str(self.tmp / "source")])
+                            "--repo", str(self.tmp / "source"), *scope_keys.trusted()])
         self.assertEqual((code, seen), (2, [["git", "--version"]]))
         self.assertIn("aisef run: refused: git 2.31 or newer is required (B4): found git version 2.30.2", err.getvalue())
 
@@ -583,7 +584,7 @@ class RunParts(Temp):
 
     def test_regression_tests_name_produced_or_held_tests_else_the_story_own(self):
         base = e2e.make_repo(self.tmp / "repo")
-        p = bundle.load(e2e.project_bundle(base))
+        p = scope_keys.load(e2e.project_bundle(base))
         stories = {"S1": {"depends_on": [], "tests": ["tests/a.py"]}, "S2": {"depends_on": [], "tests": ["app/calc.py"]},
                    "S3": {"depends_on": [], "tests": ["tests/c.py"]}}
         q = bundle.Project(**{**{f: getattr(p, f) for f in p.__dataclass_fields__}, "stories": stories})
@@ -609,7 +610,7 @@ class RunParts(Temp):
         self.assertIn("run/interrupted", [e.type for e in refused.events])
 
     def test_runspec_binds_the_kernel_the_bundle_the_settings_and_the_attested_route(self):
-        p = bundle.load(e2e.project_bundle("a" * 40))
+        p = scope_keys.load(e2e.project_bundle("a" * 40))
         s = settings.load(e2e.SETTINGS)
         pre = preflight.run(e2e.ROUTE, 2, e2e.provider(), self.tmp / "pre")
         spec = R.runspec_of(p, s, pre, "client-x", sys.executable, ad.NoScanner())
@@ -666,7 +667,7 @@ class Adapters(Temp):
     def setUp(self) -> None:
         super().setUp()
         e2e.make_repo(self.tmp / "repo")
-        self.project = bundle.load(e2e.project_bundle("a" * 40))
+        self.project = scope_keys.load(e2e.project_bundle("a" * 40))
         self.events = []
         self.run = types.SimpleNamespace(events=self.events, state=lambda proj: {"S1": {"attempt": 2}}
                                          if proj is ControlProjection.STORY_STATE else None)
@@ -809,7 +810,7 @@ class B1SurvivorKills(Temp):
 
     def test_the_no_progress_note_ends_its_own_line_in_the_retry_prompt(self):
         e2e.make_repo(self.tmp / "repo")
-        project = bundle.load(e2e.project_bundle("a" * 40))
+        project = scope_keys.load(e2e.project_bundle("a" * 40))
         events = [types.SimpleNamespace(seq=q, type=t, data=d) for q, t, d in (
             (1, "story/begin", {"story_id": "S1"}),
             (2, "failure/observed", {"story_id": "S1", "code": "X", "owner": "DEVELOPER", "detail": "same"}),

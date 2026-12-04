@@ -24,7 +24,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from aisef2.app import bundle, client, settings  # noqa: E402
+from aisef2.app import client, settings  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from aisef2.app.verify import _runspec_problems, verify  # noqa: E402
 from aisef2.arch.enums import Enforcement, EventType as T  # noqa: E402
@@ -35,6 +35,7 @@ from aisef2.product.contract import plain  # noqa: E402
 from aisef2.runtime.capability import opaque  # noqa: E402
 from aisef2.runtime.runspec import resolve  # noqa: E402
 from tests.v2 import test_app_run as e2e  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 REVISION = "a" * 40
 JOURNAL = "run/journals/aisef-run.jsonl"
@@ -79,7 +80,7 @@ class WithProject(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.project = bundle.load(e2e.project_bundle(REVISION))
+        cls.project = scope_keys.load(e2e.project_bundle(REVISION))
 
 
 class MiniRun(WithProject):

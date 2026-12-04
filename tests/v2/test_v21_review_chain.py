@@ -43,7 +43,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from aisef2.app import adapters as ad  # noqa: E402
-from aisef2.app import bundle, bundle_cli, client, review_ocr, settings  # noqa: E402
+from aisef2.app import bundle, client, review_ocr, settings  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from aisef2.arch.enums import ObligationRole, Polarity, SubjectAbsence, SubjectKind  # noqa: E402
 from aisef2.journal import format3  # noqa: E402
@@ -53,6 +53,7 @@ from aisef2.product.approval import ContractApproval, Requirement  # noqa: E402
 from aisef2.product.compiler import ProbeRef, compile_spec  # noqa: E402
 from aisef2.product.contract import BehaviorContract, Subject  # noqa: E402
 from tests.v2.test_app_run import SETTINGS, client_config, git, provider  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 REQUIREMENTS = ("# Calc CLI\n\n## 1. Command line\n\n1.1 `python -m app A B` exits with the sum of the integers A and B.\n\n"
                 "1.2 Exit 2 on a usage error (any other number of arguments).\n")
@@ -198,7 +199,7 @@ def cli_bundle(baseline: str) -> dict:
                       requirements_sha256=hashlib.sha256(REQUIREMENTS.encode()).hexdigest(), product_roots=("app", "tests"),
                       requirements=(req,), contracts=contracts, approvals=approvals, plan=plan, facts=facts,
                       stories={"S1": {"depends_on": [], "tests": ["tests/test_cli.py"]}})
-    return bundle_cli.approve_scope(doc, "human:fixture-owner", 1.0)     # lane A: its scope, by the same fixture owner
+    return scope_keys.signed(doc, "human:fixture-owner", 1.0)     # lane A: its scope, by the same fixture owner
 
 
 def answer(cli: str) -> dict:
@@ -225,7 +226,7 @@ class ChainBase(unittest.TestCase):
         git(src, "add", "-A")
         git(src, "commit", "-q", "-m", "baseline")
         self.baseline = git(src, "rev-parse", "HEAD")
-        self.project = bundle.load(cli_bundle(self.baseline))
+        self.project = scope_keys.load(cli_bundle(self.baseline))
         self.bin = self.tmp / "bin"
         self.bin.mkdir()
         self.client = self._script("opencode", FAKE_DEVELOPER)
@@ -394,7 +395,7 @@ class NothingToReview(ChainBase):
             (src / rel).write_text(text)
         git(src, "add", "-A")
         git(src, "commit", "-q", "-m", "already there")
-        self.project = bundle.load(cli_bundle(git(src, "rev-parse", "HEAD")))
+        self.project = scope_keys.load(cli_bundle(git(src, "rev-parse", "HEAD")))
         rec = self.run_with([FIXED], [{}])
         self.assertEqual((rec["story_outcomes"], self.prompts()), ({"S1": ["COMMIT"]}, []))     # no developer call
         s = [x for x in rec["sessions"] if x["role"] == "reviewer"]
@@ -559,7 +560,7 @@ class RealBinary(unittest.TestCase):
         run = types.SimpleNamespace(events=[types.SimpleNamespace(type="story/begin",
                                                                   data={"story_id": "S1", "parent": self.base})],
                                     state=lambda proj: {"S1": {"attempt": 1}})
-        rev = ad.Reviewer(run, bundle.load(cli_bundle(self.base)), logs, {"budget": budget, "secrets": ()}, 300.0,
+        rev = ad.Reviewer(run, scope_keys.load(cli_bundle(self.base)), logs, {"budget": budget, "secrets": ()}, 300.0,
                           review=review, route={"url": f"http://127.0.0.1:{server.server_address[1]}/v1",
                                                 "token": "sk-test-not-a-key", "model": "model-1",
                                                 "env": {"PATH": os.environ["PATH"]}})

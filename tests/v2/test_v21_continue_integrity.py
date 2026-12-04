@@ -51,6 +51,7 @@ from aisef2.app.verify import verify  # noqa: E402
 from aisef2.journal import format3  # noqa: E402
 from tests.v2.test_app_run import ADD, SETTINGS, ProductBase, git  # noqa: E402
 from tests.v2.test_v21_continue_usage import AUTHORING, PRICES  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 MUL = ADD + "\n\ndef mul(a, b):\n    return a * b\n"
 #: S2's candidate when the probe is the kill point: mul writes its pid (and, detached, a grandchild's), then waits
@@ -98,7 +99,7 @@ maybe("after-step")
 DRIVER = r'''import json, os, pathlib, signal, sys, threading, time
 cfg = json.loads(pathlib.Path(sys.argv[1]).read_text())
 sys.path.insert(0, cfg["root"])
-from aisef2.app import adapters as ad, bundle, client, lineage, settings, run as R
+from aisef2.app import adapters as ad, client, lineage, scope_signature, settings, run as R
 from aisef2.journal import format3
 from aisef2.orchestrate import story_runner as sr
 from aisef2.runtime.run_scope import RunScope
@@ -179,7 +180,8 @@ elif point == "together":
                     time.sleep(0.005)
             return real_os.open(path, flags, *a)
     lineage.os = Os()
-project = bundle.load(json.loads(pathlib.Path(cfg["bundle"]).read_text()))
+project = scope_signature.load(json.loads(pathlib.Path(cfg["bundle"]).read_text()),   # lane A: authenticated under
+                               scope_signature.trust_of(cfg["trust"]))                  # the parent's TEST-ONLY key
 s = settings.load(json.loads(pathlib.Path(cfg["settings"]).read_text()))
 parent = pathlib.Path(cfg["parent"]) if cfg.get("parent") else None
 R.execute(project, s, pathlib.Path(cfg["source"]), pathlib.Path(cfg["out"]), transport=provider(),
@@ -196,7 +198,7 @@ class LineageBase(ProductBase):
         doc, _ = bundle_cli.seal(AUTHORING, repo=self.tmp / "source")
         for c in ("BC-ADD", "BC-MUL"):
             doc = bundle_cli.approve(doc, c, "human:t", 1.0)
-        self.doc = bundle_cli.approve_scope(doc, "human:t", 1.0)     # lane A: and its scope, by the same human
+        self.doc = scope_keys.signed(doc, "human:t", 1.0)     # lane A: and its scope, by the same human
         self.client.write_text(f"#!{sys.executable}\nADD = {ADD!r}\nTEST_ADD = {TEST_ADD!r}\nTEST_MUL = {TEST_MUL!r}\n" + FAKE)
         self.mul(MUL)
         self.settings_doc = {**SETTINGS, "prices": PRICES}
@@ -226,7 +228,8 @@ class LineageBase(ProductBase):
         (d / "driver.py").write_text(DRIVER)
         cfg = {"root": str(ROOT), "pid_file": str(d / "pid"), "point": point, "bundle": str(d / "bundle.json"),
                "settings": str(d / "settings.json"), "source": str(source or self.tmp / "source"), "out": str(self.tmp / out),
-               "client": str(self.client), "parent": str(parent) if parent else None, **extra}
+               "client": str(self.client), "parent": str(parent) if parent else None,
+               "trust": scope_keys.trusted(scope_keys.claimed(doc))[1:], **extra}     # lane A: the anchor, as values
         (d / "cfg.json").write_text(json.dumps(cfg))
         p = subprocess.Popen([sys.executable, str(d / "driver.py"), str(d / "cfg.json")], cwd=str(ROOT),
                              env={**os.environ, "PYTHONPATH": str(ROOT)}, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -251,8 +254,8 @@ class LineageBase(ProductBase):
         self.arm()
         doc, report = bundle_cli.continue_from(self.doc, self.tmp / first,
                                                leave_out_unidentified=kw.pop("leave_out_unidentified", False))
-        doc = bundle_cli.approve_scope(doc, "human:t", 1.0)     # lane A: a continuation runs once its scope is approved
-        self.project = bundle.load(doc)
+        doc = scope_keys.signed(doc, "human:t", 1.0)     # lane A: a continuation runs once its scope is approved
+        self.project = scope_keys.load(doc)
         rec = self.execute(out, source=self.tmp / first / "repo", predecessor=self.tmp / first, **kw)
         return doc, report, rec
 
@@ -406,7 +409,7 @@ class ClaimLifecycle(LineageBase):
     def setUp(self) -> None:
         super().setUp()
         self.first = self.killed("after-commit")
-        self.cont = bundle_cli.approve_scope(bundle_cli.continue_from(self.doc, self.first)[0], "human:t", 1.0)  # lane A
+        self.cont = scope_keys.signed(bundle_cli.continue_from(self.doc, self.first)[0], "human:t", 1.0)  # lane A
 
     def claim_file(self, n: int = 1) -> pathlib.Path:
         return self.first / (R.CLAIM if n == 1 else f"CONTINUED-BY.{n}.json")
@@ -431,7 +434,7 @@ class ClaimLifecycle(LineageBase):
         with self.assertRaises(bundle.BundleError) as c:
             bundle_cli.continue_from(self.doc, self.first)
         self.assertIn("which began", str(c.exception))
-        self.project = bundle.load(self.cont)
+        self.project = scope_keys.load(self.cont)
         with self.assertRaises(R.RunRefused) as c:
             self.execute("second", source=self.first / "repo", predecessor=self.first)
         self.assertIn("which began: continue the lineage from it", str(c.exception))

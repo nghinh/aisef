@@ -35,6 +35,7 @@ from aisef2.app import bundle, bundle_cli, settings  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from tests.v2 import test_app_run as base  # noqa: E402
 from tests.v2 import test_v21_continue_usage as two_stories  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 TAKEN = {"CARRIED", "CARRIED_"}      # the stories still to run: no name for the carried story
 PROBES = 25
@@ -63,7 +64,7 @@ class _BoundedBundle:
 
     @staticmethod
     def load(data):
-        project = bundle.load(data)
+        project = scope_keys.load(data)
         return dataclasses.replace(project, stories=_Probed(project.stories))
 
 
@@ -103,7 +104,7 @@ class CarriedStoryName(unittest.TestCase):
         doc, _ = bundle_cli.seal(AUTHORING, repo=source)
         for contract in AUTHORING["contracts"]:
             doc = bundle_cli.approve(doc, contract["id"], "human:t", 1.0)
-        doc = bundle_cli.approve_scope(doc, "human:t", 1.0)     # lane A: and its scope, by the same human
+        doc = scope_keys.signed(doc, "human:t", 1.0)     # lane A: and its scope, by the same human
         client = tmp / "client" / "opencode"
         client.parent.mkdir()
         client.write_text(f"#!{sys.executable}\nADD = {base.ADD!r}\nTEST = {base.TEST!r}\n" + base.FAKE_CLIENT)
@@ -111,7 +112,7 @@ class CarriedStoryName(unittest.TestCase):
         (client.parent / "mode").write_text("write")
         cls.doc, cls.run_dir = doc, tmp / "first"
         with mock.patch.object(ad, "scanner", lambda: ad.NoScanner()), mock.patch.dict(os.environ, base.client_config(tmp)):
-            cls.record = R.execute(bundle.load(doc), settings.load(base.SETTINGS), source, cls.run_dir,
+            cls.record = R.execute(scope_keys.load(doc), settings.load(base.SETTINGS), source, cls.run_dir,
                                    transport=base.provider(), client_exe=str(client), cals=base.calibrations())
 
     def continued(self) -> tuple[dict, dict]:
@@ -135,14 +136,14 @@ class CarriedStoryName(unittest.TestCase):
         self.assertEqual(report["carried"], ["S1"])
         self.assertNotIn(report["carried_as"], TAKEN)
         self.assertEqual(set(out["stories"]), {report["carried_as"], *TAKEN})
-        self.assertIn(report["carried_as"], bundle.load(bundle_cli.approve_scope(out, "human:t", 1.0)).stories)  # a bundle (lane A: approved)
+        self.assertIn(report["carried_as"], scope_keys.load(scope_keys.signed(out, "human:t", 1.0)).stories)  # a bundle (lane A: approved)
 
     def test_the_stories_still_to_run_keep_their_names_their_tests_and_their_obligations(self):
         """A carried story that took the name `CARRIED` or `CARRIED_` would overwrite the story still to run: its tests
         and the obligation it introduces would be proved as the carried work. Pins continue_from [20]."""
         out, report = self.continued()
         carried = report["carried_as"]
-        project = bundle.load(bundle_cli.approve_scope(out, "human:t", 1.0))     # lane A: its scope approved first
+        project = scope_keys.load(scope_keys.signed(out, "human:t", 1.0))     # lane A: its scope approved first
         self.assertEqual({o.criterion_id: (o.story_id, o.role.value) for o in project.plan.obligations},
                          {ADD_CRITERION: (carried, "VERIFY"), MUL_CRITERION: ("CARRIED", "INTRODUCE"),
                           DIV_CRITERION: ("CARRIED_", "INTRODUCE")})

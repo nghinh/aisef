@@ -41,6 +41,7 @@ from aisef2.probe import catalog  # noqa: E402
 from aisef2.product.contract import BehaviorContract, Subject, plain  # noqa: E402
 
 from tests.v2 import ledgerlock_candidate as LL  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 LEDGERLOCK_2_0_0 = ROOT / "closure-evidence/v2/release/LEDGERLOCK-PROJECT.json"
 
@@ -144,7 +145,7 @@ class ReportMapping(_LedgerLock):
         # the new ids are the specs this release compiles from the bundle's approved contracts — once the owner has
         # approved the ones the candidate lacks (the candidate itself does not load: an unapproved contract compiles to nothing)
         self.assertLessEqual({v["to"] for v in report["mapping"].values()},
-                             set(B.load(bundle_cli.approve_scope(LL.approved(out, report), LL.STAND_IN, 1.0)).specs))
+                             set(B.load(scope_keys.signed(LL.approved(out, report), LL.STAND_IN, 1.0)).specs))
 
 
 class KernelObjectsThatDoNotLoad(_LedgerLock):

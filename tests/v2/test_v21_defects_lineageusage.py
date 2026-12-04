@@ -42,6 +42,7 @@ from aisef2.app import cli, lineage, preflight, settings, usage  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from aisef2.app.verify import verify  # noqa: E402
 from tests.v2.test_app_run import SETTINGS, ProductBase, project_bundle  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 PRICES = {"currency": "USD", "input_per_mtok": 1.0, "cache_read_per_mtok": 0.1, "cache_write_per_mtok": 1.25,
           "output_per_mtok": 4.0, "source": "test table", "effective_date": "2026-10-06"}
@@ -154,7 +155,8 @@ class RunParent(ProductBase):
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             code = cli.run(["--project", str(self.tmp / "project.json"), "--settings", str(self.tmp / "settings.json"),
-                            "--repo", str(self.tmp / "source"), "--out", str(self.tmp / "child"), "--parent", str(pred)])
+                            "--repo", str(self.tmp / "source"), "--out", str(self.tmp / "child"), "--parent", str(pred),
+                            *scope_keys.trusted()])
         self.assertEqual(code, 2)                      # a refusal: the command's own answer, not an exception
         self.assertIn(lineage.CLAIM, err.getvalue())
         self.assertNotIn("Traceback", err.getvalue())

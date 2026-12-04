@@ -46,6 +46,7 @@ from aisef2.probe.protocol import ProbeRecord  # noqa: E402
 from aisef2.product.approval import ContractApproval, Requirement  # noqa: E402
 from aisef2.product.contract import BehaviorContract, Subject  # noqa: E402
 from aisef2.product.outcome import Executed  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 PE = SubjectKind.PROCESS_EFFECT
 #: process_effect's capability digest at v2.2.0 — sha256([PROBE_ID, 1, CLASSES]) at tag v2.2.0 (da3ea33f), version 1.
@@ -95,7 +96,7 @@ def _bundle(contract: BehaviorContract, spec_id: str, unplanned: tuple[BehaviorC
                  approvals=approvals, plan=plan, facts=facts,
                  stories={"S1": {"depends_on": [], "tests": ["tests/t.py"]}})
     if current:
-        return bundle_cli.approve_scope(doc, "human:owner", 100.0)
+        return scope_keys.signed(doc, "human:owner", 100.0)
     return {**{k: v for k, v in doc.items() if k != "scope_approval"}, "format": B.FORMAT_1}
 
 

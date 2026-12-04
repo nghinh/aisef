@@ -432,6 +432,7 @@ class AppExecute(unittest.TestCase):
         self.assertEqual((out / "RUN.json").read_text(encoding="utf-8"), json.dumps(rec, indent=1, sort_keys=True, default=str) + "\n")
         self.assertEqual(sorted(rec), sorted([
             "format", "bundle_digest", "project", "plan_hash", "settings", "started", "stage", "kernel_digest", "platform",
+            "scope",        # lane A: who signed the scope, which key, which anchor accepted it
             "invariants",   # ROADMAP-2.2 A1: the runtime arming and its digests
             "stimulus_tripwire",    # ROADMAP-2.2 G1: the serve-surface scan's report
             "admission", "preflight", "runspec_hash", "aggregate_min_grade", "scanner", "journal", "finished", "story_outcomes",
@@ -970,31 +971,38 @@ class AppCommand(unittest.TestCase):
     def test_each_mode_prints_its_document_and_exits_by_its_verdict(self):
         from aisef2.app import cli, settings
         from aisef2.app.client import SessionRefused
+        from aisef2.app import scope_signature
+        # lane A: a project carries its signed approval and the anchor it was authenticated under (scope_signature.read)
         project = types.SimpleNamespace(name="p", plan=types.SimpleNamespace(plan_hash="h" * 64),
-                                        scope_approval=types.SimpleNamespace())     # lane A: a project carries its approval
-        bundles = mock.patch.object(bundle, "read", lambda path: project)
+                                        scope_approval=types.SimpleNamespace(approver="human:t", key_fingerprint="f" * 64),
+                                        scope_trusted_by="the anchor")
+        scope = {"approver": "human:t", "key_fingerprint": "f" * 64, "trusted_by": "the anchor"}
+        trust = ("--trusted-approver", "human:t=" + "ab" * 32)
+        bundles = mock.patch.object(scope_signature, "read", lambda path, trust: project)
         runs = mock.patch.object(settings, "read", lambda path: types.SimpleNamespace(route="r/m"))
         with bundles, runs:
             for verdict, code in (("VERIFIED", 0), ("REFUTED", 1)):
                 with self.subTest(verify=verdict), mock.patch.object(cli, "verify", lambda pr, out, v=verdict: {"verdict": v, "n": 1}):
-                    self.assertEqual(self.cli("--verify", "--project", "b", "--out", "o"), (code, {"verdict": verdict, "n": 1}, ""))
+                    self.assertEqual(self.cli("--verify", "--project", "b", "--out", "o", *trust),
+                                     (code, {"verdict": verdict, "n": 1, "scope": {"authenticated": True, **scope}}, ""))
             admission = {"admitted": True, "why": []}
             with mock.patch.object(R, "check_git", lambda: None), mock.patch.object(R, "check_repository", lambda pr, repo: None), \
                     mock.patch.object(R, "calibrations", lambda: ()), mock.patch.object(R, "admit", lambda pr, cal: admission):
-                self.assertEqual(self.cli("--check", "--project", "b", "--settings", "s", "--repo", "r"),
-                                 (0, {"project": "p", "plan_hash": "h" * 64, "route": "r/m", "admission": admission, "ready": True}, ""))
+                self.assertEqual(self.cli("--check", "--project", "b", "--settings", "s", "--repo", "r", *trust),
+                                 (0, {"project": "p", "plan_hash": "h" * 64, "route": "r/m", "admission": admission,
+                                      "scope": scope, "ready": True}, ""))
             keys = ("project", "delivery_verdict", "delivery_blocked_by", "story_outcomes", "final_main", "journal",
                     "plan_quality_verdict")
             for verdict, code in (("PASS", 0), ("FAIL", 1)):
                 rec = {k: f"{k}-value" for k in keys} | {"delivery_verdict": verdict, "other": 1}
                 with self.subTest(run=verdict), mock.patch.object(R, "execute", lambda pr, s, repo, out, r=rec: r):
-                    self.assertEqual(self.cli("--project", "b", "--settings", "s", "--repo", "r", "--out", "o"),
+                    self.assertEqual(self.cli("--project", "b", "--settings", "s", "--repo", "r", "--out", "o", *trust),
                                      (code, {k: rec[k] for k in keys} | {"record": str(pathlib.Path("o") / "RUN.json")}, ""))
 
             def refused(pr, s, repo, out):
                 raise SessionRefused("the session is not bound")
             with mock.patch.object(R, "execute", refused):
-                self.assertEqual(self.cli("--project", "b", "--settings", "s", "--repo", "r", "--out", "o"),
+                self.assertEqual(self.cli("--project", "b", "--settings", "s", "--repo", "r", "--out", "o", *trust),
                                  (2, None, "aisef run: refused: the session is not bound\n"))
 
 

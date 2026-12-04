@@ -38,13 +38,14 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from aisef2.app import adapters as ad  # noqa: E402
-from aisef2.app import bundle, settings  # noqa: E402
+from aisef2.app import settings  # noqa: E402
 from aisef2.app import review_verify as V  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from aisef2.app.verify import verify  # noqa: E402
 from aisef2.journal import format3  # noqa: E402
 from tests.v2 import test_v21_review_chain as C  # noqa: E402
 from tests.v2.test_app_run import SETTINGS, client_config, git, provider  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 SECRET = "s3cr3t-value-0123456789"
 TAIL = "END-OF-STDIN-MARKER"
@@ -75,7 +76,7 @@ class ABlockedFindingLongerThanItsStatement(unittest.TestCase):
         (src / "docs" / "requirements.md").write_text(C.REQUIREMENTS)
         git(src, "add", "-A")
         git(src, "commit", "-q", "-m", "baseline")
-        cls.project = bundle.load(C.cli_bundle(git(src, "rev-parse", "HEAD")))
+        cls.project = scope_keys.load(C.cli_bundle(git(src, "rev-parse", "HEAD")))
         cls.bin = cls.tmp / "bin"
         cls.bin.mkdir()
         for name, body in (("opencode", C.FAKE_DEVELOPER), ("ocr", C.FAKE_OCR)):

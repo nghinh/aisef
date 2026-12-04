@@ -32,12 +32,13 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from aisef2.app import adapters as ad  # noqa: E402
-from aisef2.app import bundle, confine, lineage, settings  # noqa: E402
+from aisef2.app import confine, lineage, settings  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from aisef2.app.verify import verify  # noqa: E402
 from tests.v2 import test_app_run as app_run  # noqa: E402 — the module: its tests are not collected again
 from tests.v2 import test_v21_review_chain as chain  # noqa: E402
 from tests.v2.test_app_run import SETTINGS, provider  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 POSIX = unittest.skipUnless(os.name == "posix", "the fake client is a script started by its shebang")
 SPEND = ("provider_requests", "turns", "input_tokens", "output_tokens")
@@ -188,7 +189,7 @@ class WholeRun(unittest.TestCase):
         cls.addClassCleanup(t.cleanup)
         cls.tmp = pathlib.Path(t.name).resolve()
         baseline = app_run.make_repo(cls.tmp / "source")
-        cls.project = bundle.load(app_run.project_bundle(baseline))
+        cls.project = scope_keys.load(app_run.project_bundle(baseline))
         cls.bin = cls.tmp / "client"
         cls.bin.mkdir()
         cls.client = cls.bin / "opencode"

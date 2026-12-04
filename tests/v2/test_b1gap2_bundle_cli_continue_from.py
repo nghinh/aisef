@@ -28,6 +28,7 @@ from aisef2.app import bundle, bundle_cli, lineage, settings  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from tests.v2.test_app_run import ADD, FAKE_CLIENT, SETTINGS, TEST, client_config, make_repo, provider  # noqa: E402
 from tests.v2.test_v21_continue_usage import AUTHORING  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 RECORD, STARTED = "RUN.json", R.STARTED
 
@@ -52,14 +53,14 @@ def setUpModule() -> None:
     make_repo(tmp / "source")
     doc, _ = bundle_cli.seal(AUTHORING1, repo=tmp / "source")
     doc = bundle_cli.approve(doc, "BC-ADD", "human:t", 1.0)
-    doc = bundle_cli.approve_scope(doc, "human:t", 1.0)     # lane A: and its scope, by the same human
+    doc = scope_keys.signed(doc, "human:t", 1.0)     # lane A: and its scope, by the same human
     client = tmp / "client" / "opencode"
     client.parent.mkdir()
     client.write_text(f"#!{sys.executable}\nADD = {ADD!r}\nTEST = {TEST!r}\n" + FAKE_CLIENT, encoding="utf-8")
     client.chmod(0o755)
     (client.parent / "mode").write_text("write", encoding="utf-8")
     with mock.patch.object(ad, "scanner", lambda: ad.NoScanner()), mock.patch.dict(os.environ, client_config(tmp)):
-        run = R.execute(bundle.load(doc), settings.load(SETTINGS), tmp / "source", tmp / "first", transport=provider(),
+        run = R.execute(scope_keys.load(doc), settings.load(SETTINGS), tmp / "source", tmp / "first", transport=provider(),
                         client_exe=str(client), cals=R.calibrations())
     assert run["story_outcomes"]["S1"] == ["COMMIT"], run["story_outcomes"]
     FX.tmp, FX.doc, FX.first = tmp, doc, tmp / "first"
@@ -101,7 +102,7 @@ class ContinuationPlan(unittest.TestCase):
     def test_a_carried_obligation_rationale_begins_with_the_carried_marker(self):
         doc, report = FX.cont
         # lane A: a continuation loads once a human approves its scope
-        carried = [o for o in bundle.load(bundle_cli.approve_scope(doc, "human:t", 1.0)).plan.obligations
+        carried = [o for o in scope_keys.load(scope_keys.signed(doc, "human:t", 1.0)).plan.obligations
                    if o.story_id == report["carried_as"]]
         self.assertEqual([o.criterion_id for o in carried], ["C-ADD"])
         for o in carried:

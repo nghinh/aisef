@@ -21,7 +21,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from aisef2.app import adapters as ad  # noqa: E402
-from aisef2.app import bundle, bundle_cli, cli, client, preflight, settings  # noqa: E402
+from aisef2.app import bundle, cli, client, preflight, settings  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from aisef2.app.verify import verify  # noqa: E402
 from aisef2.arch.enums import ObligationRole, Owner, Polarity, SubjectAbsence, SubjectKind  # noqa: E402
@@ -32,6 +32,7 @@ from aisef2.probe.calibration import ProbeCapabilityCalibration, executing  # no
 from aisef2.product.approval import ContractApproval, Requirement  # noqa: E402
 from aisef2.product.compiler import ProbeRef, compile_spec  # noqa: E402
 from aisef2.product.contract import BehaviorContract, Subject  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 ROUTE = "fakeprov/model-1"
 REQUIREMENTS = "# Calc\n\n## 1. Addition\n\n1.1 `app.calc.add(a, b)` returns the sum of a and b.\n"
@@ -87,9 +88,10 @@ def make_repo(root: pathlib.Path) -> str:
 
 
 def scoped(doc: dict) -> dict:
-    """`doc` with its scope approved by the fixture's owner (lane A: a bundle of aisef-v2-project/2 loads only with a
-    human's scope approval binding it): a test that edits a bundle and expects it to load approves the edit's scope."""
-    return bundle_cli.approve_scope(doc, "human:fixture-owner", 1.0)
+    """`doc` with its scope signed by the fixture's owner with the TEST-ONLY key (lane A: a bundle of aisef-v2-project/2
+    loads only with a human's signed scope approval binding it, and runs only once it is authenticated: `scope_keys.load`,
+    `scope_keys.trusted()` on a command line): a test that edits a bundle and expects it to load signs the edit."""
+    return scope_keys.signed(doc, "human:fixture-owner", 1.0)
 
 
 def project_bundle(baseline: str) -> dict:
@@ -156,7 +158,7 @@ class ProductBase(unittest.TestCase):
         self.addCleanup(t.cleanup)
         self.tmp = pathlib.Path(t.name).resolve()
         self.baseline = make_repo(self.tmp / "source")
-        self.project = bundle.load(project_bundle(self.baseline))
+        self.project = scope_keys.load(project_bundle(self.baseline))
         self.settings = settings.load(SETTINGS)
         self.client = self.tmp / "client" / "opencode"
         self.client.parent.mkdir()
@@ -311,7 +313,7 @@ class Product(ProductBase):
     def test_a_repository_whose_requirements_differ_is_refused(self):
         (self.tmp / "source" / "docs" / "requirements.md").write_text(REQUIREMENTS + "1.2 more\n")
         git(self.tmp / "source", "commit", "-qam", "edit")
-        other = bundle.load(project_bundle(git(self.tmp / "source", "rev-parse", "HEAD")))
+        other = scope_keys.load(project_bundle(git(self.tmp / "source", "rev-parse", "HEAD")))
         with self.assertRaisesRegex(R.RunRefused, "not the bundle's"):
             R.execute(other, self.settings, self.tmp / "source", self.tmp / "out", client_exe=str(self.client),
                       cals=calibrations(), transport=provider())
@@ -353,7 +355,7 @@ class Command(unittest.TestCase):
     def cli(self, *argv: str) -> tuple[int, str, str]:
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = cli.run([*argv])
+            code = cli.run([*argv, *scope_keys.trusted()])
         return code, out.getvalue(), err.getvalue()
 
     def test_check_admits_with_the_release_calibrations_and_sends_nothing(self):

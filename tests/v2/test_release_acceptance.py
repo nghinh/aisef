@@ -22,6 +22,7 @@ from aisef2.arch.enums import ObligationRole  # noqa: E402
 from aisef2.plan.obligation import EXPECTED_AT_PARENT, NOT_PREREGISTERED, Plan, PlanObligation  # noqa: E402
 from aisef2.product.contract import plain  # noqa: E402
 from tests.v2 import test_app_run as e2e  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 from validation.qualification import release_acceptance as A  # noqa: E402
 
 #: what every run below that does not deliver S1 fails, besides the check its case is about
@@ -68,7 +69,7 @@ class ReleaseAcceptance(e2e.ProductBase):
     def test_C_a_story_blocked_because_its_upstream_story_failed_is_not_a_framework_false_block(self):
         """owner ruling §7 C: S1's developer changes nothing (SUBJECT_ABSENT_AT_CANDIDATE, DEVELOPER); S2 PRESERVEs what
         S1 was to introduce, so at S2's parent the subject is absent: PRECONDITION_BROKEN, PLAN — a consequence of S1."""
-        self.project = bundle.load(two_stories(self.baseline))
+        self.project = scope_keys.load(two_stories(self.baseline))
         self.mode("nothing")
         rec = self.execute()
         self.assertEqual(rec["story_outcomes"], {"S1": ["RETRY", "ROLLBACK"], "S2": ["ROLLBACK"]})

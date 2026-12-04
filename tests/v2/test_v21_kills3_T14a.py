@@ -33,10 +33,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from aisef2.app import adapters as ad  # noqa: E402
-from aisef2.app import bundle, lineage, settings  # noqa: E402
+from aisef2.app import lineage, settings  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from aisef2.app.verify import verify  # noqa: E402
 from tests.v2 import test_app_run as base  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 
 def sha(data: bytes) -> str:
@@ -194,7 +195,7 @@ class OneFileChangedAlone(unittest.TestCase):
         t = tempfile.TemporaryDirectory()
         cls.addClassCleanup(t.cleanup)
         cls.tmp = pathlib.Path(t.name).resolve()
-        cls.project = bundle.load(base.project_bundle(base.make_repo(cls.tmp / "source")))
+        cls.project = scope_keys.load(base.project_bundle(base.make_repo(cls.tmp / "source")))
         client = cls.tmp / "client" / "opencode"
         client.parent.mkdir()
         client.write_text(f"#!{sys.executable}\nADD = {base.ADD!r}\nTEST = {base.TEST!r}\n" + base.FAKE_CLIENT)
@@ -278,7 +279,7 @@ class RepositoryRefusalCauses(_Dir):
 
     def setUp(self) -> None:
         super().setUp()
-        self.project = bundle.load(base.project_bundle("a" * 40))
+        self.project = scope_keys.load(base.project_bundle("a" * 40))
 
     def refusal(self, repo: pathlib.Path) -> str:
         with self.assertRaises(R.RunRefused) as c:

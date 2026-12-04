@@ -44,13 +44,14 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from aisef2.app import adapters as ad  # noqa: E402
-from aisef2.app import bundle, settings  # noqa: E402
+from aisef2.app import settings  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from aisef2.app.verify import verify  # noqa: E402
 from aisef2.arch.enums import Owner  # noqa: E402
 from aisef2.journal import format3  # noqa: E402
 from aisef2.probe import catalog  # noqa: E402
 from tests.v2 import test_app_run as base  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 DIR = "probe-observations"
 #: the developer's `add` subtracts: the probe's observation is `returned: -1`, which nothing else of the run holds
@@ -79,7 +80,7 @@ class Scene:
     def __init__(self, tmp: pathlib.Path, add: str = WRONG, limit: int = 1) -> None:
         self.tmp = tmp
         self.baseline = base.make_repo(tmp / "source")
-        self.project = bundle.load(base.project_bundle(self.baseline))
+        self.project = scope_keys.load(base.project_bundle(self.baseline))
         self.settings = settings.load({**base.SETTINGS, "limits": {o.value: limit for o in Owner}})
         self.client = tmp / "client" / "opencode"
         self.client.parent.mkdir()
