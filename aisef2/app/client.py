@@ -46,19 +46,11 @@ def _is_gone(pid: int, proc) -> bool:
     if present is not None:
         # same start time (or none to compare on) -> still the escapee; a different one -> the pid was reused -> gone
         return not (proc.created is None or present.created is None or present.created == proc.created)
-    if containment.LINUX and _zombie(pid):   # D-036: under the armed controller (a child subreaper) an escapee that
-        return True                          # ended is ITS zombie until it exits — `kill(pid, 0)` answers for a zombie
+    # D-036: under the armed controller (a child subreaper) an escapee that ended is ITS zombie until it exits, and
+    # `kill(pid, 0)` answers for a zombie. Ended means every task: a zombie LEADER with a live thread still writes.
+    if containment.LINUX and containment.ended(pid):
+        return True
     return not pid_alive(pid)   # read-only existence probe; provably absent -> gone, anything else -> conservatively not gone
-
-
-def _zombie(pid: int) -> bool:
-    """Linux: /proc/<pid>/stat reads state Z or X — a zombie holds no resource and cannot write (process_range's table
-    skips it too). A file read, never a signal; unreadable -> False (not proved gone)."""
-    try:
-        stat = pathlib.Path(f"/proc/{pid}/stat").read_bytes()
-        return stat[stat.rindex(b")") + 2:][:1] in (b"Z", b"X")
-    except (OSError, ValueError):
-        return False
 
 
 def _release_session(r: ProcessRange, watch: orphan_scan.Watch | None = None) -> list[int]:

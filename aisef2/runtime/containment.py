@@ -36,18 +36,23 @@ before — the arming is a process entry's, never a library's.
 Costs, macOS: code inside the run cannot apply a sandbox of its own (EPERM) nor exec a setuid binary other than
 `/bin/ps`; a controller that already runs inside a sandbox refuses to start; `sandbox_check` is a private SPI and
 `sandbox_init` deprecated — a change there fails closed (the self-check), never open. Linux: an adopted orphan that
-ends stays a zombie of the controller until the controller exits (a zombie is never counted as alive).
+ends stays a zombie of the controller until the controller exits; a process is counted gone only when it has `ended`
+(every task reads Z or X). A zombie LEADER is not an ended process: a process whose main thread ended by the raw exit
+syscall reads Z in /proc/<pid>/stat while another of its threads goes on writing (measured, lane B review 2026-12-04),
+and process_range's table skips it (that table is an EXECUTION_DIGEST source and stays as it is), so this module reads
+/proc itself (`_linux_table`) and keeps such a leader, and the parent edges through it.
 """
 
 from __future__ import annotations
 
 import ctypes
 import os
+import pathlib
 import subprocess
 import sys
 import time
 
-from aisef2.runtime.process_range import RangeEscaped, descendants, pid_alive, process_table
+from aisef2.runtime.process_range import Proc, RangeEscaped, descendants, pid_alive
 
 LINUX = sys.platform.startswith("linux")
 MACOS = sys.platform == "darwin"
@@ -150,7 +155,46 @@ def _live(pids: list[int]) -> dict[int, str]:
             rows[int(f[0])] = f[1]
     if me not in rows:
         raise Unreadable(f"/bin/ps (exit {r.returncode}) did not list the controller")
-    return {pid: BY_MARK for pid in pids if pid in rows and not rows[pid].startswith("Z")}   # a zombie cannot write
+    # macOS: a process is a zombie (Z) only once every thread of it has gone (a main thread's pthread_exit leaves it S)
+    return {pid: BY_MARK for pid in pids if pid in rows and not rows[pid].startswith("Z")}
+
+
+def _stat_state(path: str) -> bytes:
+    """The state letter of a Linux /proc `stat` file (the field after the command name, which may hold ')')."""
+    stat = pathlib.Path(path).read_bytes()
+    return stat[stat.rindex(b")") + 2:][:1]
+
+
+def ended(pid: int) -> bool:
+    """Linux: every task of `pid` reads Z or X — the process has ended: it holds nothing and cannot write. A leader that
+    reads Z while another of its tasks lives (its main thread ended by the raw exit syscall) has NOT ended: it still
+    writes. Read from /proc, never a signal. A task list or a task state that cannot be read, or no task at all, is not
+    an end (fail closed: a wrong "ended" would let a live process pass as gone)."""
+    try:
+        states = [_stat_state(f"/proc/{pid}/task/{tid}/stat") for tid in os.listdir(f"/proc/{pid}/task")]
+    except (OSError, ValueError):
+        return False
+    return bool(states) and all(s in (b"Z", b"X") for s in states)
+
+
+def _linux_table() -> dict[int, Proc]:
+    """/proc, read as process_range's table reads it, but a pid whose leader reads Z or X is skipped only when it has
+    `ended`: a zombie leader with a live task stays, and so do its children's parent edges through it (process_range's
+    table skips every Z, which hid both from the controller's subtree)."""
+    out = {}
+    for entry in os.scandir("/proc"):
+        if not entry.name.isdigit():
+            continue
+        try:
+            stat = pathlib.Path(entry.path, "stat").read_bytes().decode("utf-8", "replace")
+        except OSError:
+            continue   # it went while the table was read
+        f = stat[stat.rindex(")") + 2:].split()
+        pid = int(entry.name)
+        if f[0] in ("Z", "X") and ended(pid):
+            continue
+        out[pid] = Proc(pid, int(f[1]), int(f[2]), float(f[19]))
+    return out
 
 
 def strays() -> dict[int, str]:
@@ -160,9 +204,11 @@ def strays() -> dict[int, str]:
     me = os.getpid()
     if LINUX:
         try:
-            table = process_table()   # /proc; a zombie or dead task is skipped there
+            table = _linux_table()   # an ended process is skipped there; a zombie leader with a live task is not
         except Exception as e:   # noqa: BLE001 — any failure to read the table is no reading
             raise Unreadable(f"/proc: {type(e).__name__}: {e}") from None
+        if me not in table:
+            raise Unreadable("/proc did not list the controller")
         return {pid: BY_TREE for pid in descendants(table, me)}
     sb = _sb()
     _self_check(sb)
