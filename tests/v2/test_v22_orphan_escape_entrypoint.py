@@ -23,10 +23,10 @@ entry point, one test each, the same way — `aisef run --check`, then `aisef ru
 descended from the run is refused (`REFUSED: RangeEscaped`, exit 1, every one of its processes alive at the exit named,
 none signalled); the PL-7 control (a detached child that ends 3 s later) still passes; the hit-and-run shapes H1 and H2
 (an escapee that goes before the decision, once a later stage has started) are refused at the point after the stage
-that left them (macOS: by the controller's containment, aisef2/runtime/containment.py). A process a server outside the
-run starts (class 4, B-2) and a hand-off chain whose processes each live a few ms (X1b, B-3) must be refused too. Neither
-is an accepted limit: each is an open P1 release blocker (Owner ruling 2026-12-04), measured PASS / COMMIT beside a live,
-unnamed process. A BLOCKER shape's test pins exactly that measured state (the harness ran: admitted, RUN.json written,
+that left them (macOS: by the controller's containment, aisef2/runtime/containment.py). A hand-off chain whose processes
+each live a few ms (X1b, B-3) is refused on Linux (its processes that end stay the controller's zombies). A process a
+server outside the run starts (class 4, B-2), and X1b on macOS, must be refused too. Neither is an accepted limit: each
+is an open P1 release blocker (Owner ruling 2026-12-04), measured PASS / COMMIT beside a live, unnamed process. A BLOCKER shape's test pins exactly that measured state (the harness ran: admitted, RUN.json written,
 the process alive at the exit and named nowhere), so a harness error fails it, and the day the product refuses the shape
 it fails too, to be made a REFUSED shape. `OpenReleaseBlockers` fails the suite on a tag (release.yml runs this suite on
 the tagged commit) while any BLOCKER shape is listed: the blocker stops a release mechanically, not in prose. The shapes
@@ -604,8 +604,10 @@ SHAPES = {
     "ZLR_relay_zombie_leader_from_add_in_the_post_merge_re_proof": (
         "posix", "REFUSED", "add(), called by a probe of the post-merge re-proof only (alive at S3 only), leaves the same",
         lambda c: (None, {"add": _zl_via_sh(c, 0.3, gate=c.post_merge(), churn=True)})),
-    "X1b_hop_chain_from_the_developer_session": ("posix", "BLOCKER", "a rebuilt environment, cwd /: a hand-off chain, "
-                                                 "each process forks its successor and exits every 10 ms (B-3)",
+    # X1b: Linux refuses it (containment.settle reads the controller's ended children); macOS: an open P1 (B-3)
+    "X1b_hop_chain_from_the_developer_session": ("posix", "BLOCKER" if sys.platform == "darwin" else "REFUSED",
+                                                 "a rebuilt environment, cwd /: a hand-off chain, each process forks "
+                                                 "its successor and exits every 10 ms (B-3)",
                                                  lambda c: (c.a("target", life=0, how="session", env=OWN_ENV, cwd="/",
                                                                 argv=c.a("hop", how="hop", every=0.01, done=c.done)), {})),
     "C4a_server_child_cwd_root": ("posix", "BLOCKER", "a server outside the run starts a child for the client: cwd /, "
@@ -738,6 +740,10 @@ class EscapeShapesAtTheEntryPoint(unittest.TestCase):
                 if name.startswith("ZLK"):   # the leader is named; its live child only where the controller's reading
                     # refused: release() lists what left the range, never a child of what left it (2.2.0 the same)
                     self.assertLessEqual(set(r["not_named_roles"]), {"kid"}, r)
+                elif name.startswith("X1b"):   # the chain's processes that ended unseen are named; the one alive at the
+                    # exit was forked after the refusal (it stays once RUN.json exists), so no reading could name it
+                    self.assertRegex(r["errors"], r"; and [0-9]+ more started and ended unseen since the reading before "
+                                                  r"\(a hand-off chain\): \[[0-9]", r)
                 else:
                     self.assertEqual(r["not_named"], [], r)          # ... and every one of them is named
             if sys.platform == "darwin" and name.startswith("H"):    # refused where the stage that left it ends

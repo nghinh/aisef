@@ -1,8 +1,9 @@
 """D-036 — the armed controller (aisef2/runtime/containment.py): every process the run starts stays recognisable, and
 what is alive where no range is open refuses the story. Nothing is ever signalled.
 
-* `Settle`, `Unarmed` — the grace and the fail-closed paths over synthetic readings, and an unarmed process (a test, a
-  library call): every OS.
+* `Settle`, `Unarmed` — the grace and the fail-closed paths over synthetic readings (what is alive, and which children
+  of the controller ended: a process of the run that ended unseen), and an unarmed process (a test, a library call):
+  every OS.
 * `Ended` — when a Linux process counts as gone: ONE read of its stat says its leader is Z or X and its thread group
   counts one thread or none; a zombie LEADER whose other thread lives (its main thread ended by the raw exit syscall,
   lane B review 2026-12-04) is not gone — a relay of threads included (lane B r2 review) — and what cannot be read is
@@ -148,6 +149,10 @@ class Settle(unittest.TestCase):
             return r
         return find
 
+    def ended(self, *seq):
+        """the controller's ended children, read before the first reading and after each"""
+        return self.readings(*map(set, seq))
+
     def test_nothing_found_returns_at_once_and_never_sleeps(self):
         self.assertEqual(containment.settle("s", find=self.readings({})), [])
         self.sleep.assert_not_called()
@@ -168,6 +173,30 @@ class Settle(unittest.TestCase):
         with self.assertRaises(RangeEscaped) as e:
             containment.settle("s", grace_s=60, find=self.readings({7: "x"}, containment.Unreadable("no ps")))
         self.assertIn("the host could not be read (no ps)", str(e.exception))
+        with self.assertRaises(RangeEscaped) as e:
+            containment.settle("s", grace_s=60, find=self.readings({}),
+                               ended=self.readings(set(), containment.Unreadable("no /proc")))
+        self.assertIn("the host could not be read (no /proc)", str(e.exception))
+
+    def test_a_reading_that_finds_nothing_while_a_child_ended_unseen_is_read_again_and_names_it(self):
+        """X1b: a process of the run alive at no reading leaves, on Linux, the controller's zombie; a reading that
+        found nothing while one appeared proves nothing, so the host is read again. What ended within the grace is
+        named with the rest and the outcome kept (PL-7)."""
+        self.assertEqual(containment.settle("s", grace_s=60, find=self.readings({}, {}), ended=self.ended((), (9,), (9,))),
+                         [9])
+        self.assertEqual(self.sleep.call_count, 1)
+
+    def test_a_child_seen_alive_that_ended_is_no_unseen_one(self):
+        self.assertEqual(containment.settle("s", grace_s=60, find=self.readings({7: "x"}, {}),
+                                            ended=self.ended((), (), (7,))), [7])
+        self.assertEqual(self.sleep.call_count, 1)
+
+    def test_a_hand_off_chain_alive_at_no_reading_refuses_past_the_grace(self):
+        with self.assertRaises(RangeEscaped) as e:
+            containment.settle("story S1 S3", grace_s=0, find=self.readings({}), ended=self.ended((1,), (1, 2, 3)))
+        self.assertEqual(str(e.exception), "story S1 S3: processes the run started are alive 0s after its ranges were "
+                                           "released, not signalled, identified by: {}; and 2 more started and ended "
+                                           "unseen since the reading before (a hand-off chain): [2, 3]")
 
 
 class Unarmed(unittest.TestCase):
@@ -367,6 +396,22 @@ class Armed(_Real):
         self.assertGreater(out["readings"], 50, out)
         self.assertEqual(out["empty_readings"], 0, out)
         self.assert_found_and_refused(out, "relay")
+
+    @unittest.skipUnless(LINUX, "macOS: launchd reaps an orphan, nothing of a hand-off chain is left to read (X1b, an "
+                                "open P1 release blocker: tests/v2/test_v22_orphan_escape_entrypoint.py)")
+    def test_a_hand_off_chain_alive_at_no_reading_is_refused(self):
+        """X1b (Owner ruling 2026-12-04 B-3): every 10 ms a process forks its successor and exits, so a reading of the
+        host one pid at a time rarely sees one alive and settle accepted the first reading that found nothing (8f081f9d:
+        "gone"). Each process of the chain that ends is the controller's zombie: settle reads again while they appear,
+        and refuses past the grace, naming them. Alive after: never signalled."""
+        out = self.controller(start=[self.a("t", life=0, how="session",
+                                            argv=self.a("hop", how="hop", every=0.01, done=str(self.tmp / "never")))],
+                              wait_s=1.0, grace_s=2.0, poll_s=0.2)
+        self.assertIn("refused", out, out)
+        self.assertRegex(out["refused"], r"^t: processes the run started are alive 2s after its ranges were released, "
+                                         r"not signalled, identified by: .*; and [0-9]+ more started and ended unseen "
+                                         r"since the reading before \(a hand-off chain\): \[[0-9]")
+        self.assertTrue(self.pids("hop"), out)                         # alive after: never signalled
 
     def test_a_process_outside_the_run_and_another_controller_s_are_never_found(self):
         outside = subprocess.Popen(self.a("outside"), stdin=subprocess.DEVNULL)
