@@ -316,10 +316,12 @@ class MainProblems(unittest.TestCase):
         self.M2 = self.commit({"a": "base", "s1": "1", "s2": "2"}, self.M1, self.C2, msg=f"merge {self.C2[:12]}")
 
     def commit(self, files: dict, *parents: str, msg: str = "c") -> str:
-        blobs = {k: subprocess.run([GIT, "-C", str(self.repo), "hash-object", "-w", "--stdin"], input=v, text=True,
-                                   encoding="utf-8", capture_output=True, check=True).stdout.strip() for k, v in files.items()}
-        tree = subprocess.run([GIT, "-C", str(self.repo), "mktree"], text=True, encoding="utf-8", capture_output=True,
-                              check=True, input="".join(f"100644 blob {b}\t{k}\n" for k, b in sorted(blobs.items()))).stdout.strip()
+        # bytes in, so no platform turns a line end into CRLF (a tree entry named "a\r", a blob that is not `v`)
+        blobs = {k: subprocess.run([GIT, "-C", str(self.repo), "hash-object", "-w", "--stdin"], input=v.encode("utf-8"),
+                                   capture_output=True, check=True).stdout.decode("utf-8").strip() for k, v in files.items()}
+        tree = subprocess.run([GIT, "-C", str(self.repo), "mktree"], capture_output=True, check=True,
+                              input="".join(f"100644 blob {b}\t{k}\n" for k, b in sorted(blobs.items())).encode("utf-8"),
+                              ).stdout.decode("utf-8").strip()
         return git(self.repo, "commit-tree", tree, *[x for p in parents for x in ("-p", p)], "-m", msg)
 
     @staticmethod
