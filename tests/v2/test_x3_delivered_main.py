@@ -224,6 +224,11 @@ class DeliveredMain(ProductBase):
         v = verify(self.project, out)
         self.assertEqual(v["verdict"], "REFUTED", v)
         self.assertIn(f"{UNACCOUNTED}: main is {fake}, the journal leaves {self.commits()[0]}", v["problems"])
+        (out / "RUN.json").write_text(json.dumps({**rec, "final_main": None}, default=str), encoding="utf-8")
+        (out / R.MANIFEST).write_text(json.dumps(R.evidence_manifest(out)), encoding="utf-8")
+        v = verify(self.project, out)     # a record that names no main claims none: said, not verified
+        self.assertEqual((v["verdict"], v["problems"]), ("VERIFIED", []), v)
+        self.assertIn("no repo/ and no final_main: the record names no main, and no main is verified", v["notes"])
 
     def test_bundle_continue_reconciles_the_branch_not_a_name_that_shadows_it(self):
         """lineage.reconcile (`aisef bundle continue`) read `main` by its short name too."""

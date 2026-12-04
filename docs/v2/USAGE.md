@@ -154,9 +154,9 @@ with a fake client and provider). On Windows the package installs and the kernel
   before its commit). Where the run's `repo/` is kept it also checks that this main is reached from the baseline only
   through the kernel's own merges of candidates the journal proved, and that `repo/` holds it as `refs/heads/main` —
   read by that full name, objects without replacement, in a repository with no replace ref or graft whose `HEAD` is
-  `main`; without `repo/` only the journal is checked — for a record that says PASS or whose journal committed a
-  story — and a note says so. It runs no probe: it says nothing of a later HEAD, another repository or a commit the
-  journal does not name (`aisef run --verify` prints this as `scope`).
+  `main`; without `repo/` only the journal is checked — for a record that names a final `main` and says PASS or whose
+  journal committed a story — and a note says what was checked. It runs no probe: it says nothing of a later HEAD,
+  another repository or a commit the journal does not name (`aisef run --verify` prints this as `scope`).
 
 The whole 2.1 backlog, each item with its reproducer status: [V2.1-BACKLOG.md](V2.1-BACKLOG.md).
 
