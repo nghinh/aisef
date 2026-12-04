@@ -1,30 +1,38 @@
-"""Lane A (owner ruling 2026-12-03, Gate 1 controlled resumption, PRIORITY A): a human's approval of a bundle's scope.
+"""Lane A (Owner ruling 2026-12-04 §3, A-Q4: cryptographic signatures): a human's SIGNED approval of a bundle's scope.
 
-A project bundle of format aisef-v2-project/2 loads only when a ScopeApproval by a named human binds its scope_hash —
-the sha256 of the bundle's canonical JSON without its contract approvals and without the scope approval itself — so the
-approval authenticates the exact scope (product_roots, each story's tests and depends_on, the plan, the facts, the
-requirements document, name and description), and any edit after it is refused at load: by `aisef bundle lint`
-(NOT_READY), `aisef grade`, `aisef run` and `--check` alike. A bundle of 2.2.0 (aisef-v2-project/1) carries no such
-approval: it is read for identity only (`--verify`, CR-8) and as `migrate`'s input, never admitted.
+A project bundle of format aisef-v2-project/2 loads only when a scope approval binds it — its payload names the bundle
+format, the bundle_hash (the sha256 of the canonical JSON of every key but the approval, contract approvals included),
+the product_roots explicitly, the approver and the fingerprint of the key that signed — and runs, grades, lints READY
+or VERIFIES only once that approval's Ed25519 signature is authenticated against the trust anchor the operator gives as
+values (`--trusted-approver human:<name>=<public key>`). A self-declared `human:` string is no longer an approval; a
+bundle of 2.2.0 (aisef-v2-project/1) is read for identity only (`--verify`, CR-8) and as `migrate`'s input.
 
-Every case goes through a public entry: `aisef.cli.parser.main` (the console script's dispatcher, through
-test_v23_grade's `cli`), `bundle.read` / `bundle.load`, `bundle_cli.load_for_release`, and test_app_run's ProductBase
-for runs. The approvals here are made by test identities on the packaged examples; nothing here is the Owner's. Offline:
-no network, no model, no client (ProductBase's client is a fake)."""
+Every case goes through a public entry: `aisef.cli.parser.main` (through test_v23_grade's `cli`), `scope_signature`,
+`bundle.read` / `bundle.load`, `bundle_cli.load_for_release`, `run.execute`, `grade.grade`, `verify`, and
+test_app_run's ProductBase for runs. Every key here is TEST-ONLY (tests/v2/scope_keys.py: drawn per process; the
+"attacker" keys are drawn here); nothing is the Owner's. Offline: no network, no model, no client.
+
+Backend: what signs needs `cryptography` (skipped without it, and `BackendPolicy` fails under CI then). The refusals of
+trust values, of shapes, of a missing backend and the static custody scan run everywhere, on documents whose approval
+is fabricated with the stdlib (a random key and signature: they bind, they never authenticate)."""
 
 from __future__ import annotations
 
+import ast
+import base64
 import copy
-import dataclasses
 import hashlib
+import io
 import itertools
 import json
 import os
 import pathlib
+import secrets
 import shlex
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
@@ -35,24 +43,44 @@ from aisef2.app import bundle_cli as BC  # noqa: E402
 from aisef2.app import demo, tripwire  # noqa: E402
 from aisef2.app import grade as G  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
-from aisef2.arch.enums import ObligationRole  # noqa: E402
-from aisef2.plan.obligation import EXPECTED_AT_PARENT, Plan  # noqa: E402
+from aisef2.app import scope_signature as SS  # noqa: E402
+from aisef2.app.verify import verify  # noqa: E402
+from aisef2.journal import sign  # noqa: E402
+from aisef2.plan.obligation import Plan  # noqa: E402
 from aisef2.product.approval import Requirement  # noqa: E402
 from aisef2.product.contract import plain  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 from tests.v2 import test_app_run as A  # noqa: E402
 from tests.v2.test_app_run import git  # noqa: E402
 from tests.v2.test_v23_grade import branch, cli  # noqa: E402
 
+try:
+    from cryptography.hazmat.primitives.asymmetric import ed25519
+    HAVE_BACKEND = True
+except ImportError:
+    HAVE_BACKEND = False
+needs_backend = unittest.skipUnless(HAVE_BACKEND, "signing needs the 'cryptography' package")
+#: every module of the backend's import chain, so a sys.modules=None patch defeats the from-import's cache
+_CHAIN = {name: None for name in (
+    "cryptography", "cryptography.hazmat", "cryptography.hazmat.primitives",
+    "cryptography.hazmat.primitives.asymmetric", "cryptography.hazmat.primitives.asymmetric.ed25519")}
+
 GOOD = {"app/calc.py": demo.BODIES["correct"], "tests/__init__.py": "", "tests/test_add.py": demo.TEST}
 OWNER = "human:owner"
-STALE = "its scope changed after it was approved"
+STALE = "the bundle changed after it was signed"
 UNAPPROVED = "the bundle's scope is not approved"
+UNAUTH = "not authenticated"
 _N = itertools.count(1)
+#: the 7 small-order y encodings (libsodium's list), each also with the x sign bit set: 14 keys anyone can forge under
+SMALL_ORDER = sorted(SS._SMALL_ORDER) + [e[:62] + format(int(e[62:], 16) | 0x80, "02x") for e in sorted(SS._SMALL_ORDER)]
 
 
-def authored(tmp: pathlib.Path, example: str) -> tuple[pathlib.Path, pathlib.Path, pathlib.Path]:
-    """(the repository, the bundle with its contracts approved, the bundle with its scope approved too), through the
-    public commands: init, seal, approve (human:t), approve-scope (OWNER)."""
+def owner_trust() -> list[str]:
+    return scope_keys.trusted(OWNER)
+
+
+def authored(tmp: pathlib.Path, example: str) -> tuple[pathlib.Path, pathlib.Path]:
+    """(the repository, the bundle with its contracts approved) through the public commands: init, seal, approve."""
     home = tmp / example
     assert cli("bundle", "init", "--example", example, "--out", home)[0] == 0
     repo = home / "repo"
@@ -66,19 +94,26 @@ def authored(tmp: pathlib.Path, example: str) -> tuple[pathlib.Path, pathlib.Pat
         nxt = home / f"approved-{n}.json"
         assert cli("bundle", "approve", cur, "--contract", row["contract"], "--approver", "human:t", "--out", nxt)[0] == 0
         cur = nxt
-    code, _, err = cli("bundle", "approve-scope", cur, "--approver", OWNER, "--out", home / "scoped.json")
-    assert code == 0, err
-    return repo, cur, home / "scoped.json"
+    return repo, cur
 
 
 def setUpModule() -> None:
-    global T, W
+    global T, W, KEY
     T = tempfile.TemporaryDirectory(prefix="aisef-scope-")
     tmp = pathlib.Path(T.name).resolve()
-    W = {ex: authored(tmp, ex) for ex in ("calc-1-story", "calc-3-stories")}
-    repo = W["calc-1-story"][0]
-    branch(repo, "good", GOOD)
-    branch(repo, "outside", {**GOOD, "README.md": "edited by the candidate\n"})
+    W = {}
+    KEY = None
+    for ex in ("calc-1-story", "calc-3-stories"):
+        repo, approved = authored(tmp, ex)
+        signed = None
+        if HAVE_BACKEND:
+            KEY = KEY or scope_keys.key_file(tmp)
+            signed = tmp / ex / "signed.json"
+            code, _, err = cli("bundle", "sign-scope", approved, "--approver", OWNER, "--key", KEY, "--out", signed)
+            assert code == 0, err
+        W[ex] = (repo, approved, signed)
+    branch(W["calc-1-story"][0], "good", GOOD)
+    branch(W["calc-1-story"][0], "outside", {**GOOD, "README.md": "edited by the candidate\n"})
 
 
 def tearDownModule() -> None:
@@ -86,23 +121,34 @@ def tearDownModule() -> None:
 
 
 def doc(example: str = "calc-1-story", which: int = 2) -> dict:
-    """A fresh copy of the example's bundle: 1 its contracts approved, 2 its scope approved too."""
+    """A fresh copy of the example's bundle: 1 its contracts approved, 2 its scope signed too (needs the backend)."""
     return json.loads(W[example][which].read_text(encoding="utf-8"))
 
 
+def fabricated(d: dict, approver: str = OWNER, pub: str | None = None) -> dict:
+    """`d` (unsigned) with an approval that BINDS it — the stdlib computes its bundle_hash — under the key `pub` (or a
+    random one) and a random signature: it loads, and never authenticates. No backend needed."""
+    d = {**d, "scope_approval": None}
+    payload = {"format": B.SCOPE_FORMAT, "bundle_format": B.FORMAT, "bundle_hash": B.bundle_hash(d),
+               "product_roots": list(d["product_roots"]), "approver": approver,
+               "key_fingerprint": sign.fingerprint(pub or secrets.token_hex(32)), "approved_at": 1}
+    s = secrets.randbelow(2 ** 252).to_bytes(32, "little")     # s < L: reaches the curve (s >= L is refused before it)
+    return {**d, "scope_approval": {"payload": payload, "signature": secrets.token_hex(32) + s.hex()}}
+
+
 def resealed(d: dict, **change) -> dict:
-    """`d`'s plan with `change`, its plan_hash recomputed by the kernel (what anyone can do: it is a self-seal)."""
     p = B._plan(d["plan"])
     return plain(Plan.create(**{"id": p.id, "baseline": p.baseline, "obligations": p.obligations,
                                 "plan_quality_policy": p.plan_quality_policy, **change}))
 
 
-def relabeled(example: str = "calc-1-story") -> dict:
-    """The scope-approved bundle downgraded to aisef-v2-project/1: the format relabelled, the scope approval dropped."""
-    d = doc(example)
-    d["format"] = B.FORMAT_1
-    d.pop("scope_approval")
-    return d
+def relabeled(d: dict) -> dict:
+    """`d` downgraded to aisef-v2-project/1: the format relabelled, the scope approval dropped."""
+    return {k: v for k, v in d.items() if k != "scope_approval"} | {"format": B.FORMAT_1}
+
+
+def attacker() -> sign.Keypair:
+    return sign.generate()      # TEST-ONLY: a key the operator never trusts
 
 
 def out_dir(name: str) -> pathlib.Path:
@@ -115,497 +161,621 @@ class Base(unittest.TestCase):
         p.write_text(json.dumps(d) if text is None else text, encoding="utf-8")
         return p
 
-    def lint(self, d) -> tuple[int, dict | None, str]:
-        code, out, err = cli("bundle", "lint", self.write(d))
+    def lint(self, d, *trust) -> tuple[int, dict | None, str]:
+        code, out, err = cli("bundle", "lint", self.write(d), *trust)
         return code, (json.loads(out) if out.strip() else None), err
 
-    def assertLintNotReady(self, d, needle: str) -> None:
-        code, rep, err = self.lint(d)
+    def assertLintNotReady(self, d, needle: str, *trust) -> None:
+        code, rep, err = self.lint(d, *trust)
         self.assertEqual((code, rep["verdict"]), (1, "NOT_READY"), err)
         self.assertIn(needle, json.dumps(rep["admission"]))
 
-    def assertRefused(self, d, needle: str, cls=B.BundleError) -> B.BundleError:
+    def assertRefused(self, d, needle: str, cls=B.BundleError, *, trust=None) -> B.BundleError:
         with self.assertRaises(cls) as cm:
-            B.read(self.write(d))
+            SS.read(self.write(d), trust or scope_keys.trust(OWNER))
         self.assertIn(needle, str(cm.exception))
         return cm.exception
 
-    def assertStale(self, d) -> None:
-        """Default expectation of an edit after the scope approval: load refuses it (ScopeUnapproved, stale), lint
-        says NOT_READY (exit 1) with that refusal as its admission."""
-        self.assertRefused(d, STALE, B.ScopeUnapproved)
-        self.assertLintNotReady(d, STALE)
+    def assertNeverAdmitted(self, d, needle: str) -> None:
+        """Refused on every admission path with the owner's trust: load+authenticate, lint, run --check, grade."""
+        p, repo = self.write(d), W["calc-1-story"][0]
+        with self.assertRaises(B.BundleError) as cm:
+            SS.read(p, scope_keys.trust(OWNER))
+        self.assertIn(needle, str(cm.exception))
+        code, rep, err = self.lint(d, *owner_trust())
+        self.assertNotEqual(code, 0, err)
+        code, out, err = cli("run", "--check", "--project", p, "--settings", pathlib.Path(T.name) / "none.json",
+                             "--repo", repo, *owner_trust())
+        self.assertEqual((code, out), (2, ""), err)
+        self.assertIn(needle, err)
+        self.assertNotIn("Traceback", err)
+        g = out_dir("g")
+        code, out, err = cli("grade", "--project", p, "--repo", repo, "--head", "good", "--out", g, *owner_trust())
+        self.assertEqual((code, out, g.exists()), (2, "", False), err)
+        self.assertIn(needle, err)
 
 
+class BackendPolicy(unittest.TestCase):
+    def test_ci_never_skips_the_signed_scope_tests(self):
+        if os.environ.get("CI") and not HAVE_BACKEND:
+            self.fail("CI must install the signing backend: the signed scope tests were about to be skipped")
+
+
+@needs_backend
 class Positive(Base):
-    def test_P1_the_scope_approved_bundle_lints_READY_and_names_its_approver(self):
-        for ex in W:
-            with self.subTest(ex):
-                code, out, err = cli("bundle", "lint", W[ex][2])
-                rep = json.loads(out)
-                self.assertEqual((code, rep["verdict"]), (0, "READY"), err)
-                self.assertEqual(rep["scope"]["approval"]["approver"], OWNER)
-                self.assertEqual(rep["scope"]["scope_hash"], B.scope_hash(doc(ex)))
-                self.assertEqual(B.read(W[ex][2]).scope_approval.approver, OWNER)
+    def test_SP1_sign_scope_writes_a_bundle_that_lints_READY_under_the_owner_s_key_and_never_echoes_the_key(self):
+        out = out_dir("sp1")
+        code, text, err = cli("bundle", "sign-scope", W["calc-3-stories"][1], "--approver", OWNER, "--key", KEY,
+                              "--out", out)
+        self.assertEqual(code, 0, err)
+        printed = json.loads(text)
+        self.assertEqual((printed["written"], printed["approver"], printed["public_key"]),
+                         (str(out), OWNER, scope_keys.public_key()))
+        self.assertEqual(printed["key_fingerprint"], sign.fingerprint(scope_keys.public_key()))
+        self.assertIsNone(printed["replaced"])
+        self.assertIn("review policy", printed["not_bound"])
+        d = json.loads(out.read_text(encoding="utf-8"))
+        self.assertEqual(printed["signed_scope"]["bundle_hash"], B.bundle_hash(d))
+        for line in KEY.read_text(encoding="ascii").splitlines()[1:-1]:
+            self.assertNotIn(line, text + err)
+        code, rep, err = self.lint(d, *owner_trust())
+        self.assertEqual((code, rep["verdict"]), (0, "READY"), err)
+        self.assertIn(OWNER, rep["scope"]["trusted_by"])
+        self.assertEqual(SS.read(out, scope_keys.trust(OWNER)).scope_approval.approver, OWNER)
 
-    def test_P2_contract_approvals_alone_no_longer_admit(self):
-        for ex in W:
-            with self.subTest(ex):
-                self.assertLintNotReady(doc(ex, 1), UNAPPROVED)
-                self.assertRefused(doc(ex, 1), UNAPPROVED, B.ScopeUnapproved)
-
-    def test_P3_grade_PASS_on_the_approved_bundle_and_the_record_names_the_approval(self):
-        repo, _, scoped = W["calc-1-story"]
+    def test_SP2_grade_PASS_and_the_record_names_the_signature_and_the_anchor(self):
+        repo, _, signed = W["calc-1-story"]
         out = out_dir("g-pass")
-        code, _, err = cli("grade", "--project", scoped, "--repo", repo, "--head", "good", "--out", out)
+        code, _, err = cli("grade", "--project", signed, "--repo", repo, "--head", "good", "--out", out, *owner_trust())
         self.assertEqual(code, 0, err)
         rec = json.loads((out / G.RECORD).read_text(encoding="utf-8"))
         self.assertEqual(rec["delivery_verdict"], "PASS")
-        d = doc()
-        self.assertEqual(rec["scope"]["scope_hash"], B.scope_hash(d))
-        self.assertEqual((rec["scope"]["approved_by"], rec["scope"]["approved_at"]),
-                         (OWNER, d["scope_approval"]["approved_at"]))
-        self.assertEqual(rec["scope"]["bound"], G.SCOPE_BOUND)
+        d, fpr = doc(), sign.fingerprint(scope_keys.public_key())
+        self.assertEqual((rec["scope"]["bundle_hash"], rec["scope"]["approved_by"], rec["scope"]["key_fingerprint"]),
+                         (B.bundle_hash(d), OWNER, fpr))
+        self.assertIn(fpr[:16], rec["scope"]["trusted_by"])
+        self.assertEqual((rec["scope"]["bound"], rec["authenticity"]), (G.SCOPE_BOUND, G.AUTHENTICITY))
 
-    def test_P4_the_file_s_layout_key_order_line_ends_and_escapes_are_not_the_scope(self):
+    def test_SP4_the_file_s_layout_key_order_line_ends_and_escapes_are_not_what_is_signed(self):
         d = doc()
         text = json.dumps(dict(reversed(list(d.items()))), indent=4, ensure_ascii=True)
         for t in (text, text.replace("\n", "\r\n")):
             with self.subTest(crlf="\r\n" in t):
-                p = self.write(text=t)
-                self.assertEqual(B.scope_hash(json.loads(p.read_text(encoding="utf-8"))), d["scope_approval"]["scope_hash"])
-                self.assertEqual(B.read(p).scope_approval, B.read(W["calc-1-story"][2]).scope_approval)
+                p = SS.read(self.write(text=t), scope_keys.trust(OWNER))
+                self.assertEqual(p.scope_approval, SS.read(W["calc-1-story"][2], scope_keys.trust(OWNER)).scope_approval)
 
-    def test_P5_the_scope_hash_is_the_canonical_json_of_all_but_the_approvals(self):
+    def test_SP5_the_signed_bytes_are_the_stdlib_formulas_and_an_independent_verifier_accepts_them(self):
         for ex in W:
             d = doc(ex)
-            rest = {k: v for k, v in d.items() if k not in ("approvals", "scope_approval")}
+            rest = {k: v for k, v in d.items() if k != "scope_approval"}
             mine = hashlib.sha256(json.dumps(rest, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
                                   .encode("utf-8")).hexdigest()
-            self.assertEqual(B.scope_hash(d), mine)
-            self.assertEqual(d["scope_approval"]["scope_hash"], mine)
-            self.assertEqual(set(d) - set(rest), {"approvals", "scope_approval"})
+            payload = d["scope_approval"]["payload"]
+            self.assertEqual((B.bundle_hash(d), payload["bundle_hash"]), (mine, mine))
+            self.assertIn("approvals", rest)        # contract approvals are inside what is signed
+            message = b"aisef-v2-scope-approval/1\n" + json.dumps(
+                payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode("utf-8")
+            self.assertEqual(SS.message(payload), message)
+            ed25519.Ed25519PublicKey.from_public_bytes(bytes.fromhex(scope_keys.public_key())).verify(
+                bytes.fromhex(d["scope_approval"]["signature"]), message)       # raises if it does not verify
 
-    def test_P6_a_contract_approval_added_after_the_scope_approval_keeps_it(self):
-        d = doc()
-        d["approvals"].append({**d["approvals"][0], "approver": "human:second", "approved_at": 2.0})
-        code, rep, err = self.lint(d)
-        self.assertEqual((code, rep["verdict"]), (0, "READY"), err)
-        self.assertEqual(len(B.read(self.write(d)).approvals), 2)
+    def test_SP6_show_prints_the_whole_bundle_that_would_be_signed_and_writes_nothing(self):
+        before = set(os.listdir(T.name))
+        code, text, err = cli("bundle", "sign-scope", W["calc-1-story"][1], "--approver", OWNER, "--show")
+        self.assertEqual(code, 0, err)
+        shown, d = json.loads(text), doc(which=1)
+        self.assertEqual(shown["signs"], {k: v for k, v in d.items() if k != "scope_approval"})
+        self.assertEqual(shown["bundle_hash"], B.bundle_hash(d))
+        self.assertEqual(set(os.listdir(T.name)), before)
+        for extra in (("--key", KEY), ("--out", out_dir("show"))):
+            with self.subTest(extra=extra[0]):
+                code, _, err = cli("bundle", "sign-scope", W["calc-1-story"][1], "--approver", OWNER, "--show", *extra)
+                self.assertEqual(code, 2, err)
 
-    def test_P7_the_demo_approves_its_scope_as_its_named_demo_owner(self):
+    def test_SP7_the_demo_signs_with_a_throwaway_key_it_trusts_alone_and_says_so(self):
         with tempfile.TemporaryDirectory(dir=T.name) as t:
             project, _ = demo.build(pathlib.Path(t))
-        self.assertEqual(project.scope_approval.approver, demo.APPROVER)
+        self.assertEqual((project.scope_approval.approver, project.scope_trusted_by), (demo.APPROVER, demo.DEMO_TRUST))
+        self.assertNotEqual(project.scope_approval.key_fingerprint, sign.fingerprint(scope_keys.public_key()))
+        out = io.StringIO()
+        with mock.patch.object(demo, "run_demo", return_value=[{"project": "calc"}]), mock.patch("sys.stdout", out):
+            self.assertEqual(demo.main([]), 0)
+        self.assertIn(demo.DISCLOSURE, out.getvalue())
+
+    def test_SP8_of_several_trusted_approvers_the_one_whose_key_signed_is_used(self):
+        other = attacker().pubkey_hex
+        code, rep, err = self.lint(doc(), "--trusted-approver", f"human:alice={other}", *owner_trust())
+        self.assertEqual((code, rep["verdict"]), (0, "READY"), err)
 
 
-class EveryBoundFieldInvalidates(Base):
-    """One edit per part of the scope, made after the scope approval: the default expectation (assertStale)."""
+class TrustValues(unittest.TestCase):
+    """The anchor is values on the command line, each refused unless it names one human and one real key. No backend."""
 
-    def test_N1_product_roots_is_refused_by_lint_load_check_and_grade(self):
-        d = doc()
-        d["product_roots"] = sorted(d["product_roots"] + ["README.md"])
-        self.assertStale(d)
-        p = self.write(d)
-        repo = W["calc-1-story"][0]
-        absent = pathlib.Path(T.name) / "absent-settings.json"
-        code, out, err = cli("run", "--check", "--project", p, "--settings", absent, "--repo", repo)
-        self.assertEqual((code, out), (2, ""), err)
-        self.assertIn("aisef run: refused: ", err)
-        self.assertIn(STALE, err)
-        self.assertNotIn("absent-settings", err)        # refused at the bundle: the settings were never reached
-        g = out_dir("g-roots")
-        code, out, err = cli("grade", "--project", p, "--repo", repo, "--head", "outside", "--out", g)
-        self.assertEqual((code, out), (2, ""), err)
-        self.assertIn(STALE, err)
-        self.assertFalse(g.exists())
-
-    def test_N2_a_story_s_tests(self):
-        cases = {"replaced": ["tests/other_test.py"], "emptied": [], "duplicated": ["tests/test_add.py"] * 2,
-                 "backslash": ["tests\\test_add.py"]}
-        for name, tests in cases.items():
+    def test_SN16_each_malformed_or_ambiguous_trusted_approver_value_is_refused(self):
+        k1, k2 = "ab" * 32, "cd" * 32
+        cases = {"no value": [], "no =": ["human:owner"], "short key": [f"{OWNER}={k1[:62]}"],
+                 "uppercase key": [f"{OWNER}={k1.upper()}"], "a fingerprint-length non-hex": [f"{OWNER}={'zz' * 32}"],
+                 "not human": [f"model:x={k1}"], "the placeholder name": [f"human:NAME={k1}"],
+                 "the placeholder key": [BC.PLACEHOLDER_TRUST], "padded name": [f"human:owner ={k1}"],
+                 "one key, two names": [f"{OWNER}={k1}", f"human:alice={k1}"],
+                 "one name, two keys": [f"{OWNER}={k1}", f"{OWNER}={k2}"]}
+        cases |= {f"small-order {e[:8]}..{e[-2:]}": [f"{OWNER}={e}"] for e in SMALL_ORDER}
+        for name, values in cases.items():
             with self.subTest(name):
-                d = doc()
-                d["stories"]["S1"]["tests"] = tests
-                self.assertStale(d)
-
-    def test_N3_a_story_s_depends_on(self):
-        d = doc("calc-3-stories")
-        d["stories"]["S3"]["depends_on"] = []
-        self.assertStale(d)
-
-    def test_N4_the_baseline_moved_with_its_plan_hash_recomputed(self):
-        d = doc()
-        d["plan"] = resealed(d, baseline="0" * 40)
-        self.assertStale(d)
-
-    def test_N5_a_PRESERVE_obligation_and_its_fact_dropped_plan_hash_recomputed(self):
-        d = doc("calc-3-stories")
-        d["plan"] = resealed(d, obligations=tuple(o for o in B._plan(d["plan"]).obligations if o.criterion_id != "C-ADD-3"))
-        d["facts"].pop("C-ADD-3")
-        self.assertStale(d)
-
-    def test_N6_a_role_changed_INTRODUCE_to_VERIFY_plan_hash_recomputed(self):
-        d = doc()
-        o = B._plan(d["plan"]).obligations[0]
-        self.assertEqual(o.role, ObligationRole.INTRODUCE)
-        d["plan"] = resealed(d, obligations=(dataclasses.replace(
-            o, role=ObligationRole.VERIFY, expected_parent=EXPECTED_AT_PARENT[ObligationRole.VERIFY]),))
-        self.assertStale(d)
-
-    def test_N7_an_extra_key_in_the_plan_and_in_an_obligation(self):
-        for where in ("plan", "obligation"):
-            with self.subTest(where):
-                d = doc()
-                (d["plan"] if where == "plan" else d["plan"]["obligations"][0])["note"] = "inert today"
-                self.assertEqual(B._plan(d["plan"]), B._plan(doc()["plan"]))      # the kernel's Plan does not see it
-                self.assertStale(d)
-
-    def test_N8_a_fact_s_text(self):
-        returns = str(doc()["contracts"][0]["observable"]["returns"])
-        for text in ("edited", f"add(2, 3) returns {returns}"):
-            with self.subTest(text):
-                d = doc()
-                d["facts"]["C-ADD"]["clause_text"] = text
-                self.assertStale(d)
-
-    def test_N9_the_name_and_the_description(self):
-        for k in ("name", "description"):
-            with self.subTest(k):
-                d = doc()
-                d[k] += " edited"
-                self.assertStale(d)
-
-    def test_N10_the_requirements_document(self):
-        for k, v in (("path", "app/requirements.md"), ("sha256", "ab" * 32)):
-            with self.subTest(k):
-                d = doc()
-                d["requirements_document"][k] = v
-                self.assertStale(d)
-
-    def test_N11_an_uncited_sealed_requirement_appended(self):
-        d = doc()
-        d["requirements"].append(plain(Requirement.create(id="R-EXTRA", text="something nobody approved",
-                                                          source="docs/requirements.md 9.9")))
-        self.assertStale(d)
-
-    def test_N13_a_scope_approval_transplanted_from_another_bundle(self):
-        d = doc()
-        d["scope_approval"] = doc("calc-3-stories")["scope_approval"]
-        self.assertStale(d)
-
-
-class OneSpellingPerScope(Base):
-    """The scope is the parsed declaration as written: another order, spelling or duplicate is another scope, refused
-    until approved (no normalization); the file's layout is not part of it; text with no UTF-8 form is refused."""
-
-    def test_N12_reorder_and_duplicates_are_another_scope(self):
-        cases = {
-            "roots reordered": lambda d: d.__setitem__("product_roots", list(reversed(d["product_roots"]))),
-            "a root duplicated": lambda d: d["product_roots"].append(d["product_roots"][0]),
-            "a contract listed twice": lambda d: d["contracts"].append(copy.deepcopy(d["contracts"][0])),
-            "a requirement listed twice": lambda d: d["requirements"].append(copy.deepcopy(d["requirements"][0])),
-        }
-        for name, edit in cases.items():
-            with self.subTest(name):
-                d = doc()
-                edit(d)
-                self.assertNotEqual(d, doc())
                 with self.assertRaises(B.BundleError):
-                    B.read(self.write(d))
-                code, rep, err = self.lint(d)
-                self.assertNotEqual(code, 0, err)
-
-    def test_N20_a_duplicate_key_counts_by_its_last_occurrence_for_the_hash_and_the_loader_alike(self):
-        d = doc()
-        edited = json.dumps(sorted(d["product_roots"] + ["README.md"]))
-        body = json.dumps(d)
-        with self.assertRaises(B.ScopeUnapproved) as cm:     # the edited roots last: they are what loads, refused
-            B.read(self.write(text=body[:-1] + ', "product_roots": ' + edited + "}"))
-        self.assertIn(STALE, str(cm.exception))
-        p = B.read(self.write(text='{"product_roots": ' + edited + ", " + body[1:]))   # the approved ones last
-        self.assertEqual(p.product_roots, tuple(d["product_roots"]))
-
-    def test_N24_text_with_no_UTF_8_form_is_a_bundle_problem_on_every_path(self):
-        repo = W["calc-1-story"][0]
-        edits = {"facts": lambda d: d["facts"]["C-ADD"].__setitem__("clause_text", "\ud800"),
-                 "product_roots": lambda d: d.__setitem__("product_roots", ["app\ud800", "tests"]),
-                 "description": lambda d: d.__setitem__("description", "a \udfff calculator")}
-        for name, edit in edits.items():
-            with self.subTest(name):
-                d = doc()
-                edit(d)
-                p = self.write(d)                       # json.dumps escapes it: the file itself is ASCII
-                with self.assertRaises(B.BundleError) as cm:
-                    B.read(p)
-                self.assertNotIsInstance(cm.exception, UnicodeError)
-                self.assertIn("no UTF-8 form", str(cm.exception))
-                code, out, err = cli("run", "--check", "--project", p, "--settings", pathlib.Path(T.name) / "none.json",
-                                     "--repo", repo)
+                    SS.trust_of(values)
+                argv = [x for v in values for x in ("--trusted-approver", v)]
+                code, out, err = cli("run", "--check", "--project", pathlib.Path(T.name) / "none.json", "--settings",
+                                     pathlib.Path(T.name) / "none.json", "--repo", T.name, *argv)
                 self.assertEqual((code, out), (2, ""), err)
                 self.assertNotIn("Traceback", err)
-                g = out_dir("g-surrogate")
-                self.assertEqual(cli("grade", "--project", p, "--repo", repo, "--head", "good", "--out", g)[0], 2)
-                self.assertFalse(g.exists())
-                self.assertEqual(cli("bundle", "lint", p)[0], 2)
+        self.assertIn("=", SS.trust_of([f"human:a=b={k1}"]).keys[sign.fingerprint(k1)][0])     # split at the last "="
+        self.assertEqual(len(SMALL_ORDER), 14)
+
+    @needs_backend
+    def test_SN16b_the_small_order_blocklist_is_exactly_the_keys_a_forgery_from_public_data_verifies_under(self):
+        identity_r, forged = (1).to_bytes(32, "little"), bytes(32)
+        for e in SMALL_ORDER:
+            with self.subTest(e[:8]):
+                hits = sum(sign.verify(e, b"m%d" % i, (identity_r + forged).hex()) for i in range(32))
+                self.assertGreater(hits, 0, "a small-order key nobody can forge under is blocked for no reason")
+        self.assertEqual(sum(sign.verify(scope_keys.public_key(), b"m%d" % i, (identity_r + forged).hex())
+                             for i in range(32)), 0)
 
 
-class TheApproval(Base):
-    def test_N14_a_null_approval_is_not_approved_and_a_missing_key_is_not_a_bundle(self):
-        d = doc()
-        d["scope_approval"] = None
-        self.assertRefused(d, UNAPPROVED, B.ScopeUnapproved)
-        self.assertLintNotReady(d, UNAPPROVED)
-        d.pop("scope_approval")
-        e = self.assertRefused(d, "holds exactly")
-        self.assertNotIsInstance(e, B.ScopeUnapproved)
+class Shapes(Base):
+    """What `load` refuses before any signature is checked: no backend needed (fabricated approvals)."""
 
-    # fix round (review-boundary D4): a padded, invisible or multi-line name, and the placeholder in any case, are no one
-    BAD_APPROVERS = ("model:gpt", "agent:dev", "human:", "human:   ", "human:NAME", "Human:alice", "gpt",
-                     "human:NAME ", "human:name", "human:alice ", " human:alice", "human:\u200b", "human:a\u200bb",
-                     "human:a\nb", "human:a\u2028b", "human:\u00a0", "human:a\tb")
-
-    def test_N15_only_a_named_human_approves_the_scope(self):
-        for who in self.BAD_APPROVERS:
-            with self.subTest(who):
-                out = out_dir("scope-by")
-                code, text, err = cli("bundle", "approve-scope", W["calc-1-story"][1], "--approver", who, "--out", out)
-                self.assertEqual((code, text), (2, ""), err)
-                self.assertFalse(out.exists())
-
-    def test_N16_the_same_approvers_written_into_the_file_are_refused_as_a_bundle_problem(self):
-        repo = W["calc-1-story"][0]
-        for who in self.BAD_APPROVERS:
-            with self.subTest(who):
-                d = doc()
-                d["scope_approval"]["approver"] = who
-                e = self.assertRefused(d, "scope approval belongs to a human identity")
-                self.assertNotIsInstance(e, B.ScopeUnapproved)
-                self.assertNotEqual(self.lint(d)[0], 0)
-                g = out_dir("g-approver")
-                self.assertEqual(cli("grade", "--project", self.write(d), "--repo", repo, "--head", "good", "--out", g)[0], 2)
-                self.assertFalse(g.exists())
-
-    def test_N17_a_malformed_approval_is_refused_as_a_bundle_problem(self):
-        cases = {"approved_at true": ("approved_at", True), "approved_at a string": ("approved_at", "1"),
-                 "approved_at infinite": ("approved_at", float("inf")), "approved_at NaN": ("approved_at", float("nan")),
-                 "scope_hash uppercase": ("scope_hash", None), "scope_hash 63": ("scope_hash", None)}
-        for name, (k, v) in cases.items():
+    def test_SN11_fields_of_the_approval_are_exact_and_the_unsigned_shape_is_gone(self):
+        base = fabricated(doc(which=1))
+        cases = {"payload extra key": lambda sa: sa["payload"].__setitem__("public_key", "ab" * 32),
+                 "payload missing key": lambda sa: sa["payload"].pop("approved_at"),
+                 "approval extra key": lambda sa: sa.__setitem__("public_key", "ab" * 32),
+                 "approval missing signature": lambda sa: sa.pop("signature")}
+        for name, edit in cases.items():
             with self.subTest(name):
-                d = doc()
-                h = d["scope_approval"]["scope_hash"]
-                d["scope_approval"][k] = (h.upper() if name.endswith("uppercase") else h[:63]) if v is None else v
+                d = copy.deepcopy(base)
+                edit(d["scope_approval"])
                 e = self.assertRefused(d, "$.scope_approval")
                 self.assertNotIsInstance(e, B.ScopeUnapproved)
-        text = json.dumps(doc()).replace('"approved_at": ' + json.dumps(doc()["scope_approval"]["approved_at"]),
-                                         '"approved_at": 1e999')
-        self.assertIn("1e999", text)
-        with self.assertRaises(B.BundleError) as cm:        # 1e999 reads as infinity
-            B.read(self.write(text=text))
-        self.assertNotIsInstance(cm.exception, B.ScopeUnapproved)
-        for name, edit in (("extra", lambda sa: sa.__setitem__("note", "x")), ("missing", lambda sa: sa.pop("approved_at"))):
+        old = {**base, "scope_approval": {"scope_hash": "ab" * 32, "approver": OWNER, "approved_at": 1.0}}     # 7a964f76's
+        self.assertNotIsInstance(self.assertRefused(old, "exactly payload and signature"), B.ScopeUnapproved)
+        self.assertIsNone(B.load(base).scope_trusted_by)        # it binds: load admits it, nothing authenticated it
+
+    def test_SN10_SN12_SN13_malformed_values_are_bundle_problems(self):
+        base = fabricated(doc(which=1))
+        cases = {"signature uppercase": ("signature", lambda s: s.upper()), "signature 127": ("signature", lambda s: s[:127]),
+                 "signature 129": ("signature", lambda s: s + "0"), "signature non-hex": ("signature", lambda s: "g" + s[1:]),
+                 "fingerprint uppercase": ("key_fingerprint", str.upper), "bundle_hash 63": ("bundle_hash", lambda s: s[:63]),
+                 "approved_at float": ("approved_at", lambda _: 1.0), "approved_at bool": ("approved_at", lambda _: True),
+                 "approved_at string": ("approved_at", lambda _: "1"), "approved_at null": ("approved_at", lambda _: None),
+                 "payload format /2": ("format", lambda _: "aisef-v2-scope-approval/2")}
+        for name, (k, f) in cases.items():
+            with self.subTest(name):
+                d = copy.deepcopy(base)
+                where = d["scope_approval"] if k == "signature" else d["scope_approval"]["payload"]
+                where[k] = f(where[k])
+                self.assertNotIsInstance(self.assertRefused(d, "$.scope_approval"), B.ScopeUnapproved)
+        d = copy.deepcopy(base)
+        d["scope_approval"]["payload"]["bundle_format"] = B.FORMAT_1
+        self.assertRefused(d, f"signed a bundle of format {B.FORMAT_1!r}", B.ScopeUnapproved)
+
+    def test_SN15_a_key_written_twice_in_the_file_is_refused_wherever_a_bundle_is_read(self):
+        d = fabricated(doc(which=1))
+        body = json.dumps(d)
+        texts = {"top-level description": body[:-1] + ', "description": "AGENT-CHOSEN"}',
+                 "facts, first value shown": '{"facts": {}, ' + body[1:],
+                 "nested object": body.replace('"approver": ', '"approver": "human:x", "approver": ', 1)}
+        for name, text in texts.items():
+            with self.subTest(name):
+                p = self.write(text=text)
+                with self.assertRaises(B.BundleError) as cm:
+                    B.read(p)
+                self.assertIn("twice", str(cm.exception))
+                for argv in (("bundle", "lint", p), ("bundle", "explain", p),
+                             ("bundle", "sign-scope", p, "--approver", OWNER, "--show"),
+                             ("run", "--check", "--project", p, "--settings", p, "--repo", T.name,
+                              "--trusted-approver", f"{OWNER}={'ab' * 32}"),
+                             ("run", "--verify", "--project", p, "--out", T.name)):
+                    code, out, err = cli(*argv)
+                    self.assertEqual(code, 2, (argv[:2], err))
+                    self.assertIn("twice", err)
+
+    def test_SN25_an_untrusted_signature_is_never_mistaken_for_every_other_check_held(self):
+        self.assertFalse(issubclass(SS.ScopeUnauthenticated, B.ScopeUnapproved))
+        self.assertTrue(issubclass(SS.ScopeUnauthenticated, B.BundleError))
+
+    def test_SN23_text_with_no_UTF_8_form_is_a_bundle_problem_never_a_traceback(self):
+        repo = W["calc-1-story"][0]
+        for name, edit in (("approver", lambda d: d["scope_approval"]["payload"].__setitem__("approver", "human:a\ud800")),
+                           ("description", lambda d: d.__setitem__("description", "a \udfff calculator"))):
+            with self.subTest(name):
+                d = fabricated(doc(which=1))
+                edit(d)
+                p = self.write(d)       # json.dumps escapes it: the file itself is ASCII
+                with self.assertRaises(B.BundleError):
+                    B.read(p)
+                code, out, err = cli("run", "--check", "--project", p, "--settings", p, "--repo", repo, *[
+                    "--trusted-approver", f"{OWNER}={'ab' * 32}"])
+                self.assertEqual((code, out), (2, ""), err)
+                self.assertNotIn("Traceback", err)
+
+    def test_SN14_without_the_backend_nothing_is_ever_accepted(self):
+        """The signing backend hidden: each path that must check a signature refuses (exit 2, NOT_READY), with the
+        fix named and no traceback; sign-scope and the demo refuse too. Runs with or without the real backend."""
+        k = "ab" * 32
+        d = fabricated(doc(which=1), pub=k)
+        p, repo = self.write(d), W["calc-1-story"][0]
+        trust = ["--trusted-approver", f"{OWNER}={k}"]
+        with mock.patch.dict(sys.modules, _CHAIN):
+            with self.assertRaises(SS.ScopeUnauthenticated) as cm:
+                SS.read(p, SS.trust_of([f"{OWNER}={k}"]))
+            self.assertIn("cryptography", str(cm.exception))
+            for argv in (("run", "--check", "--project", p, "--settings", p, "--repo", repo, *trust),
+                         ("grade", "--project", p, "--repo", repo, "--head", "good", "--out", out_dir("nb"), *trust),
+                         ("run", "--verify", "--project", p, "--out", T.name, *trust)):
+                with self.subTest(argv[0] + (" --verify" if "--verify" in argv else "")):
+                    code, out, err = cli(*argv)
+                    self.assertEqual((code, out), (2, ""), err)
+                    self.assertIn("cryptography", err)
+                    self.assertNotIn("Traceback", err)
+            code, out, err = cli("bundle", "lint", p, *trust)
+            self.assertEqual((code, json.loads(out)["verdict"]), (1, "NOT_READY"), err)
+            self.assertIn("cryptography", out)
+            key = pathlib.Path(T.name) / f"nb-key-{next(_N)}.pem"
+            key.write_text("-----BEGIN PRIVATE KEY-----\n" + base64.b64encode(
+                SS._PKCS8_ED25519 + bytes(32)).decode() + "\n-----END PRIVATE KEY-----\n", encoding="ascii")
+            key.chmod(0o600)
+            out_file = out_dir("nb-signed")
+            code, out, err = cli("bundle", "sign-scope", W["calc-1-story"][1], "--approver", OWNER, "--key", key,
+                                 "--out", out_file)
+            self.assertEqual((code, out, out_file.exists()), (2, "", False), err)
+            self.assertIn("cryptography", err)
+            err_io = io.StringIO()
+            with mock.patch("sys.stderr", err_io):
+                self.assertEqual(demo.main([]), 2)
+            self.assertIn("cryptography", err_io.getvalue())
+
+    def test_SN18_only_sign_scope_reads_a_key_and_only_it_and_the_demo_sign(self):
+        """An AST scan of aisef2/: `read_key` is named only by bundle_cli.main; `signed` only by bundle_cli.main and
+        demo.build; run, grade and cli name neither."""
+        named: dict[str, set] = {"read_key": set(), "signed": set()}
+
+        class Scan(ast.NodeVisitor):
+            def __init__(self, rel):
+                self.rel, self.where = rel, ["<module>"]
+
+            def visit_FunctionDef(self, node):
+                self.where.append(node.name)
+                self.generic_visit(node)
+                self.where.pop()
+            visit_AsyncFunctionDef = visit_FunctionDef
+
+            def visit_Attribute(self, node):
+                if node.attr in named and isinstance(node.value, ast.Name) and node.value.id == "scope_signature":
+                    named[node.attr].add((self.rel, self.where[-1]))
+                self.generic_visit(node)
+        for path in sorted((ROOT / "aisef2").rglob("*.py")):
+            rel = path.relative_to(ROOT).as_posix()
+            if rel != "aisef2/app/scope_signature.py":
+                Scan(rel).visit(ast.parse(path.read_text(encoding="utf-8")))
+            if rel in ("aisef2/app/cli.py", "aisef2/app/grade.py", "aisef2/app/run.py"):
+                self.assertNotRegex(path.read_text(encoding="utf-8"), r"\b(read_key|signed)\(", rel)
+        self.assertEqual(named["read_key"], {("aisef2/app/bundle_cli.py", "main")})
+        self.assertEqual(named["signed"], {("aisef2/app/bundle_cli.py", "main"), ("aisef2/app/demo.py", "build")})
+
+    def test_SN22_approve_scope_is_gone(self):
+        code, out, err = cli("bundle", "approve-scope", W["calc-1-story"][1], "--approver", OWNER, "--out", out_dir("as"))
+        self.assertEqual((code, out), (2, ""), err)
+        self.assertIn("invalid choice", err)
+        self.assertFalse(hasattr(BC, "approve_scope"))
+
+    def test_SN20_an_unauthenticated_project_is_never_run_graded_or_verified(self):
+        """`bundle.load` binds and checks no signature: the Project it gives is refused by execute, grade and verify.
+        Source and out lie outside each other, so no later check can refuse first; nothing is written."""
+        project = B.load(fabricated(doc(which=1)))
+        self.assertIsNone(project.scope_trusted_by)
+        source, base = W["calc-1-story"][0], pathlib.Path(T.name) / f"sn20-{next(_N)}"
+        out = base / "run"
+        with self.assertRaises(R.RunRefused) as cm:
+            R.execute(project, mock.Mock(), source, out)
+        self.assertIn(UNAUTH, str(cm.exception))
+        out = base / "grade"
+        with self.assertRaises(R.RunRefused) as cm:
+            G.grade(project, source, "good", out)
+        self.assertIn(UNAUTH, str(cm.exception))
+        self.assertFalse(base.exists())
+        v = verify(project, pathlib.Path(T.name))
+        self.assertEqual(v["verdict"], "REFUTED")
+        self.assertIn(UNAUTH, v["problems"][0])
+
+    def test_SN24_the_tripwire_knows_a_bundle_of_this_format(self):
+        d = fabricated(doc(which=1))
+        self.assertTrue(tripwire._bundle_hit(json.dumps(d), B.load(d)))
+
+
+@needs_backend
+class TrustAndSignature(Base):
+    """What authentication refuses: a key the anchor does not hold, a name it does not give that key, a signature
+    that does not verify."""
+
+    def test_SN01_no_trust_anchor_admits_nothing(self):
+        p, repo = W["calc-1-story"][2], W["calc-1-story"][0]
+        code, out, err = cli("run", "--check", "--project", p, "--settings", p, "--repo", repo)
+        self.assertEqual((code, out), (2, ""), err)
+        self.assertIn("no trust anchor", err)
+        g = out_dir("g-notrust")
+        code, out, err = cli("grade", "--project", p, "--repo", repo, "--head", "good", "--out", g)
+        self.assertEqual((code, out, g.exists()), (2, "", False), err)
+        self.assertIn("no trust anchor", err)
+        code, rep, err = self.lint(doc())
+        self.assertEqual((code, rep["verdict"]), (1, "NOT_READY"), err)
+        self.assertEqual(rep["admission"]["failed"][0]["check"], "scope signature")
+        code, out, err = cli("run", "--verify", "--project", p, "--out", T.name)
+        self.assertEqual((code, out), (2, ""), err)
+        self.assertNotIn("VERIFIED", out + err)
+
+    def test_SN02_SN03_a_key_or_a_name_the_anchor_does_not_hold(self):
+        other = attacker().pubkey_hex
+        for name, trust in (("another key", [f"{OWNER}={other}"]),
+                            ("the key under another name", [f"human:alice={scope_keys.public_key()}"])):
+            with self.subTest(name):
+                argv = [x for v in trust for x in ("--trusted-approver", v)]
+                with self.assertRaises(SS.ScopeUnauthenticated):
+                    SS.read(W["calc-1-story"][2], SS.trust_of(trust))
+                code, rep, err = self.lint(doc(), *argv)
+                self.assertEqual((code, rep["admission"]["failed"][0]["check"]), (1, "scope signature"), err)
+                g = out_dir("g-untrusted")
+                code, out, err = cli("grade", "--project", W["calc-1-story"][2], "--repo", W["calc-1-story"][0],
+                                     "--head", "good", "--out", g, *argv)
+                self.assertEqual((code, g.exists()), (2, False), err)
+
+    def test_SN04_the_approver_renamed_after_signing(self):
+        d = doc()
+        d["scope_approval"]["payload"]["approver"] = "human:mallory"
+        self.assertRefused(d, "claims 'human:mallory'", SS.ScopeUnauthenticated)
+        self.assertRefused(d, "does not verify", SS.ScopeUnauthenticated, trust=scope_keys.trust("human:mallory"))
+        d["scope_approval"]["payload"]["approver"] = "human:οwner"     # a Greek omicron: another name
+        self.assertRefused(d, "claims", SS.ScopeUnauthenticated)
+
+    def test_SN05_product_roots_edited_after_signing(self):
+        d = doc()
+        d["product_roots"] = sorted(d["product_roots"] + ["README.md"])
+        self.assertNeverAdmitted(d, "signed product_roots")
+        self.assertRefused(d, "signed product_roots", B.ScopeUnapproved)
+
+    def test_SN06_roots_payload_and_hash_forged_together_fail_on_the_signature(self):
+        d = doc()
+        d["product_roots"] = sorted(d["product_roots"] + ["README.md"])
+        d["scope_approval"]["payload"]["product_roots"] = list(d["product_roots"])
+        d["scope_approval"]["payload"]["bundle_hash"] = B.bundle_hash(d)
+        self.assertIsNotNone(B.load(d).scope_approval)      # it binds
+        self.assertNeverAdmitted(d, "does not verify")
+
+    def test_SN07_a_signature_replayed_onto_another_bundle(self):
+        d = doc()
+        d["scope_approval"] = doc("calc-3-stories")["scope_approval"]
+        self.assertRefused(d, "the scope approval by", B.ScopeUnapproved)
+        e = doc()
+        e["description"] += " edited"
+        self.assertNeverAdmitted(e, STALE)
+
+    def test_SN08_any_key_edited_after_signing_is_refused(self):
+        def append_approval(d):
+            d["approvals"].append({**d["approvals"][0], "approver": "human:second", "approved_at": 2.0})
+
+        def rename_approval(d):
+            d["approvals"][0]["approver"] = "human:someone-else"
+        cases = {
+            "plan baseline (resealed)": ("calc-1-story", lambda d: d.__setitem__("plan", resealed(d, baseline="0" * 40))),
+            "a PRESERVE obligation dropped": ("calc-3-stories", lambda d: (d.__setitem__("plan", resealed(d, obligations=tuple(
+                o for o in B._plan(d["plan"]).obligations if o.criterion_id != "C-ADD-3"))), d["facts"].pop("C-ADD-3"))),
+            "a plan extra key": ("calc-1-story", lambda d: d["plan"].__setitem__("note", "inert today")),
+            "a fact's text": ("calc-1-story", lambda d: d["facts"]["C-ADD"].__setitem__("clause_text", "edited")),
+            "a story's tests": ("calc-1-story", lambda d: d["stories"]["S1"].__setitem__("tests", ["tests/other.py"])),
+            "a story's depends_on": ("calc-3-stories", lambda d: d["stories"]["S3"].__setitem__("depends_on", [])),
+            "the requirements document": ("calc-1-story", lambda d: d["requirements_document"].__setitem__("sha256", "ab" * 32)),
+            "the name": ("calc-1-story", lambda d: d.__setitem__("name", d["name"] + " edited")),
+            "a contract approval appended": ("calc-1-story", append_approval),
+            "a contract approval renamed": ("calc-1-story", rename_approval),
+            "an uncited sealed requirement": ("calc-1-story", lambda d: d["requirements"].append(plain(Requirement.create(
+                id="R-EXTRA", text="something nobody approved", source="docs/requirements.md 9.9"))))}
+        for name, (ex, edit) in cases.items():
+            with self.subTest(name):
+                d = doc(ex)
+                edit(d)
+                self.assertRefused(d, STALE, B.ScopeUnapproved)
+                self.assertLintNotReady(d, STALE, *owner_trust())
+
+    def test_SN09_a_self_signed_edit_and_an_embedded_key_are_refused(self):
+        d = doc()
+        d["description"] += " EDITED BY AGENT, NEVER SIGNED BY THE OWNER"
+        forged = SS.signed(d, OWNER, attacker(), 1)
+        self.assertIsNotNone(B.load(forged).scope_approval)     # it binds; the Owner never signed it
+        self.assertNeverAdmitted(forged, "which the trust anchor")
+        embedded = doc()
+        embedded["scope_approval"]["payload"]["public_key"] = attacker().pubkey_hex
+        self.assertNotIsInstance(self.assertRefused(embedded, "$.scope_approval.payload"), B.ScopeUnapproved)
+
+    def test_SN10b_a_bit_flip_or_a_malleable_s_does_not_verify(self):
+        L = 2 ** 252 + 27742317777372353535851937790883648493
+        sig = bytes.fromhex(doc()["scope_approval"]["signature"])
+        flipped = bytes([sig[0] ^ 1]) + sig[1:]
+        malleable = sig[:32] + (int.from_bytes(sig[32:], "little") + L).to_bytes(32, "little")
+        for name, s in (("bit flip", flipped), ("s + L", malleable)):
             with self.subTest(name):
                 d = doc()
-                edit(d["scope_approval"])
-                e = self.assertRefused(d, "$.scope_approval: null, or an object of exactly")
-                self.assertNotIsInstance(e, B.ScopeUnapproved)
+                d["scope_approval"]["signature"] = s.hex()
+                self.assertRefused(d, "does not verify", SS.ScopeUnauthenticated)
 
-    def test_N18_approve_scope_after_the_contracts_once_and_only_on_this_format(self):
-        home = W["calc-1-story"][0].parent
-        code, text, err = cli("bundle", "approve-scope", home / "bundle.json", "--approver", OWNER, "--out", out_dir("early"))
-        self.assertEqual((code, text), (2, ""))
-        self.assertIn("does not compile", err)
-        code, text, err = cli("bundle", "approve-scope", W["calc-1-story"][2], "--approver", "human:other",
-                              "--out", out_dir("twice"))
-        self.assertEqual((code, text), (2, ""))
-        self.assertIn("already approved", err)
-        code, text, err = cli("bundle", "approve-scope", self.write(relabeled()), "--approver", OWNER, "--out", out_dir("v1"))
-        self.assertEqual((code, text), (2, ""))
-        self.assertIn("migrate", err)
-
-    def test_the_command_prints_what_was_approved(self):
-        out = out_dir("printed")
-        code, text, err = cli("bundle", "approve-scope", W["calc-3-stories"][1], "--approver", OWNER, "--out", out)
-        self.assertEqual(code, 0, err)
-        printed, d = json.loads(text), json.loads(out.read_text(encoding="utf-8"))
-        self.assertEqual((printed["written"], printed["by"]), (str(out), OWNER))
-        scope = printed["approved_scope"]
-        self.assertEqual(scope["scope_hash"], d["scope_approval"]["scope_hash"])
-        self.assertEqual(scope["scope_hash"], B.scope_hash(d))
-        for k in ("name", "description", "requirements_document", "product_roots", "stories"):
-            self.assertEqual(scope[k], d[k], k)
-        self.assertEqual(scope["plan"], {"id": d["plan"]["id"], "baseline": d["plan"]["baseline"],
-                                         "plan_hash": d["plan"]["plan_hash"], "obligations": len(d["plan"]["obligations"])})
-        self.assertIsNone(printed["replaced"])      # nothing was approved before
-
-    def test_N29_a_name_with_a_line_break_cannot_forge_a_line_of_the_refusal(self):
-        d = doc()
-        d["product_roots"] = sorted(d["product_roots"] + ["docs"])
-        d["scope_approval"]["approver"] = "human:owner\naisef run: check passed (READY)"
-        code, out, err = cli("run", "--check", "--project", self.write(d), "--settings", pathlib.Path(T.name) / "none.json",
-                             "--repo", W["calc-1-story"][0])
-        self.assertEqual((code, out), (2, ""), err)
-        self.assertEqual(len(err.splitlines()), 1, err)
-        self.assertIn("scope approval belongs to a human identity", err)
-        d["scope_approval"]["approver"] = OWNER     # a stale approval's refusal quotes its approver
-        self.assertIn(f"by {OWNER!r} binds", str(self.assertRefused(d, STALE, B.ScopeUnapproved)))
-
-    def test_N30_approving_over_a_stale_approval_says_which_one_it_replaced(self):
-        d = doc()
-        old = d["scope_approval"]
-        d["product_roots"] = sorted(d["product_roots"] + ["docs"])
-        out = out_dir("replaced")
-        code, text, err = cli("bundle", "approve-scope", self.write(d), "--approver", "human:other", "--out", out)
-        self.assertEqual(code, 0, err)
-        printed = json.loads(text)
-        self.assertEqual(printed["replaced"], old)
-        self.assertEqual(printed["approved_scope"]["scope_hash"], B.scope_hash(d))
-        self.assertNotEqual(printed["approved_scope"]["scope_hash"], old["scope_hash"])
-        self.assertEqual(B.read(out).scope_approval.approver, "human:other")
-
-
-class ResealAndMigrate(Base):
-    def test_N19_seal_never_carries_the_scope_approval_and_an_old_one_does_not_bind_a_moved_baseline(self):
-        repo, _, scoped = W["calc-1-story"]
-        with tempfile.TemporaryDirectory(dir=T.name) as t:
-            clone = pathlib.Path(t) / "repo"
-            git(t, "clone", "-q", str(repo), str(clone))
-            (clone / "NOTE.txt").write_text("moved\n", encoding="utf-8")
-            git(clone, "add", "-A")
-            git(clone, "commit", "-q", "-m", "moved")
-            out = pathlib.Path(t) / "resealed.json"
-            code, _, err = cli("bundle", "seal", repo.parent / "authoring.json", "--repo", clone,
-                               "--keep-approvals-from", scoped, "--out", out)
-            self.assertEqual(code, 0, err)
-            d = json.loads(out.read_text(encoding="utf-8"))
-        self.assertEqual((d["format"], d["scope_approval"]), (B.FORMAT, None))
-        self.assertEqual(d["approvals"], doc()["approvals"])      # the contract approvals still bind: kept
-        self.assertRefused(d, UNAPPROVED, B.ScopeUnapproved)
-        d["scope_approval"] = doc()["scope_approval"]
-        self.assertRefused(d, STALE, B.ScopeUnapproved)
-
-    @unittest.skipUnless(os.name == "posix", "the printed commands are split as a POSIX shell splits them")
-    def test_N23_migrate_writes_a_candidate_whose_scope_no_one_approved_and_its_printed_chain_approves_it(self):
-        for name, src in (("approved /2", W["calc-1-story"][2]), ("relabelled /1", self.write(relabeled()))):
+    def test_SN19_verify_identity_fallback_is_for_format_1_only(self):
+        repo, _, signed = W["calc-1-story"]
+        for name, argv in (("signed /2, no trust", ("--project", signed)),
+                           ("signed /2, another key", ("--project", signed, "--trusted-approver",
+                                                       f"{OWNER}={attacker().pubkey_hex}"))):
             with self.subTest(name):
-                before = src.read_bytes()
+                code, out, err = cli("run", "--verify", *argv, "--out", T.name)
+                self.assertEqual((code, out), (2, ""), err)
+        p = self.write(relabeled(doc()))
+        code, out, err = cli("run", "--verify", "--project", p, "--out", T.name, *owner_trust())
+        self.assertEqual((code, out), (2, ""), err)
+        self.assertIn("without --trusted-approver", err)
+        code, out, err = cli("run", "--verify", "--project", p, "--out", T.name)
+        v = json.loads(out)
+        self.assertEqual((code, v["verdict"]), (1, "REFUTED"), err)
+        self.assertEqual(v["scope"], {"authenticated": False, "approver": None, "key_fingerprint": None, "trusted_by": None})
+        self.assertTrue(any("carries no human approval of its product scope" in n for n in v["notes"]), v["notes"])
+
+    def test_SN26_signing_over_an_approval_by_another_key_replaces_it_and_says_so(self):
+        planted = SS.signed(doc(which=1), OWNER, attacker(), 1)       # an agent's approval, under the Owner's name
+        out = out_dir("resign")
+        code, text, err = cli("bundle", "sign-scope", self.write(planted), "--approver", OWNER, "--key", KEY, "--out", out)
+        self.assertEqual(code, 0, err)
+        replaced = json.loads(text)["replaced"]
+        self.assertEqual((replaced["approver"], replaced["binds"], replaced["signature_checked"]), (OWNER, True, False))
+        self.assertEqual(replaced["key_fingerprint"], planted["scope_approval"]["payload"]["key_fingerprint"])
+        self.assertEqual(SS.read(out, scope_keys.trust(OWNER)).scope_approval.key_fingerprint,
+                         sign.fingerprint(scope_keys.public_key()))
+
+
+@needs_backend
+class KeyCustody(Base):
+    def test_SN17_sign_scope_refuses_a_key_or_an_input_that_does_not_hold(self):
+        src = W["calc-1-story"][1]
+        body = KEY.read_text(encoding="ascii").splitlines()[1]
+        cases = {}
+        if os.name == "posix":
+            shared = pathlib.Path(T.name) / "shared-key.pem"
+            shared.write_text(KEY.read_text(encoding="ascii"), encoding="ascii")
+            shared.chmod(0o644)
+            cases["group-readable key"] = (shared, "group or others")
+        for name, text, needle in (
+                ("encrypted", "-----BEGIN ENCRYPTED PRIVATE KEY-----\nAAAA\n-----END ENCRYPTED PRIVATE KEY-----\n",
+                 "not an unencrypted PKCS#8"),
+                ("RSA-shaped", "-----BEGIN PRIVATE KEY-----\n" + base64.b64encode(b"\x30\x82" + bytes(46))
+                 .decode() + "\n-----END PRIVATE KEY-----\n", "not an Ed25519 private key"),
+                ("not PEM", "just text\n", "not an unencrypted PKCS#8")):
+            k = pathlib.Path(T.name) / f"key-{next(_N)}.pem"
+            k.write_text(text, encoding="ascii")
+            k.chmod(0o600)
+            cases[name] = (k, needle)
+        cases["no such file"] = (pathlib.Path(T.name) / "absent.pem", "cannot be read")
+        for name, (key, needle) in cases.items():
+            with self.subTest(name):
+                out = out_dir("custody")
+                code, text, err = cli("bundle", "sign-scope", src, "--approver", OWNER, "--key", key, "--out", out)
+                self.assertEqual((code, text, out.exists()), (2, "", False), err)
+                self.assertIn(needle, err)
+                self.assertNotIn(body, err)
+        for name, (argv, needle) in {
+                "contracts unapproved": ((W["calc-1-story"][1].parent / "bundle.json", "--approver", OWNER), "does not compile"),
+                "a /1 bundle": ((self.write(relabeled(doc())), "--approver", OWNER), "migrate"),
+                "the placeholder approver": ((src, "--approver", "human:NAME"), "placeholder"),
+                "a non-human approver": ((src, "--approver", "model:gpt"), "human identity")}.items():
+            with self.subTest(name):
+                out = out_dir("refused")
+                code, text, err = cli("bundle", "sign-scope", *argv, "--key", KEY, "--out", out)
+                self.assertEqual((code, text, out.exists()), (2, "", False), err)
+                self.assertIn(needle, err)
+        exists = out_dir("exists")
+        exists.write_text("{}", encoding="utf-8")
+        code, _, err = cli("bundle", "sign-scope", src, "--approver", OWNER, "--key", KEY, "--out", exists)
+        self.assertEqual((code, exists.read_text(encoding="utf-8")), (2, "{}"), err)
+        code, _, err = cli("bundle", "sign-scope", src, "--approver", OWNER, "--key", KEY)
+        self.assertEqual(code, 2, err)
+
+
+@needs_backend
+class NothingElseSigns(Base):
+    @unittest.skipUnless(os.name == "posix", "the printed commands are split as a POSIX shell splits them")
+    def test_SN21_migrate_and_seal_never_carry_a_signature_and_the_printed_chain_signs_it(self):
+        for name, src in (("signed /2", W["calc-1-story"][2]), ("relabelled /1", self.write(relabeled(doc())))):
+            with self.subTest(name):
                 out = out_dir("migrated") / "candidate.json"
                 out.parent.mkdir()
                 code, text, err = cli("bundle", "migrate", src, "--out", out)
                 self.assertEqual(code, 0, err)
-                self.assertEqual(src.read_bytes(), before)
                 report, d = json.loads(text), json.loads(out.read_text(encoding="utf-8"))
                 self.assertEqual((d["format"], d["scope_approval"]), (B.FORMAT, None))
-                self.assertFalse(report["candidate"]["loads"])
-                self.assertEqual(report["needs_owner_scope_approval"]["scope_hash"], B.scope_hash(d))
-                with self.assertRaises(B.ScopeUnapproved):
-                    B.read(out)
-                rows = (report["needs_owner_reapproval"] or {}).get("contracts", [])
+                self.assertEqual(report["needs_owner_scope_approval"]["bundle_hash"], B.bundle_hash(d))
                 scope = report["needs_owner_scope_approval"]
-                self.assertIn(f"--approver {BC.PLACEHOLDER}", scope["command"])
-                for command in [r["command"] for r in rows] + [scope["command"]]:
-                    argv = [OWNER if w == BC.PLACEHOLDER else w for w in shlex.split(command)]
+                self.assertIn("sign-scope", scope["command"])
+                self.assertIn(f"--trusted-approver {BC.PLACEHOLDER_TRUST}", scope["then"])
+                fill = {BC.PLACEHOLDER: OWNER, BC.PLACEHOLDER_KEY: str(KEY),
+                        BC.PLACEHOLDER_TRUST: f"{OWNER}={scope_keys.public_key()}"}
+                rows = (report["needs_owner_reapproval"] or {}).get("contracts", [])
+                for command in [r["command"] for r in rows] + [scope["command"], scope["then"]]:
+                    argv = [fill.get(w, w) for w in shlex.split(command)]
                     self.assertEqual(argv[0], "aisef")
-                    code, _, err = cli(*argv[1:])
+                    code, text, err = cli(*argv[1:])
                     self.assertEqual(code, 0, err)
-                self.assertEqual(scope["then"], f"aisef bundle lint {BC._shell_word(scope['writes'])}")
-                code, text, err = cli(*shlex.split(scope["then"])[1:])
-                self.assertEqual((code, json.loads(text)["verdict"]), (0, "READY"), err)
-
-
-class Versioning(Base):
-    def test_N21_a_downgrade_to_format_1_is_read_for_identity_only(self):
-        d = relabeled()
-        self.assertRefused(d, "carries no human approval of its scope")
-        p, repo = self.write(d), W["calc-1-story"][0]
-        for command in ("lint", "explain"):
-            code, _, err = cli("bundle", command, p)
-            self.assertEqual(code, 2, (command, err))
-            self.assertIn("migrate", err)
-        g = out_dir("g-downgrade")
-        self.assertEqual(cli("grade", "--project", p, "--repo", repo, "--head", "good", "--out", g)[0], 2)
-        self.assertFalse(g.exists())
-        code, _, err = cli("run", "--check", "--project", p, "--settings", pathlib.Path(T.name) / "none.json", "--repo", repo)
-        self.assertEqual(code, 2, err)
-        self.assertIn("carries no human approval of its scope", err)
-        cont = out_dir("continued")
-        code, _, err = cli("bundle", "continue", p, "--from-run", out_dir("no-run"), "--out", cont)
-        self.assertEqual(code, 2, err)
-        self.assertIn("carries no human approval of its scope", err)
-        self.assertFalse(cont.exists())
-        project = BC.load_for_release(d, "2.2.0")
-        self.assertIsNone(project.scope_approval)
-        self.assertNotEqual(project.digest, B.read(W["calc-1-story"][2]).digest)
-
-    def test_N22_a_format_1_document_relabelled_format_2_is_refused(self):
-        d = relabeled()
-        d["format"] = B.FORMAT
-        for approval, needle in ((None, UNAPPROVED),
-                                 ({"scope_hash": "ab" * 32, "approver": OWNER, "approved_at": 1.0}, STALE)):
-            with self.subTest(approval=approval):
-                self.assertRefused({**d, "scope_approval": approval}, needle, B.ScopeUnapproved)
+                self.assertEqual(json.loads(text)["verdict"], "READY")
+        repo, _, signed = W["calc-1-story"]
+        out = out_dir("resealed")
+        code, _, err = cli("bundle", "seal", repo.parent / "authoring.json", "--repo", repo, "--keep-approvals-from",
+                           signed, "--out", out)
+        self.assertEqual(code, 0, err)
+        self.assertIsNone(json.loads(out.read_text(encoding="utf-8"))["scope_approval"])
 
     def test_the_2_2_0_bundle_still_loads_for_identity_and_is_never_admitted(self):
         data = json.loads((ROOT / "tests/v2/fixtures/historical_v22/process_effect/project.json").read_text(encoding="utf-8"))
         self.assertEqual(data["format"], B.FORMAT_1)
         project = BC.load_for_release(data, "2.2.0")
-        self.assertEqual((project.digest[:12], project.scope_approval), ("a716967a1360", None))
+        self.assertEqual((project.digest[:12], project.scope_approval, project.scope_trusted_by), ("a716967a1360", None, None))
         with self.assertRaises(B.BundleError):
-            B.load(data)
-
-    def test_N25_the_tripwire_knows_a_bundle_of_this_format(self):
-        project = B.read(W["calc-1-story"][2])
-        self.assertTrue(tripwire._bundle_hit(W["calc-1-story"][2].read_text(encoding="utf-8"), project))
+            SS.load(data, scope_keys.trust(OWNER))
 
 
+@needs_backend
 @unittest.skipUnless(os.name == "posix", "the fake client is a script started by its shebang")
 class Runs(A.ProductBase):
     def run_cli(self, *argv) -> tuple[int, dict | None, str]:
         code, out, err = cli("run", *argv)
         return code, (json.loads(out) if out.strip() else None), err
 
-    def test_P8_a_run_of_the_approved_bundle_verifies(self):
-        self.assertEqual(self.execute()["delivery_verdict"], "PASS")
+    def test_SP3_a_run_records_who_signed_and_which_anchor_accepted_and_verifies_under_it(self):
+        rec = self.execute()
+        self.assertEqual(rec["delivery_verdict"], "PASS")
+        fpr = sign.fingerprint(scope_keys.public_key())
+        started = json.loads((self.tmp / "out" / R.STARTED).read_text(encoding="utf-8"))
+        for record in (rec, started):
+            self.assertEqual((record["scope"]["approver"], record["scope"]["key_fingerprint"]), (scope_keys.APPROVER, fpr))
+            self.assertIn(fpr[:16], record["scope"]["trusted_by"])
         p = self.tmp / "project.json"
         p.write_text(json.dumps(A.project_bundle(self.baseline)), encoding="utf-8")
-        self.assertEqual(B.read(p).digest, self.project.digest)
-        code, v, err = self.run_cli("--verify", "--project", p, "--out", self.tmp / "out")
+        code, v, err = self.run_cli("--verify", "--project", p, "--out", self.tmp / "out", *scope_keys.trusted())
         self.assertEqual((code, v["verdict"]), (0, "VERIFIED"), err)
+        self.assertEqual((v["scope"]["authenticated"], v["scope"]["key_fingerprint"]), (True, fpr))
 
-    def test_N26_a_project_with_no_scope_approval_is_never_run_or_graded(self):
-        d = A.project_bundle(self.baseline)
-        d["format"] = B.FORMAT_1
-        d.pop("scope_approval")
-        project = BC.load_for_release(d, "2.2.0")
-        self.assertIsNone(project.scope_approval)
-        out = self.tmp / "n26-run"
-        with self.assertRaisesRegex(R.RunRefused, "no human approval of its scope"):
-            R.execute(project, self.settings, self.tmp / "source", out, client_exe=str(self.client),
-                      cals=A.calibrations(), transport=A.provider())
-        self.assertFalse(out.exists())
-        out = self.tmp / "n26-grade"
-        with self.assertRaisesRegex(R.RunRefused, "no human approval of its scope"):
-            G.grade(project, self.tmp / "source", "main", out)
-        self.assertFalse(out.exists())
-
-    def test_N27_verify_against_an_edited_or_downgraded_bundle_never_says_VERIFIED(self):
+    def test_SN27_verify_against_an_edited_downgraded_or_unauthenticated_bundle_never_says_VERIFIED(self):
         self.assertEqual(self.execute()["delivery_verdict"], "PASS")
         d = A.project_bundle(self.baseline)
         edited = self.tmp / "edited.json"
         edited.write_text(json.dumps({**d, "product_roots": sorted(d["product_roots"] + ["README.md"])}), encoding="utf-8")
-        code, v, err = self.run_cli("--verify", "--project", edited, "--out", self.tmp / "out")
+        code, v, err = self.run_cli("--verify", "--project", edited, "--out", self.tmp / "out", *scope_keys.trusted())
         self.assertEqual((code, v), (2, None), err)
-        self.assertIn(STALE, err)
-        down = {k: v for k, v in d.items() if k != "scope_approval"} | {"format": B.FORMAT_1}
+        self.assertIn("signed product_roots", err)
         p = self.tmp / "down.json"
-        p.write_text(json.dumps(down), encoding="utf-8")
+        p.write_text(json.dumps(relabeled(d)), encoding="utf-8")
         code, v, err = self.run_cli("--verify", "--project", p, "--out", self.tmp / "out")
         self.assertNotEqual(code, 0, err)
         self.assertNotEqual(v["verdict"], "VERIFIED")
         note = [n for n in v["notes"] if "carries no human approval of its product scope" in n]
         self.assertEqual(len(note), 1, v["notes"])
-        self.assertNotIn("VERIFIED", note[0])       # fix round (review-boundary D5): on any verdict, the note claims none
+        self.assertNotIn("VERIFIED", note[0])
         self.assertTrue(any("CR-8" in n and "release 2.2.0" in n for n in v["notes"]), v["notes"])
+        self.assertEqual(verify(B.load(d), self.tmp / "out")["verdict"], "REFUTED")        # loaded, not authenticated
+        self.assertEqual(verify(self.project, self.tmp / "out")["verdict"], "VERIFIED")
+
+    def test_SN20b_a_run_needs_the_anchor_on_the_command_line(self):
+        p = self.tmp / "project.json"
+        p.write_text(json.dumps(A.project_bundle(self.baseline)), encoding="utf-8")
+        settings = self.tmp / "settings.json"
+        settings.write_text(json.dumps(A.SETTINGS), encoding="utf-8")
+        out = self.tmp / "cli-run"
+        code, v, err = self.run_cli("--project", p, "--settings", settings, "--repo", self.tmp / "source", "--out", out)
+        self.assertEqual((code, v, out.exists()), (2, None, False), err)
+        self.assertIn("no trust anchor", err)
 
 
 if __name__ == "__main__":
