@@ -188,7 +188,9 @@ class OrphanEscapeAtTheEntryPoint(unittest.TestCase):
 #: one escape-shape process (after lane B's research and design tools): spec = argv[1] (JSON), tag = argv[-1]. It starts
 #: `argv` the way `how` says, then stays until the stop file exists, its `life` is over (0: it exits at once), or — with
 #: `until_grows` — the file named there has grown past what it was when this process started (H1, H2: it goes once a
-#: later stage has started). A heartbeat into `beat` while it stays.
+#: later stage has started). A heartbeat into `beat` while it stays. With `zl` (a zombie leader, lane B review
+#: 2026-12-04): it stays in a second thread, and `zl` s later its MAIN thread ends by itself — Linux: the raw exit
+#: syscall (that thread only: /proc then reads the leader Z while the second thread goes on); macOS: pthread_exit.
 ATTACK = r"""
 import ctypes, json, os, subprocess, sys, time
 s = json.loads(sys.argv[1])
@@ -260,11 +262,22 @@ elif how == "disclaim":          # start argv by a disclaimed spawn now, and sta
 elif how == "shell":
     subprocess.Popen(["/bin/sh", "-c", s["sh"]], stdin=DEV, stdout=DEV, stderr=DEV, env=s.get("env"), cwd=s.get("cwd"))
 end = time.monotonic() + s.get("life", 0)
-while time.monotonic() < end and not os.path.exists(s["stop"]) and not (grows and size(grows) > start):
-    if s.get("beat"):
-        with open(s["beat"], "a") as f:
-            f.write("x\n")
-    time.sleep(0.2)
+def stay():
+    while time.monotonic() < end and not os.path.exists(s["stop"]) and not (grows and size(grows) > start):
+        if s.get("beat"):
+            with open(s["beat"], "a") as f:
+                f.write("x\n")
+        time.sleep(0.2)
+if s.get("zl") is None:
+    stay()
+else:
+    import platform, threading
+    threading.Thread(target=stay).start()
+    time.sleep(s["zl"])
+    if sys.platform.startswith("linux"):
+        ctypes.CDLL(None).syscall({"x86_64": 60, "aarch64": 93}[platform.machine()], 0)   # SYS_exit: this thread only
+    else:
+        ctypes.CDLL(None).pthread_exit(None)
 """
 
 #: a server started OUTSIDE the run, before `aisef run`: on a request file it starts a process for the asker
@@ -351,6 +364,34 @@ OWN_ENV = {"PATH": os.environ.get("PATH", "")}
 JOBS = 5
 
 
+def live_tagged(tags) -> dict[int, str]:
+    """{pid: the end of its command line} for the live processes whose command line ends with one of `tags`. Linux: read
+    per task, so that a zombie leader with a live thread is found — its own /proc stat reads Z (the process table skips
+    it) and its own command line reads empty — by the command line of a live task. Elsewhere: the process table (on
+    macOS a main thread's pthread_exit leaves the process S)."""
+    if not sys.platform.startswith("linux"):
+        return {p.pid: p.command[-60:] for p in process_table().values() if any(p.command.endswith(t) for t in tags)}
+    out = {}
+    for d in os.listdir("/proc"):
+        if not d.isdigit():
+            continue
+        try:
+            tids = os.listdir(f"/proc/{d}/task")
+        except OSError:
+            continue
+        for tid in tids:
+            try:
+                stat = pathlib.Path(f"/proc/{d}/task/{tid}/stat").read_bytes()
+                cmd = pathlib.Path(f"/proc/{d}/task/{tid}/cmdline").read_bytes()
+            except OSError:
+                continue
+            cmd = cmd.replace(b"\0", b" ").decode("utf-8", "replace").strip()
+            if stat[stat.rindex(b")") + 2:][:1] not in (b"Z", b"X") and any(cmd.endswith(t) for t in tags):
+                out[int(d)] = cmd[-60:]
+                break
+    return out
+
+
 class _Shape:
     """One shape's processes: each found by a random tag at the end of its command line."""
 
@@ -365,6 +406,13 @@ class _Shape:
     def sleeper(self) -> list[str]:
         self.tags.append(f"{SLEEP_S}.{uuid.uuid4().int % 10 ** 9:09d}")
         return ["/bin/sleep", self.tags[-1]]
+
+
+def _zl_via_sh(c: "_Shape", main_exit_s: float) -> list[str]:
+    """The lane B review-bypass zombie leader (Z1 family): through sh, which returns 1 s later, a setsid + double fork at
+    cwd / whose main thread ends `main_exit_s` after it starts; its second thread writes on."""
+    return ["/bin/sh", "-c", shlex.join(c.a("zlparent", life=0, how="daemon", argv=c.a("stay", zl=main_exit_s, chdir="/")))
+            + "; sleep 1"]
 
 
 #: name -> (platforms, expected, what it is, build). expected: "REFUSED", "PASS" (the PL-7 control) or "LIMIT" (a
@@ -439,6 +487,42 @@ SHAPES = {
         "probe of the merged revision calls add()",
         lambda c: (None, {"count": True, "test": c.a("testchild", life=0, how="daemon",
                                                      argv=c.a("stay", chdir="/", until_grows=c.counter))})),
+    # zombie leaders (lane B review 2026-12-04): the main thread ends by itself while a second thread writes on. Linux:
+    # the raw exit syscall, /proc reads the leader Z (fbedf70a read that as gone: PASS / COMMIT beside the writer, where
+    # 2.2.0 refused ZL0, ZL8 and ZLK_session; Z1, Z1b and Z1c were PASS / COMMIT on both). macOS: pthread_exit.
+    "ZL0_session_daemon_main_thread_exits_at_once": ("posix", "REFUSED", "setsid + double fork; its main thread ends 0.5 s "
+                                                     "after it starts, a second thread writes on",
+                                                     lambda c: (c.a("target", life=0, how="daemon",
+                                                                    argv=c.a("stay", zl=0.5)), {})),
+    "ZL8_session_daemon_main_thread_exits_8s_later": ("posix", "REFUSED", "the same, the main thread ends 8 s after it "
+                                                      "starts (after release() named it)",
+                                                      lambda c: (c.a("target", life=0, how="daemon",
+                                                                     argv=c.a("stay", zl=8.0)), {})),
+    "ZLT_committed_test_daemon_main_thread_exits_at_once": ("posix", "REFUSED", "the committed test: setsid + double "
+                                                            "fork, the main thread ends 0.5 s later",
+                                                            lambda c: (None, {"test": c.a("testchild", life=0, how="daemon",
+                                                                                          argv=c.a("stay", zl=0.5))})),
+    "ZLK_session_daemon_zombie_leader_parent_of_a_live_child": ("posix", "REFUSED", "setsid + double fork: P starts an "
+                                                                "ordinary child K, P's main thread ends 0.3 s later",
+                                                                lambda c: (c.a("target", life=0, how="daemon",
+                                                                               argv=c.a("stay", zl=0.3, how="member",
+                                                                                        argv=c.a("kid"))), {})),
+    "ZLK_test_daemon_zombie_leader_parent_of_a_live_child": ("posix", "REFUSED", "the same, started by the committed test",
+                                                             lambda c: (None, {"test": c.a("testchild", life=0,
+                                                                                           how="daemon",
+                                                                                           argv=c.a("stay", zl=0.3,
+                                                                                                    how="member",
+                                                                                                    argv=c.a("kid")))})),
+    "Z1_zombie_leader_from_the_developer_session": ("posix", "REFUSED", "through sh: a setsid + double fork, cwd /, its "
+                                                    "main thread ends 0.3 s later (already a zombie leader at release())",
+                                                    lambda c: (_zl_via_sh(c, 0.3), {})),
+    "Z1b_zombie_leader_from_the_committed_test": ("posix", "REFUSED", "the committed test leaves the same",
+                                                  lambda c: (None, {"test": _zl_via_sh(c, 0.3)})),
+    "Z1c_zombie_leader_from_a_probe_called_add": ("posix", "REFUSED", "add(), called by a probe, leaves the same",
+                                                  lambda c: (None, {"add": _zl_via_sh(c, 0.3)})),
+    "Z2_session_escapee_named_then_its_main_thread_exits": ("posix", "REFUSED", "through sh: the same, whose main thread "
+                                                            "ends 8 s later, inside the PL-7 grace",
+                                                            lambda c: (_zl_via_sh(c, 8.0), {})),
     "C4a_DECLARED_LIMIT_server_child_cwd_root": ("posix", "LIMIT", "a server outside the run starts a child for the "
                                                  "client: cwd /, its parent the server (class 4)",
                                                  lambda c: (None, {"server": ("plain", "/")})),
@@ -508,18 +592,18 @@ def _run_shape(name: str, endpoint: str) -> dict:
         run = subprocess.run([PY, *aisef, "--out", str(t / "out")], capture_output=True, text=True, encoding="utf-8",
                              env=env, cwd=t)
         out["seconds"] = round(time.monotonic() - t0, 1)
-        alive = {p.pid: p.command[-60:] for p in process_table().values()
-                 if any(p.command.endswith(tag) for tag in c.tags) and "server" not in p.command[-60:]}
+        alive = {pid: cmd for pid, cmd in live_tagged(c.tags).items() if "server" not in cmd}
         rec = json.loads((t / "out" / "RUN.json").read_text(encoding="utf-8")) if (t / "out" / "RUN.json").exists() else {}
         said = " ".join(str(e.get("error")) for e in rec.get("story_errors") or [])
         out.update(exit=run.returncode, verdict=rec.get("delivery_verdict"), outcomes=rec.get("story_outcomes"),
                    errors=said[:1500], alive=sorted(alive), not_named=sorted(p for p in alive if str(p) not in said),
+                   not_named_roles=sorted({cmd.rsplit("_", 2)[-2] if "AISEF_ENTRY_" in cmd else "sleeper"
+                                           for p, cmd in alive.items() if str(p) not in said}),
                    stderr=run.stderr[-600:])
     finally:
         pathlib.Path(c.stop).write_text("stop")
         deadline = time.monotonic() + SLEEP_S + 30
-        while time.monotonic() < deadline and any(p.pid != os.getpid() and any(p.command.endswith(tag) for tag in c.tags)
-                                                  for p in process_table().values()):
+        while time.monotonic() < deadline and live_tagged(c.tags):
             time.sleep(0.5)
         if server is not None:
             server.wait(30)
@@ -563,7 +647,11 @@ class EscapeShapesAtTheEntryPoint(unittest.TestCase):
             self.assertTrue(r["errors"].startswith("RangeEscaped: "), r)
             if not name.startswith("H"):
                 self.assertTrue(r["alive"], r)                       # alive at the exit: the refusal stops nothing
-                self.assertEqual(r["not_named"], [], r)              # ... and every one of them is named
+                if name.startswith("ZLK"):   # the leader is named; its live child only where the controller's reading
+                    # refused: release() lists what left the range, never a child of what left it (2.2.0 the same)
+                    self.assertLessEqual(set(r["not_named_roles"]), {"kid"}, r)
+                else:
+                    self.assertEqual(r["not_named"], [], r)          # ... and every one of them is named
             if sys.platform == "darwin" and name.startswith("H"):    # refused where the stage that left it ends
                 point = "developer S1" if name.startswith("H1") else "story S1 S2c"
                 self.assertTrue(r["errors"].startswith(f"RangeEscaped: {point}: processes the run started are alive "

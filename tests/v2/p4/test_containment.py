@@ -3,6 +3,9 @@ what is alive where no range is open refuses the story. Nothing is ever signalle
 
 * `Settle`, `Unarmed` — the grace and the fail-closed paths over synthetic readings, and an unarmed process (a test, a
   library call): every OS.
+* `Ended` — when a Linux process counts as gone: every task reads Z or X; a zombie LEADER whose other thread lives (its
+  main thread ended by the raw exit syscall, lane B review 2026-12-04) is not gone, and what cannot be read is not gone.
+  Synthetic readings on every OS; `ZombieLeaderLinux`, the same with a REAL process.
 * `Armed` — REAL processes read by a REAL armed controller: a child process of this test that arms itself (so this
   test process is never sandboxed or re-parented) and reports what it reads. macOS: the Seatbelt mark; Linux: the
   child subreaper. In it, `os.kill` with any signal but 0 (the existing read-only liveness probe), `os.killpg` and
@@ -29,9 +32,10 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from aisef2.app import client  # noqa: E402
 from aisef2.runtime import containment  # noqa: E402
-from aisef2.runtime.process_range import RangeEscaped, process_table  # noqa: E402
-from tests.v2.test_v22_orphan_escape_entrypoint import ATTACK  # noqa: E402
+from aisef2.runtime.process_range import Proc, RangeEscaped, process_table  # noqa: E402
+from tests.v2.test_v22_orphan_escape_entrypoint import ATTACK, live_tagged  # noqa: E402
 
 PY = sys.executable
 POSIX = os.name == "posix"
@@ -176,6 +180,46 @@ class Unarmed(unittest.TestCase):
         self.assertFalse(containment.ENTRY)                     # importing, testing, `cli.run(argv)`: never armed
 
 
+class Ended(unittest.TestCase):
+    """`containment.ended` over synthetic /proc readings, and what the session teardown and the Linux reading make of it:
+    every OS."""
+
+    def ended(self, tids, *states) -> bool:
+        with mock.patch.object(containment.os, "listdir", side_effect=tids if isinstance(tids, Exception) else [tids]), \
+                mock.patch.object(containment, "_stat_state", side_effect=list(states)):
+            return containment.ended(4242)
+
+    def test_every_task_dead_is_ended(self):
+        self.assertTrue(self.ended(["4242"], b"Z"))
+        self.assertTrue(self.ended(["4242", "4243"], b"Z", b"X"))
+
+    def test_a_zombie_leader_with_a_live_thread_is_not_ended(self):
+        self.assertFalse(self.ended(["4242", "4243"], b"Z", b"S"))
+        self.assertFalse(self.ended(["4242", "4243"], b"Z", b"R"))
+
+    def test_what_cannot_be_read_is_not_ended(self):
+        self.assertFalse(self.ended(PermissionError("hidepid")))                 # the task list
+        self.assertFalse(self.ended(FileNotFoundError("reaped")))                # no such pid: pid_alive decides
+        self.assertFalse(self.ended(["4242", "4243"], b"Z", OSError("torn")))   # one task's state
+        self.assertFalse(self.ended(["4242"], ValueError("no ')'")))
+        self.assertFalse(self.ended([]))                                         # no task at all
+
+    def test_the_session_teardown_reads_a_zombie_leader_with_a_live_thread_as_not_gone(self):
+        proc = Proc(4242, 1, 0, None, "")
+        with mock.patch.object(containment, "LINUX", True), mock.patch.object(client, "process_table", return_value={}), \
+                mock.patch.object(client, "pid_alive", return_value=True):   # kill(pid, 0) answers for both
+            with mock.patch.object(containment, "ended", return_value=False):
+                self.assertFalse(client._is_gone(4242, proc))
+            with mock.patch.object(containment, "ended", return_value=True):
+                self.assertTrue(client._is_gone(4242, proc))
+
+    def test_a_linux_reading_that_does_not_list_the_controller_is_no_reading(self):
+        with mock.patch.object(containment, "ARMED", "subreaper"), mock.patch.object(containment, "LINUX", True), \
+                mock.patch.object(containment, "_linux_table", return_value={}):
+            with self.assertRaises(containment.Unreadable):
+                containment.strays()
+
+
 class _Real(unittest.TestCase):
     """REAL processes and a REAL armed controller (a child of this test), found by tag, ended by their stop file."""
 
@@ -192,13 +236,13 @@ class _Real(unittest.TestCase):
         return [PY, "-c", ATTACK, json.dumps({"stop": str(self.stop), "life": life, **spec}), self.tags[-1]]
 
     def pids(self, role: str) -> list[int]:
-        return sorted(p.pid for p in process_table().values() if p.command.endswith(f"{self.mark}-{role}"))
+        return sorted(live_tagged([f"{self.mark}-{role}"]))
 
     def settle(self):
         self.stop.write_text("stop")
         self.hold.write_text("go")
         deadline = time.monotonic() + 30
-        while any(p.command.endswith(t) for p in process_table().values() for t in self.tags):
+        while live_tagged(self.tags):
             self.assertLess(time.monotonic(), deadline, "a test process outlived its test (it is never signalled)")
             time.sleep(0.1)
         for p in self.started:
@@ -290,6 +334,14 @@ class Armed(_Real):
             self.assertTrue(out.get("zombies"), out)
             self.assertEqual(set(out["zombies_gone"]), {True}, out)
 
+    def test_a_zombie_leader_with_a_live_thread_and_its_live_child_are_found(self):
+        """P (setsid + double fork) starts an ordinary child K, then P's main thread ends by itself (Linux: the raw exit
+        syscall — P's /proc stat reads Z, and process_range's table skips P and so cuts K's parent edge; macOS:
+        pthread_exit) while P's second thread goes on. Both are the run's, alive: found and refused."""
+        out = self.controller(start=[self.a("t", life=0, how="daemon",
+                                            argv=self.a("leader", zl=0.3, how="member", argv=self.a("kid")))], wait_s=2.0)
+        self.assert_found_and_refused(out, "leader", "kid")
+
     def test_a_process_outside_the_run_and_another_controller_s_are_never_found(self):
         outside = subprocess.Popen(self.a("outside"), stdin=subprocess.DEVNULL)
         self.started.append(outside)
@@ -312,6 +364,32 @@ class Armed(_Real):
         out = self.controller(break_mark=True)
         self.assertIn("does not read as armed", out["unreadable"])
         self.assertIn("the host could not be read", out["refused"])
+
+
+@unittest.skipUnless(LINUX, "the raw exit syscall of one thread is Linux's (a macOS pthread_exit leaves the process S)")
+class ZombieLeaderLinux(_Real):
+    """A REAL zombie leader, this test's own child, unarmed: its main thread ended by the raw exit syscall while a second
+    thread lives. Not gone, for the session teardown (`client._is_gone`) and for the controller's reading
+    (`containment._linux_table`); once its last thread has gone (waited for, not reaped: a real zombie), gone for both."""
+
+    def test_a_zombie_leader_with_a_live_thread_is_not_gone_and_a_real_zombie_is(self):
+        p = subprocess.Popen(self.a("zl", zl=0.0), stdin=subprocess.DEVNULL)
+        self.started.append(p)
+        deadline = time.monotonic() + 20
+        while containment._stat_state(f"/proc/{p.pid}/stat") != b"Z":
+            self.assertLess(time.monotonic(), deadline, "its main thread did not end")
+            time.sleep(0.05)
+        proc = Proc(p.pid, os.getpid(), 0, None, "")
+        self.assertEqual(self.pids("zl"), [p.pid])                     # a live task runs on ...
+        self.assertNotIn(p.pid, process_table())                       # ... which process_range's table skips
+        self.assertFalse(containment.ended(p.pid))
+        self.assertFalse(client._is_gone(p.pid, proc))
+        self.assertIn(p.pid, containment._linux_table())
+        self.stop.write_text("stop")
+        os.waitid(os.P_PID, p.pid, os.WEXITED | os.WNOWAIT)            # its last thread has gone; not reaped
+        self.assertTrue(containment.ended(p.pid))
+        self.assertTrue(client._is_gone(p.pid, proc))
+        self.assertNotIn(p.pid, containment._linux_table())
 
 
 @unittest.skipUnless(MACOS or LINUX, "the armed controller runs on macOS and Linux")
