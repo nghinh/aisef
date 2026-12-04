@@ -9,7 +9,7 @@ begins. Nothing here names a raw verdict: product truth is read through the bind
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Callable, Mapping
+from typing import Callable, Mapping, TypeVar
 
 from aisef2.arch.enums import (
     ContractSatisfaction, ControlProjection as P, EventType as T, MeasurementPoint, ObligationRole, Owner, SubjectAbsence,
@@ -35,6 +35,9 @@ from aisef2.product.spec import ProductProofSpec
 from aisef2.runtime import containment
 from aisef2.runtime.process_range import RangeEscaped
 from aisef2.runtime.story_scope import Residual as ScopeResidual
+
+
+R = TypeVar("R")
 
 
 class _EscapedRange:
@@ -149,20 +152,28 @@ class _Held:
         self._held.clear()
 
 
-def _contained(scope, story_id: str, point: str, undo: Callable[[], None] | None = None) -> None:
-    """D-036 (aisef2/runtime/containment): at a point of the attempt where no range is open, nothing the run started but
-    the controller may be alive. What goes within the PL-7 grace keeps the outcome; what stays refuses the story as a
-    developer session's escapee does — `undo` (this attempt's own merge) first, then the scope holds every writable
-    resource RESIDUAL while it may still write, and RangeEscaped propagates. Nothing is signalled. Not armed (an
-    in-process call): returns at once. (What went within the grace is not journaled here: a gate row needs a stage rule
-    of its own, validation/v2/old_path_audit.py R6, and an inventory row.)"""
+def _held_if_escaped(scope, name: str, act: Callable[[], R], undo: Callable[[], None] | None = None) -> R:
+    """PL-7 (§17.1) and D-036: the attempt's ONE RangeEscaped boundary. `act` — a developer or reviewer session (its
+    client S1), a point where no range is open (`_contained`) — refused because a process the run started may still
+    write: `undo` (this attempt's own merge) first, then `_EscapedRange` `name` is acquired, so the scope holds every
+    writable resource acquired before it RESIDUAL while it may still write, and RangeEscaped propagates unchanged."""
     try:
-        containment.settle(f"story {story_id} {point}")
+        return act()
     except RangeEscaped as e:
         if undo is not None:
             undo()
-        scope.acquire(_EscapedRange(f"story {story_id} {point} containment", str(e)))
+        scope.acquire(_EscapedRange(name, str(e)))
         raise
+
+
+def _contained(scope, story_id: str, point: str, undo: Callable[[], None] | None = None) -> None:
+    """D-036 (aisef2/runtime/containment): at a point of the attempt where no range is open, nothing the run started but
+    the controller may be alive. What goes within the PL-7 grace keeps the outcome; what stays refuses the story as a
+    developer session's escapee does (`_held_if_escaped`). Nothing is signalled. Not armed (an in-process call): returns
+    at once. (What went within the grace is not journaled here: a gate row needs a stage rule of its own,
+    validation/v2/old_path_audit.py R6, and an inventory row.)"""
+    _held_if_escaped(scope, f"story {story_id} {point} containment",
+                     lambda: containment.settle(f"story {story_id} {point}"), undo)
 
 
 def _committed(run) -> frozenset[str]:
@@ -255,17 +266,17 @@ def _attempt(run, plan: Plan, story_id: str, inputs: StoryInputs, adapters: Adap
                                                           "criteria": list(continuation.developer_work),
                                                           "budget_owner": Owner.DEVELOPER.value}).seq
                 try:
-                    implemented = adapters.developer.implement(story_id, continuation.developer_work, str(impl.path))
+                    # PL-7 (§17.1): a developer session that left a live process its release could not prove gone is
+                    # carried into the scope (the implementer's checkout and the scratch held RESIDUAL, not
+                    # force-removed, while it may still write); then the story is refused as the range did
+                    implemented = _held_if_escaped(
+                        scope, f"developer {story_id} range",
+                        lambda: adapters.developer.implement(story_id, continuation.developer_work, str(impl.path)))
                 except ProviderOutage as e:
                     failure, detail = classify(FailureCode.PROVIDER_UNAVAILABLE), f"developer outage: {e}"
                     run.append(T.PROVIDER_RESULT, {"story_id": story_id, "outcome": O.FAILED.value, "synthetic": False,
                                                    "detail": detail}, source_seqs=(request,))
                     checks.append(gate.check(run, story_id, "developer", False, detail))
-                except RangeEscaped as e:   # PL-7 (§17.1): the developer session left a live process its release could
-                    # not prove gone. Carry that into the scope so the implementer's checkout and the scratch are held
-                    # RESIDUAL, not force-removed, while it may still write; then refuse the story as the range did.
-                    scope.acquire(_EscapedRange(f"developer {story_id} range", str(e)))
-                    raise
                 else:
                     run.append(T.PROVIDER_RESULT, {"story_id": story_id, "outcome": implemented.outcome.value,
                                                    "synthetic": False, "detail": implemented.detail},
@@ -325,20 +336,20 @@ def _attempt(run, plan: Plan, story_id: str, inputs: StoryInputs, adapters: Adap
                         failure, detail = q.failure, f"engineering quality: {q.failure.code.value}"
             if failure is None:
                 confined = confine(story_id, str(verifier_wt.path))   # derived from the story's own checkout (§25)
+                held_as = f"reviewer {story_id} range"   # a reviewer session's escapee (client S1): held as a developer's
                 try:
-                    rv = review(run, story_id, confined, adapters.reviewer, continuation.verify_at_candidate)
+                    rv = _held_if_escaped(scope, held_as, lambda: review(run, story_id, confined, adapters.reviewer,
+                                                                        continuation.verify_at_candidate))
                     checks.extend(rv.checks)
                     if rv.failure is not None:
                         failure, detail = rv.failure, f"review: {rv.failure.code.value}"
                     else:
-                        sc = scan(run, story_id, confined, adapters.scanner, str(scratch.path),
-                                  timeout_s=policy.tool_timeout_s, attempt=number)
+                        sc = _held_if_escaped(scope, held_as, lambda: scan(
+                            run, story_id, confined, adapters.scanner, str(scratch.path),
+                            timeout_s=policy.tool_timeout_s, attempt=number))
                         checks.extend(sc.checks)
                         if sc.failure is not None:
                             failure, detail = sc.failure, f"security: {sc.failure.code.value}"
-                except RangeEscaped as e:   # a reviewer session's escapee (client S1): held as the developer's is
-                    scope.acquire(_EscapedRange(f"reviewer {story_id} range", str(e)))
-                    raise
                 finally:
                     unconfine(confined)
                 _contained(scope, story_id, "S2d")   # the reviewer, the scanner, the OCR: before the merge
