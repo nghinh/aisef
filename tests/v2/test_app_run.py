@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
+import importlib.util
 import io
 import json
 import os
@@ -32,7 +33,25 @@ from aisef2.probe.calibration import ProbeCapabilityCalibration, executing  # no
 from aisef2.product.approval import ContractApproval, Requirement  # noqa: E402
 from aisef2.product.compiler import ProbeRef, compile_spec  # noqa: E402
 from aisef2.product.contract import BehaviorContract, Subject  # noqa: E402
-from tests.v2 import scope_keys  # noqa: E402
+
+
+def _scope_keys():
+    """tests/v2/scope_keys.py (the TEST-ONLY signer) as the one module `tests.v2.scope_keys` every test shares — one key
+    per process — loaded by file path, never through the tests.v2 package: tests/installed_product_smoke.py loads this
+    file from an installed artifact, where that package's __init__ (it arms the harness invariants against the source
+    tree) cannot run."""
+    name = "tests.v2.scope_keys"
+    if name not in sys.modules:
+        spec = importlib.util.spec_from_file_location(name, pathlib.Path(__file__).with_name("scope_keys.py"))
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        spec.loader.exec_module(module)
+        if "tests.v2" in sys.modules:
+            sys.modules["tests.v2"].scope_keys = module
+    return sys.modules[name]
+
+
+scope_keys = _scope_keys()
 
 ROUTE = "fakeprov/model-1"
 REQUIREMENTS = "# Calc\n\n## 1. Addition\n\n1.1 `app.calc.add(a, b)` returns the sum of a and b.\n"
@@ -385,6 +404,19 @@ class Command(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("no provider key", err)
         self.assertEqual(json.loads((self.tmp / "out" / "RUN.json").read_text(encoding="utf-8"))["failure"]["stage"], "preflight")
+
+
+class LoadedByPath(unittest.TestCase):
+    def test_the_installed_product_smoke_loads_this_file_without_any_tests_package(self):
+        """tests/installed_product_smoke.py loads this file by path in an isolated interpreter (-I): no tests.* package
+        may be imported on the way — tests/v2/__init__.py arms the harness invariants against a source tree, which an
+        installed artifact is not. Only the TEST-ONLY signer, under its one shared name."""
+        code = ("import importlib.util, sys; s = importlib.util.spec_from_file_location('fx', sys.argv[1]); "
+                "s.loader.exec_module(importlib.util.module_from_spec(s)); "
+                "print(sorted(n for n in sys.modules if n == 'tests' or n.startswith('tests.')))")
+        r = subprocess.run([sys.executable, "-I", "-c", code, __file__], cwd=ROOT, capture_output=True, text=True,
+                           encoding="utf-8", timeout=300)
+        self.assertEqual((r.returncode, r.stdout.strip()), (0, "['tests.v2.scope_keys']"), r.stderr[-2000:])
 
 
 if __name__ == "__main__":
