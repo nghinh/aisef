@@ -69,7 +69,7 @@ from aisef2.orchestrate.workspace import REFUSED, GitMerger, GitWorkspace, git
 from aisef2.plan import static_admission as sa
 from aisef2.probe import catalog
 from aisef2.probe.calibration import ProbeCapabilityCalibration, executing
-from aisef2.probe.protocol import ExecutionEnv
+from aisef2.probe.protocol import FULL_SHA, ExecutionEnv
 from aisef2.product.contract import plain
 from aisef2.quality import test_execution as te
 from aisef2.runtime.capability import attested, opaque, verified
@@ -411,6 +411,68 @@ def unfinished(events: list[dict]) -> list[str]:
     return sorted(s for s, n in begun.items() if n > 0)
 
 
+def main_problems(repo: pathlib.Path, events: list[dict], baseline: str, final: str) -> list[str]:
+    """X3 (Delivery Gate 1): why `final` is not the main this run's journal leaves — none when it is. Read-only.
+
+    The journal leaves main at its last `story/commit` revision, the plan baseline before any. Each story begins at
+    that main; each committed revision is the kernel's merge of the attempt — first parent the attempt's
+    `story/begin` parent, second a candidate the journal proved for the story — or that parent itself (a merge git made
+    no commit for). Past them main may hold only the kernel's own merge (its `merge` check) of a story begun and never
+    ended, on that story's parent: refused after its merge, before its commit (`lineage.reconcile` names it so). Any
+    other commit on main — even one with a proved commit's tree — is one no journaled operation of the run accounts for."""
+    def parents(c) -> list[str] | None:
+        if not isinstance(c, str) or not FULL_SHA.fullmatch(c):
+            return None
+        p = git(repo, "rev-list", "--parents", "-n", "1", c, "--")
+        line = p.stdout.split() if p.returncode == 0 else []
+        return line[1:] if line[:1] == [c] else None
+
+    proved: dict = {}
+    merges: dict = {}
+    depth: dict = {}
+    for e in events:
+        d, t = e["data"], e["type"]
+        if t == "proof/verified":
+            proved.setdefault(d.get("story_id"), set()).add(d.get("candidate"))
+        elif t == "gate/check" and d.get("passed") and str(d.get("check")).endswith(":merge") \
+                and str(d.get("detail")).startswith("merged at "):
+            merges[d["detail"][len("merged at "):]] = d["check"][:-len(":merge")]
+        elif t in ("story/begin", "story/end"):
+            depth[d.get("story_id")] = depth.get(d.get("story_id"), 0) + (1 if t == "story/begin" else -1)
+    began: dict = {}
+
+    def merge_of(c, s) -> bool:     # the kernel's merge of a candidate the journal proved for `s`, on `s`'s parent
+        ps = parents(c)
+        return ps is not None and len(ps) == 2 and ps[0] == began.get(s) and ps[1] in proved.get(s, ())
+
+    def reaches(tip, main) -> bool:   # tip is main, or above it only by the kernel's merges of stories never ended
+        while tip != main:
+            s = merges.get(tip) if isinstance(tip, str) else None
+            if not (depth.get(s, 0) > 0 and merge_of(tip, s)):
+                return False
+            tip = parents(tip)[0]
+        return True
+
+    problems, main = [], baseline
+    for e in events:
+        d, t = e["data"], e["type"]
+        s = d.get("story_id")
+        if t == "story/begin":
+            began[s] = d.get("parent")
+            if not reaches(began[s], main):
+                problems.append(f"{s} began at {str(began[s])[:12]}, not at the main the journal leaves ({str(main)[:12]})")
+        elif t == "story/commit":
+            r = d.get("revision")
+            if r != began.get(s) and not merge_of(r, s):
+                problems.append(f"{s} committed {str(r)[:12]}, not the kernel's merge of a candidate the journal proved "
+                                f"for it onto the main it began at ({str(began.get(s))[:12]})")
+            main = r
+    if not reaches(final, main):
+        problems.append(f"main holds a commit no journaled operation of this run accounts for: main is {final}, the "
+                        f"journal leaves {main}")
+    return problems
+
+
 def _content_sha(p: pathlib.Path) -> str:
     """A file's sha256 — for the record, of its canonical JSON content (a re-serialised identical record is the same
     record; any changed value is not)."""
@@ -708,6 +770,13 @@ def execute(project: Project, settings: Settings, source: pathlib.Path, out: pat
             stop = budget_stops(not_run, sessions, budget)
             verdict, blocked, committed = delivery(project, events, results, stop, errors)
             final = git(out / "repo", "rev-parse", "main").stdout.strip() if (out / "repo").exists() else None
+            if events and final:    # X3: PASS only while main is the main the journal leaves; nothing is re-pointed
+                try:
+                    moved = main_problems(out / "repo", events, project.plan.baseline, final)
+                except Exception as e:  # noqa: BLE001 — never costs the record (B3); an unchecked main is no PASS
+                    moved = [f"main could not be checked against the journal: {type(e).__name__}: {e}"[:500]]
+                blocked += moved
+                verdict = "FAIL" if moved and verdict == "PASS" else verdict
             rec.update(finished=clock(), story_outcomes=results, story_errors=errors, final_main=final or None,
                        delivery_verdict="FAIL" if failure is not None and verdict == "PASS" else verdict, delivery_blocked_by=blocked,
                        plan_quality_verdict="NOT_CLAIMED", generalization_claim="NONE",

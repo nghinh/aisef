@@ -15,7 +15,11 @@ what a run writes, is a finding — REFUTED with its cause — never a traceback
 The journal's boundary (B-03 round 3): the reader checks each event and the hash chain, and not the lifecycle the
 control projections enforce when the kernel writes — a story that commits twice, an event of a story after its commit.
 A journal the six projections refuse is not one the kernel could have written: it is REFUTED naming the projection and
-the event, and nothing is re-derived from it (as for a journal that does not reconstruct)."""
+the event, and nothing is re-derived from it (as for a journal that does not reconstruct).
+
+X3 (Delivery Gate 1): the final `main` is re-derived from the journal too (`run.main_problems`): a record whose
+`final_main` is not the main the journal leaves — a commit the developer's code or a process it left put on main, one
+with a proved commit's tree included — is REFUTED, whatever its verdict. What VERIFIED attests is `SCOPE`."""
 
 from __future__ import annotations
 
@@ -97,6 +101,16 @@ def _spend(out: pathlib.Path, s: settings.Settings, events: list[dict], rec: dic
 
 
 _HEX64 = re.compile(r"[0-9a-f]{64}")
+
+#: X3 (Delivery Gate 1): what VERIFIED attests, and what it does not
+SCOPE = ("VERIFIED attests the run directory as its journal decided it: the journal reconstructs and is the one "
+         "RUN.json names; the record's verdict, outcomes, ProductProof account, spend, settings and usage re-derive from "
+         "it; and, where the run's repo/ is there, the record's final_main is the main the journal leaves (its last "
+         "committed revision, reached from the plan baseline only through the kernel's merges of candidates the journal "
+         "proved) and is that repository's main now. It is evidence about the journaled revisions only: no probe runs "
+         "here, and it says nothing of a later HEAD, another repository or a commit the journal does not name. "
+         "Consistency, not authenticity: a consistent rewrite of the record, the journal and the manifest is refuted "
+         "only against the anchor the run printed (--expect-anchor).")
 
 
 def _invariant_problems(rec: dict) -> tuple[list[str], list[str]]:
@@ -239,6 +253,10 @@ def verify(project: Project, out: pathlib.Path, expect_anchor: str | None = None
         verdict, _, committed = R.delivery(project, events, outcomes, stop or rec.get("budget_stop"), errors)
         if rec.get("failure") and verdict == "PASS":
             verdict = "FAIL"
+        if events and rec.get("final_main") and (out / "repo").exists():   # X3: the record's main, from the journal
+            moved = R.main_problems(out / "repo", events, project.plan.baseline, rec["final_main"])
+            problems += moved
+            verdict = "FAIL" if moved and verdict == "PASS" else verdict
         if rec.get("delivery_verdict") != verdict:
             problems.append(f"the record says {rec.get('delivery_verdict')}; the journal re-derives {verdict}")
         if events and rec.get("productproof") != R.productproof(project, events, committed):
@@ -257,4 +275,4 @@ def verify(project: Project, out: pathlib.Path, expect_anchor: str | None = None
     except Exception as e:  # noqa: BLE001 — whatever the reader refuses is the finding
         problems.append(f"the record cannot be re-derived from the evidence: {type(e).__name__}: {e}"[:500])
     return {"verdict": "REFUTED" if problems else "VERIFIED", "problems": problems, "delivery_verdict": verdict,
-            "journal_events": len(events), "evidence_anchor": anchor, "notes": notes}
+            "journal_events": len(events), "evidence_anchor": anchor, "notes": notes, "scope": SCOPE}
