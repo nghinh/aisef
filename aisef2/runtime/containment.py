@@ -59,6 +59,7 @@ from __future__ import annotations
 import ctypes
 import os
 import pathlib
+import signal
 import subprocess
 import sys
 import time
@@ -129,6 +130,10 @@ def arm() -> None:
     if ARMED is not None or os.name == "nt":
         return
     if LINUX:
+        if signal.getsignal(signal.SIGCHLD) == signal.SIG_IGN:   # inherited across exec: the kernel then reaps every
+            # child at once, so no adopted process that ends is left to read (`_ended`) and a hand-off chain is unseen
+            raise ArmFailed("SIGCHLD is ignored in the controller: an adopted process of the run that ends would leave "
+                            "nothing to read (a hand-off chain could not be found)")
         if ctypes.CDLL(None, use_errno=True).prctl(_PR_SET_CHILD_SUBREAPER, ctypes.c_ulong(1), ctypes.c_ulong(0),
                                                     ctypes.c_ulong(0), ctypes.c_ulong(0)) != 0:
             raise ArmFailed(f"the controller could not become a child subreaper (errno {ctypes.get_errno()})")

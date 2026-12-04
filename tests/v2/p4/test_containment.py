@@ -386,6 +386,15 @@ class Armed(_Real):
                                                         argv=self.a("second", chdir="/")))], wait_s=2.0)
         self.assert_found_and_refused(out, "second")
 
+    @unittest.skipUnless(LINUX, "the controller's ended children are read on Linux only")
+    def test_a_controller_that_inherits_an_ignored_SIGCHLD_cannot_be_armed(self):
+        """An ignored SIGCHLD stays ignored across exec, and the kernel then reaps every child at once: nothing of a
+        hand-off chain would be left to read (lane B review-invariants: 1 of 8 settles accepted a live chain)."""
+        ign = [PY, "-c", "import os, signal, sys; signal.signal(signal.SIGCHLD, signal.SIG_IGN); "
+                         "os.execv(sys.argv[1], sys.argv[1:])"]
+        out = self.controller(wrap=ign)
+        self.assertIn("SIGCHLD is ignored in the controller", out["arm_failed"])
+
     def test_a_zombie_is_never_counted_alive(self):
         out = self.controller(start=[self.a("brief", life=0.2)], wait_s=2.0)  # its parent (the controller) never reaps it
         # Linux: a child of the controller that ended unseen since the last reading (here: since arming) is named with
