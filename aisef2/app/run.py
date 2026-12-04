@@ -65,7 +65,7 @@ from aisef2.app.settings import Settings
 from aisef2.arch.enums import Enforcement, ObligationRole
 from aisef2.orchestrate import story_runner as sr
 from aisef2.orchestrate.quality import TestsPolicy
-from aisef2.orchestrate.workspace import REFUSED, GitMerger, GitWorkspace, git
+from aisef2.orchestrate.workspace import REFUSED, GitMerger, GitWorkspace, git, tip
 from aisef2.plan import static_admission as sa
 from aisef2.probe import catalog
 from aisef2.probe.calibration import ProbeCapabilityCalibration, executing
@@ -265,7 +265,7 @@ def regression_tests(repo: pathlib.Path, project: Project, story: str, delivered
     """H-REGRESSION-001: the tests of every earlier committed story that produced them or that main holds now; with
     none, the story's own."""
     def held(p: str) -> bool:
-        return git(repo, "cat-file", "-e", f"main:{p}").returncode == 0
+        return git(repo, "cat-file", "-e", f"refs/heads/main:{p}").returncode == 0
     named = tuple(p for s, produced in delivered.items() for p in project.stories[s]["tests"] if produced or held(p))
     return named or tuple(project.stories[story]["tests"])
 
@@ -411,7 +411,7 @@ def unfinished(events: list[dict]) -> list[str]:
     return sorted(s for s, n in begun.items() if n > 0)
 
 
-def main_problems(repo: pathlib.Path, events: list[dict], baseline: str, final: str) -> list[str]:
+def main_problems(repo: pathlib.Path | None, events: list[dict], baseline: str, final: str) -> list[str]:
     """X3 (Delivery Gate 1): why `final` is not the main this run's journal leaves — none when it is. Read-only.
 
     The journal leaves main at its last `story/commit` revision, the plan baseline before any. Each story begins at
@@ -420,7 +420,12 @@ def main_problems(repo: pathlib.Path, events: list[dict], baseline: str, final: 
     main may hold only the merge (its `merge` check) of the last attempt of a story begun and never ended, made the same
     way: refused after its merge, before its commit (`lineage.reconcile` names it so). Any other commit on main — even
     one with a proved commit's tree, or a merge an earlier attempt made and reverted — is one no journaled operation of
-    the run accounts for."""
+    the run accounts for. The repository's objects are read as they are (no replace ref stands in for one), and one
+    that would show a reader of its main anything else is named too (`repository_problems`).
+
+    With no repository (`repo` None: a run directory kept without repo/) only what the journal alone decides is
+    checked: `final` is its last committed revision (the baseline before any), or the journaled merge of a story never
+    ended; how main got there is not."""
     def parents(c) -> list[str] | None:
         if not isinstance(c, str) or not FULL_SHA.fullmatch(c):
             return None
@@ -440,6 +445,11 @@ def main_problems(repo: pathlib.Path, events: list[dict], baseline: str, final: 
             if t == "story/begin":
                 last_merge.pop(d.get("story_id"), None)
     unended = {m: s for s, m in last_merge.items() if depth.get(s, 0) > 0}
+    if repo is None:
+        commits = [e["data"].get("revision") for e in events if e["type"] == "story/commit"]
+        left = commits[-1] if commits else baseline
+        return [] if final == left or final in unended else [
+            f"main holds a commit no journaled operation of this run accounts for: main is {final}, the journal leaves {left}"]
     began: dict = {}
     proved: dict = {}           # story -> the candidates its current attempt proved
 
@@ -455,7 +465,7 @@ def main_problems(repo: pathlib.Path, events: list[dict], baseline: str, final: 
             tip = parents(tip)[0]
         return True
 
-    problems, main = [], baseline
+    problems, main = repository_problems(repo), baseline
     for e in events:
         d, t = e["data"], e["type"]
         s = d.get("story_id")
@@ -475,6 +485,25 @@ def main_problems(repo: pathlib.Path, events: list[dict], baseline: str, final: 
         problems.append(f"main holds a commit no journaled operation of this run accounts for: main is {final}, the "
                         f"journal leaves {main}")
     return problems
+
+
+def repository_problems(repo: pathlib.Path) -> list[str]:
+    """X3: what would make the run's repository show a reader of its main another product than the commit main names: a
+    replace ref or a graft (a checkout, an archive or a `git show` there takes them; aisef's own git does not), or a HEAD
+    that is not the branch main (a clone checks out the branch HEAD names). Read-only."""
+    found = []
+    replaced = git(repo, "for-each-ref", "--format=%(refname)", "refs/replace/").stdout.split()
+    if replaced:
+        found.append(f"the run's repository holds replace refs, so git there shows other content for the commits they "
+                     f"name: {', '.join(replaced[:5])}")
+    grafts = git(repo, "rev-parse", "--git-path", "info/grafts").stdout.strip()
+    if grafts and (pathlib.Path(repo) / grafts).exists():
+        found.append(f"the run's repository has a graft file ({grafts}): git there shows commits with parents they do not have")
+    head = git(repo, "symbolic-ref", "-q", "HEAD").stdout.strip()
+    if head != "refs/heads/main":
+        found.append(f"the run's repository HEAD is {head or 'no branch'}, not refs/heads/main: a clone of it checks out "
+                     f"another commit than main")
+    return found
 
 
 def _content_sha(p: pathlib.Path) -> str:
@@ -753,7 +782,7 @@ def execute(project: Project, settings: Settings, source: pathlib.Path, out: pat
                 r = sr.run_story(run, project.plan, story, inputs, adapters, policy)
                 results[story] = [a.outcome for a in r.attempts]
                 if results[story][-1:] == ["COMMIT"]:
-                    delivered[story] = all(git(repo, "cat-file", "-e", f"main:{p}").returncode == 0 for p in tests)
+                    delivered[story] = all(git(repo, "cat-file", "-e", f"refs/heads/main:{p}").returncode == 0 for p in tests)
             except Exception as e:  # noqa: BLE001 — a typed refusal of one story is recorded; the run goes on
                 errors.append({"story": story, "error": f"{type(e).__name__}: {e}"[:2000]})
                 results[story] = [f"REFUSED: {type(e).__name__}"]
@@ -773,7 +802,7 @@ def execute(project: Project, settings: Settings, source: pathlib.Path, out: pat
             sessions = (developer.sessions if developer else []) + (reviewer.sessions if reviewer else [])
             stop = budget_stops(not_run, sessions, budget)
             verdict, blocked, committed = delivery(project, events, results, stop, errors)
-            final = git(out / "repo", "rev-parse", "main").stdout.strip() if (out / "repo").exists() else None
+            final = tip(out / "repo", "main") if (out / "repo").exists() else None   # X3: the branch, by its full name
             if events:    # X3: PASS only while main is the main the journal leaves (an unread main is not); nothing re-pointed
                 try:
                     moved = main_problems(out / "repo", events, project.plan.baseline, final)

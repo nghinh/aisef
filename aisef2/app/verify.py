@@ -19,7 +19,10 @@ the event, and nothing is re-derived from it (as for a journal that does not rec
 
 X3 (Delivery Gate 1): the final `main` is re-derived from the journal too (`run.main_problems`): a record whose
 `final_main` is not the main the journal leaves — a commit the developer's code or a process it left put on main, one
-with a proved commit's tree included — is REFUTED, whatever its verdict. What VERIFIED attests is `SCOPE`."""
+with a proved commit's tree included — is REFUTED, whatever its verdict; with the run's repo/ there, so is a repository
+whose branch main is not that commit (read by its full name, its objects without replacement) or that would show a reader
+of main other content (a replace ref, a graft, a HEAD that is not main). Without repo/ only the journal is checked, and
+the verification says so. What VERIFIED attests is `SCOPE`."""
 
 from __future__ import annotations
 
@@ -36,7 +39,7 @@ from aisef2.arch.enums import Enforcement, IdentityGrade
 from aisef2.journal import format3
 from aisef2.journal.fold import Folder, ProjectionError
 from aisef2.journal.projections import PROJECTIONS
-from aisef2.orchestrate.workspace import git
+from aisef2.orchestrate.workspace import tip
 from aisef2.product.contract import plain
 from aisef2.runtime.capability import CapabilityIdentity
 from aisef2.runtime.runspec import resolve
@@ -104,12 +107,15 @@ _HEX64 = re.compile(r"[0-9a-f]{64}")
 
 #: X3 (Delivery Gate 1): what VERIFIED attests, and what it does not
 SCOPE = ("VERIFIED attests the run directory as its journal decided it: the journal reconstructs and is the one "
-         "RUN.json names; the record's verdict, outcomes, ProductProof account, spend, settings and usage re-derive from "
-         "it; and, where the run's repo/ is there, the record's final_main is the main the journal leaves - its last "
-         "committed revision, reached from the plan baseline only through the kernel's merges of candidates the journal "
-         "proved, and past it at most the kernel's own merge of a story refused after that merge, before its commit - "
-         "and is that repository's main now. It is evidence about the journaled revisions only: no probe runs "
-         "here, and it says nothing of a later HEAD, another repository or a commit the journal does not name. "
+         "RUN.json names; the record's verdict, ProductProof account, spend, settings and usage re-derive from it (story "
+         "outcomes, a budget stop and story errors are also read from RUN.json, where they can only lower the verdict: "
+         "V21-30); and the record's final_main is the main the journal leaves - its last committed revision, or past it "
+         "at most the kernel's own merge of a story refused after that merge, before its commit. Where the run's repo/ "
+         "is there, that main is also reached from the plan baseline only through the kernel's merges of candidates the "
+         "journal proved, and is that repository's refs/heads/main now - read by that full name, its objects without "
+         "replacement, in a repository holding no replace ref or graft and whose HEAD is that branch; without repo/ "
+         "only the journal is checked (a note says so). It is evidence about the journaled revisions only: no probe "
+         "runs here, and it says nothing of a later HEAD, another repository or a commit the journal does not name. "
          "Consistency, not authenticity: a consistent rewrite of the record, the journal and the manifest is refuted "
          "only against the anchor the run printed (--expect-anchor).")
 
@@ -254,8 +260,12 @@ def verify(project: Project, out: pathlib.Path, expect_anchor: str | None = None
         verdict, _, committed = R.delivery(project, events, outcomes, stop or rec.get("budget_stop"), errors)
         if rec.get("failure") and verdict == "PASS":
             verdict = "FAIL"
-        if events and (out / "repo").exists():   # X3: the record's main (or none named), from the journal
-            moved = R.main_problems(out / "repo", events, project.plan.baseline, rec.get("final_main"))
+        if events:   # X3: the record's main (or none named), from the journal — and the repository, where it is kept
+            repo = out / "repo" if (out / "repo").exists() else None
+            if repo is None:
+                notes.append("no repo/: final_main is checked against the journal alone (its last committed revision, or "
+                             "the journaled merge of a story never ended) - not how main got there, nor any repository")
+            moved = R.main_problems(repo, events, project.plan.baseline, rec.get("final_main"))
             problems += moved
             verdict = "FAIL" if moved and verdict == "PASS" else verdict
         if rec.get("delivery_verdict") != verdict:
@@ -271,7 +281,7 @@ def verify(project: Project, out: pathlib.Path, expect_anchor: str | None = None
                     or rec.get("no_progress") != usage.no_progress(events):
                 problems.append("the record's usage is not what the evidence re-derives")
         if rec.get("final_main") and (out / "repo").exists():
-            if git(out / "repo", "rev-parse", "main").stdout.strip() != rec["final_main"]:
+            if tip(out / "repo", "main") != rec["final_main"]:     # X3: the branch, by its full name
                 problems.append("the run's repository main is not the record's final main")
     except Exception as e:  # noqa: BLE001 — whatever the reader refuses is the finding
         problems.append(f"the record cannot be re-derived from the evidence: {type(e).__name__}: {e}"[:500])

@@ -150,10 +150,12 @@ with a fake client and provider). On Windows the package installs and the kernel
   story outcomes, a budget stop and story errors are read from `RUN.json`, and a consistent rewrite of both still
   verifies (V21-30).
 - **VERIFIED is evidence about the journaled revisions only (X3).** It re-derives the final `main` from the journal —
-  the last committed revision, reached from the baseline only through the kernel's own merges of candidates the
-  journal proved (past it, on a run that did not deliver, at most the kernel's merge of a story refused before its
-  commit) — and checks the run's `repo/` holds it. It runs no probe: it says nothing of a later HEAD, another
-  repository or a commit the journal does not name (`aisef run --verify` prints this as `scope`).
+  the last committed revision (past it, on a run that did not deliver, at most the kernel's merge of a story refused
+  before its commit). Where the run's `repo/` is kept it also checks that this main is reached from the baseline only
+  through the kernel's own merges of candidates the journal proved, and that `repo/` holds it as `refs/heads/main` —
+  read by that full name, objects without replacement, in a repository with no replace ref or graft whose `HEAD` is
+  `main`; without `repo/` only the journal is checked, and a note says so. It runs no probe: it says nothing of a
+  later HEAD, another repository or a commit the journal does not name (`aisef run --verify` prints this as `scope`).
 
 The whole 2.1 backlog, each item with its reproducer status: [V2.1-BACKLOG.md](V2.1-BACKLOG.md).
 

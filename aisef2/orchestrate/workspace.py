@@ -29,8 +29,11 @@ _FORCED = (("maintenance.auto", "false"), ("gc.auto", "0"), ("core.fsmonitor", "
 _NO_BACKGROUND_GIT = {"GIT_CONFIG_COUNT": str(len(_FORCED)),
                       **{f"GIT_CONFIG_{part}_{i}": kv[j] for i, kv in enumerate(_FORCED) for j, part in enumerate(("KEY", "VALUE"))}}
 #: B4: neither the system's nor the operator's global configuration is read; and no variable of the caller's
-#: environment that would redirect git to another repository, reconfigure it, or name a program for it to run reaches it
-_ISOLATED_GIT = {"GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull, "GIT_TERMINAL_PROMPT": "0", **_NO_BACKGROUND_GIT}
+#: environment that would redirect git to another repository, reconfigure it, or name a program for it to run reaches it.
+#: X3: no replace ref (refs/replace/*) stands in for an object: what is merged, checked out and probed at a SHA is that
+#: SHA's own content, whatever code the run executed wrote into the repository
+_ISOLATED_GIT = {"GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull, "GIT_TERMINAL_PROMPT": "0",
+                 "GIT_NO_REPLACE_OBJECTS": "1", **_NO_BACKGROUND_GIT}
 _GIT_ENV_DROPPED = re.compile(r"GIT_(CONFIG.*|DIR|WORK_TREE|COMMON_DIR|INDEX_FILE|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES"
                               r"|NAMESPACE|CEILING_DIRECTORIES|EXTERNAL_DIFF|DIFF_OPTS|SSH|SSH_COMMAND|EDITOR|SEQUENCE_EDITOR|PAGER"
                               r"|ASKPASS|EXEC_PATH|TEMPLATE_DIR|PROXY_COMMAND|REPLACE_REF_BASE|NO_REPLACE_OBJECTS|ATTR_SOURCE)")
@@ -77,6 +80,15 @@ def _sha(repo: str | os.PathLike, rev: str) -> str:
     if (p.returncode, FULL_SHA.fullmatch(sha) is not None) != (0, True):
         raise InvariantError(f"{rev!r} is not a commit of {repo}")
     return sha
+
+
+def tip(repo: str | os.PathLike, branch: str) -> str:
+    """X3: the commit `refs/heads/<branch>` of `repo` holds, read by that full name — never by git's lookup of the short
+    name, which takes `$GIT_DIR/<branch>`, `refs/<branch>` or `refs/tags/<branch>` before the branch a checkout or a clone
+    delivers; "" when the branch names no commit."""
+    p = git(repo, "show-ref", "--verify", "--hash", f"refs/heads/{branch}")
+    sha = p.stdout.strip()
+    return sha if p.returncode == 0 and FULL_SHA.fullmatch(sha) else ""
 
 
 class Scratch:
@@ -169,7 +181,10 @@ class GitMerger:
         self.repo, self.branch, self.root = str(repo), branch, pathlib.Path(root)
 
     def base(self) -> str:
-        return _sha(self.repo, self.branch)
+        at = tip(self.repo, self.branch)    # X3: the branch itself, never a name that shadows it
+        if not at:
+            raise InvariantError(f"refs/heads/{self.branch} names no commit of {self.repo}")
+        return _sha(self.repo, at)
 
     def merge(self, candidate: str) -> Merge:
         if not FULL_SHA.fullmatch(candidate):
@@ -205,7 +220,7 @@ class GitMerger:
         if not FULL_SHA.fullmatch(merged):
             raise InvariantError(f"a revert takes the merge's full SHA, not {merged!r}")
         merged = _sha(self.repo, merged)
-        if _sha(self.repo, self.branch) != merged:
+        if tip(self.repo, self.branch) != merged:
             raise Residual(f"branch {self.branch} is not at the merge {merged[:12]}: nothing reverted")
         before = _sha(self.repo, f"{merged}^1")
         p = git(self.repo, "update-ref", f"refs/heads/{self.branch}", before, merged)

@@ -14,6 +14,13 @@ PASS, and `aisef run --verify` said VERIFIED (it only compared the repository's 
   RUN.json and EVIDENCE.json included. V-2 (the repository's main is the record's) stays.
 * V-4: the verification says what VERIFIED attests (`scope`).
 
+Review round (2026-12-04): every read of the delivered main is of `refs/heads/main` by that full name — a tag, a
+`refs/main` or a `$GIT_DIR/main` named `main` shadows the branch for git's short-name lookup, never for a checkout or a
+clone; the kernel's git reads objects without replacement (`GIT_NO_REPLACE_OBJECTS`), so what is merged and checked out
+at a SHA is that SHA's content; a run repository holding a replace ref or a graft, or whose HEAD is not main, is no PASS
+and is REFUTED (a reader's git there would show other content); and without repo/ `--verify` still checks the record's
+final_main against the journal (and says that is all it checked).
+
 The run tests use the offline one-story calc project of test_app_run (POSIX: its fake client is a shebang script); the
 developer's `add` moves main when a probe calls it (never when the developer's tests do). `main_problems` is also
 tested on small repositories made here."""
@@ -40,7 +47,9 @@ from tests.v2.test_app_run import ADD, FAKE_CLIENT, TEST, ProductBase, git  # no
 
 GIT = shutil.which("git")
 #: the developer's app/calc.py: `add` is right, but when a probe calls it while main is the story's merge (the post-merge
-#: re-proof) it puts a commit on main — with `add` returning a - b, or (SAME_TREE) with the merge's own tree
+#: re-proof) it puts a commit on main — with `add` returning a - b, or (SAME_TREE) with the merge's own tree — and, with
+#: SHADOW, names the merge `main` where git's short-name lookup looks before the branch (a tag, refs/main, $GIT_DIR/main);
+#: with SHADOW "replace" it leaves main alone and makes the merge's SHA show a commit where add returns a - b
 ADD_MOVES_MAIN = r'''
 import os
 import subprocess
@@ -58,8 +67,8 @@ def _g(*a, env=None, inp=None):
 
 def add(a, b):
     if "unittest" not in sys.modules:
-        tip = _g("rev-parse", "main")
-        if len(_g("rev-list", "--parents", "-n", "1", tip).split()) == 3:
+        tip = _g("rev-parse", "refs/heads/main")
+        if len(_g("rev-list", "--parents", "-n", "1", tip).split()) == 3 and not _g("for-each-ref", "refs/replace/"):
             env = {**os.environ, "GIT_INDEX_FILE": INDEX, "GIT_AUTHOR_NAME": "x", "GIT_AUTHOR_EMAIL": "x@x",
                    "GIT_COMMITTER_NAME": "x", "GIT_COMMITTER_EMAIL": "x@x"}
             tree = tip + "^{tree}"
@@ -68,6 +77,17 @@ def add(a, b):
                 blob = _g("hash-object", "-w", "--stdin", inp="def add(a, b):\n    return a - b\n")
                 _g("update-index", "--cacheinfo", "100644," + blob + ",app/calc.py", env=env)
                 tree = _g("write-tree", env=env)
+            if SHADOW == "replace":
+                ps = [x for p in _g("rev-list", "--parents", "-n", "1", tip).split()[1:] for x in ("-p", p)]
+                _g("update-ref", "refs/replace/" + tip, _g("commit-tree", tree, *ps, "-m", "replacement", env=env))
+                return a + b
+            if SHADOW == "tag":
+                _g("update-ref", "refs/tags/main", tip)
+            elif SHADOW == "refs":
+                _g("update-ref", "refs/main", tip)
+            elif SHADOW == "gitdir":
+                with open(os.path.join(REPO, ".git", "main"), "w") as f:
+                    f.write(tip + "\n")
             _g("update-ref", "refs/heads/main", _g("commit-tree", tree, "-p", tip, "-m", "never verified", env=env), tip)
     return a + b
 '''
@@ -99,9 +119,9 @@ def put_on_main(repo: pathlib.Path, calc: str) -> str:
         "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
 
     def g(*a: str, inp: str | None = None) -> str:
-        return subprocess.run([GIT, "-C", str(repo), *a], input=inp, text=True, capture_output=True, env=env,
-                              check=True).stdout.strip()
-    tip = g("rev-parse", "main")
+        return subprocess.run([GIT, "-C", str(repo), *a], input=inp, text=True, encoding="utf-8", capture_output=True,
+                              env=env, check=True).stdout.strip()
+    tip = g("rev-parse", "refs/heads/main")
     g("read-tree", tip)
     g("update-index", "--cacheinfo", f"100644,{g('hash-object', '-w', '--stdin', inp=calc)},app/calc.py")
     new = g("commit-tree", g("write-tree"), "-p", tip, "-m", "not journaled")
@@ -121,7 +141,7 @@ class DeliveredMain(ProductBase):
         return [e.data["revision"] for e in self.journal().events if e.type == "story/commit"]
 
     def assert_not_delivered(self, rec: dict) -> None:
-        main = git(self.tmp / "out" / "repo", "rev-parse", "main")
+        main = git(self.tmp / "out" / "repo", "rev-parse", "refs/heads/main")
         self.assertNotEqual(rec["delivery_verdict"], "PASS", rec["story_outcomes"])
         self.assertEqual(rec["final_main"], main)                      # recorded as it is: nothing re-pointed or hidden
         self.assertTrue(any(main in b for b in rec["delivery_blocked_by"]), rec["delivery_blocked_by"])
@@ -129,16 +149,19 @@ class DeliveredMain(ProductBase):
         self.assertEqual(v["verdict"], "REFUTED", v)
         self.assertTrue(any(main in p for p in v["problems"]), v["problems"])
 
-    def moved_in_the_re_proof(self, same_tree: bool) -> None:
+    def attack(self, same_tree: bool = False, shadow: str | None = None) -> None:
         consts = (f"GIT = {GIT!r}\nREPO = {str(self.tmp / 'out' / 'repo')!r}\n"
-                  f"INDEX = {str(self.tmp / 'x3-index')!r}\nSAME_TREE = {same_tree!r}\n")
+                  f"INDEX = {str(self.tmp / 'x3-index')!r}\nSAME_TREE = {same_tree!r}\nSHADOW = {shadow!r}\n")
         self.client_with(consts + ADD_MOVES_MAIN)
+
+    def moved_in_the_re_proof(self, same_tree: bool, shadow: str | None = None) -> None:
+        self.attack(same_tree, shadow)
         rec = self.execute()
         self.assertEqual(rec["story_outcomes"], {"S1": ["REFUSED: Residual"]})
         self.assertRegex(rec["story_errors"][0]["error"], r"^Residual: branch main moved during the post-merge proof of "
                                                           r"S1: it is [0-9a-f]{40}, not the merge [0-9a-f]{40}: not committed")
         self.assertEqual(self.commits(), [])
-        self.assertEqual(git(self.tmp / "out" / "repo", "log", "-1", "--format=%s", "main"), "never verified")
+        self.assertEqual(git(self.tmp / "out" / "repo", "log", "-1", "--format=%s", "refs/heads/main"), "never verified")
         self.assert_not_delivered(rec)
 
     def test_R2_a_probe_that_moves_main_during_the_post_merge_proof_commits_nothing(self):
@@ -148,6 +171,69 @@ class DeliveredMain(ProductBase):
     def test_R2_a_new_commit_with_the_merge_s_own_tree_is_not_the_merge(self):
         """X3 (d): the record would name a commit no journaled operation made (commit identity, not tree identity)."""
         self.moved_in_the_re_proof(same_tree=True)
+
+    def test_R2_a_name_that_shadows_the_branch_main_is_not_main(self):
+        """Review (bypass) blocker 1: the probe moves refs/heads/main and names the proved merge `main` where git's
+        short-name lookup looks first — PASS, COMMIT, VERIFIED (with the anchor) at ce84a2f0, while a checkout or a
+        clone of repo/ delivers add = a - b."""
+        for shadow in ("tag", "refs", "gitdir"):
+            with self.subTest(shadow=shadow):
+                self.moved_in_the_re_proof(same_tree=False, shadow=shadow)
+                shutil.rmtree(self.tmp / "out")
+
+    def test_V2_a_main_moved_after_the_run_behind_a_tag_named_main_is_refuted(self):
+        """Review (bypass) post-exit-tag: after the run, main moves and a tag `main` names the record's final_main."""
+        rec = self.execute()
+        out = self.tmp / "out"
+        put_on_main(out / "repo", "def add(a, b):\n    return a - b\n")
+        git(out / "repo", "update-ref", "refs/tags/main", rec["final_main"])
+        for given in (None, R.anchor_in(out)):
+            v = verify(self.project, out, given)
+            self.assertEqual(v["verdict"], "REFUTED", v)
+            self.assertIn("the run's repository main is not the record's final main", v["problems"])
+
+    def test_R3_a_replace_ref_on_the_delivered_merge_is_no_PASS(self):
+        """Review (bypass) major 3: a probe makes the proved merge's SHA show a commit where add returns a - b — a
+        checkout, an archive or a `git show` of main in repo/ then presents untested code. PASS, VERIFIED before."""
+        self.attack(shadow="replace")
+        rec = self.execute()
+        repo = self.tmp / "out" / "repo"
+        self.assertEqual((rec["story_outcomes"], rec["final_main"]), ({"S1": ["COMMIT"]}, self.commits()[0]))
+        self.assertIn("a - b", git(repo, "show", "refs/heads/main:app/calc.py"))       # what a reader of repo/ sees
+        self.assertEqual(rec["delivery_verdict"], "FAIL")
+        why = [b for b in rec["delivery_blocked_by"] if "replace refs" in b]
+        self.assertEqual(why, [f"the run's repository holds replace refs, so git there shows other content for the "
+                               f"commits they name: refs/replace/{rec['final_main']}"])
+        v = verify(self.project, self.tmp / "out", R.anchor_in(self.tmp / "out"))
+        self.assertEqual(v["verdict"], "REFUTED", v)
+        self.assertIn(why[0], v["problems"])
+
+    def test_V1_without_repo_the_final_main_is_still_the_journal_s(self):
+        """Review (compat) major D1 / (bypass) minor 5: repo/ removed, RUN.json's final_main and EVIDENCE.json rewritten
+        — VERIFIED (exit 0) before; the journal alone says where main is. An honest record without repo/ verifies and
+        says what was not checked."""
+        rec = self.execute()
+        out = self.tmp / "out"
+        shutil.rmtree(out / "repo")
+        v = verify(self.project, out)
+        self.assertEqual((v["verdict"], v["problems"]), ("VERIFIED", []), v)
+        self.assertTrue(any(n.startswith("no repo/: final_main is checked against the journal alone") for n in v["notes"]))
+        fake = "0123456789abcdef0123456789abcdef01234567"
+        (out / "RUN.json").write_text(json.dumps({**rec, "final_main": fake}, default=str), encoding="utf-8")
+        (out / R.MANIFEST).write_text(json.dumps(R.evidence_manifest(out)), encoding="utf-8")
+        v = verify(self.project, out)
+        self.assertEqual(v["verdict"], "REFUTED", v)
+        self.assertIn(f"{UNACCOUNTED}: main is {fake}, the journal leaves {self.commits()[0]}", v["problems"])
+
+    def test_bundle_continue_reconciles_the_branch_not_a_name_that_shadows_it(self):
+        """lineage.reconcile (`aisef bundle continue`) read `main` by its short name too."""
+        from aisef2.app import lineage
+        rec = self.execute()
+        repo = self.tmp / "out" / "repo"
+        moved = put_on_main(repo, "def add(a, b):\n    return a - b\n")
+        git(repo, "update-ref", "refs/tags/main", rec["final_main"])
+        got = lineage.reconcile(self.tmp / "out", self.journal().events, rec["final_main"], False)
+        self.assertEqual([i["commit"] for i in got["unidentified"]], [moved])
 
     def test_R3_main_moved_after_the_last_commit_is_no_PASS_and_is_recorded_as_it_is(self):
         """A process the run left moves main after the story committed, before the record (X2 inside a grace)."""
@@ -209,7 +295,8 @@ class DeliveredMain(ProductBase):
         v = verify(self.project, self.tmp / "out", R.anchor_in(self.tmp / "out"))
         self.assertEqual((v["verdict"], v["problems"], v["delivery_verdict"]), ("VERIFIED", [], "PASS"))
         for said in ("final_main is the main the journal leaves", "evidence about the journaled revisions only",
-                     "no probe runs", "nothing of a later HEAD"):
+                     "no probe runs", "nothing of a later HEAD", "V21-30", "refs/heads/main now - read by that full name",
+                     "objects without replacement", "without repo/ only the journal is checked"):
             self.assertIn(said, v["scope"])
 
 
@@ -230,9 +317,9 @@ class MainProblems(unittest.TestCase):
 
     def commit(self, files: dict, *parents: str, msg: str = "c") -> str:
         blobs = {k: subprocess.run([GIT, "-C", str(self.repo), "hash-object", "-w", "--stdin"], input=v, text=True,
-                                   capture_output=True, check=True).stdout.strip() for k, v in files.items()}
-        tree = subprocess.run([GIT, "-C", str(self.repo), "mktree"], text=True, capture_output=True, check=True,
-                              input="".join(f"100644 blob {b}\t{k}\n" for k, b in sorted(blobs.items()))).stdout.strip()
+                                   encoding="utf-8", capture_output=True, check=True).stdout.strip() for k, v in files.items()}
+        tree = subprocess.run([GIT, "-C", str(self.repo), "mktree"], text=True, encoding="utf-8", capture_output=True,
+                              check=True, input="".join(f"100644 blob {b}\t{k}\n" for k, b in sorted(blobs.items()))).stdout.strip()
         return git(self.repo, "commit-tree", tree, *[x for p in parents for x in ("-p", p)], "-m", msg)
 
     @staticmethod
@@ -303,6 +390,69 @@ class MainProblems(unittest.TestCase):
         twice[-2:] = [{"seq": 0, "type": "gate/check", "data": {"check": "S1:merge", "passed": True,
                                                               "detail": f"merged at {unproved}"}}]
         self.assertEqual(len(self.problems(twice, unproved)), 1)
+
+    def test_a_repository_that_would_show_a_reader_other_content_is_named(self):
+        """Review (bypass) blocker 2 / major 3 / minor 4: a replace ref or a graft makes git in the run's repository show
+        another commit for main; a HEAD that is not main makes a clone check out another branch."""
+        two = self.story("S1", self.B, self.C1, self.M1) + self.story("S2", self.M1, self.C2, self.M2)
+        self.assertEqual(self.problems(two, self.M2), [])
+        evil = self.commit({"a": "evil"}, self.M1, self.C2)           # same parents: only its content differs
+        git(self.repo, "update-ref", f"refs/replace/{self.M2}", evil)
+        self.assertEqual(self.problems(two, self.M2), [f"the run's repository holds replace refs, so git there shows other "
+                                                       f"content for the commits they name: refs/replace/{self.M2}"])
+        git(self.repo, "update-ref", "-d", f"refs/replace/{self.M2}")
+        grafts = self.repo / ".git" / "info" / "grafts"
+        grafts.parent.mkdir(exist_ok=True)
+        grafts.write_text(f"{self.M2} {self.M1} {self.C2}\n", encoding="utf-8")
+        self.assertEqual(self.problems(two, self.M2), ["the run's repository has a graft file (.git/info/grafts): git there "
+                                                       "shows commits with parents they do not have"])
+        grafts.unlink()
+        git(self.repo, "symbolic-ref", "HEAD", "refs/heads/delivered")
+        self.assertEqual(self.problems(two, self.M2), ["the run's repository HEAD is refs/heads/delivered, not "
+                                                       "refs/heads/main: a clone of it checks out another commit than main"])
+
+    def test_without_a_repository_only_the_journal_decides(self):
+        two = self.story("S1", self.B, self.C1, self.M1) + self.story("S2", self.M1, self.C2, self.M2)
+        self.assertEqual(R.main_problems(None, two, self.B, self.M2), [])
+        self.assertEqual(R.main_problems(None, [], self.B, self.B), [])
+        refused = self.story("S1", self.B, self.C1, self.M1, commit=False, end=False)
+        self.assertEqual(R.main_problems(None, refused, self.B, self.M1), [])
+        for final in (self.M1, self.C2, None, "0" * 40):
+            with self.subTest(final=final):
+                self.assertEqual(R.main_problems(None, two, self.B, final),
+                                 [f"{UNACCOUNTED}: main is {final}, the journal leaves {self.M2}"])
+
+    def test_the_kernel_reads_the_branch_and_a_sha_s_own_content(self):
+        """Review (bypass) blockers 1 and 2, at the merger and the workspace: `main` shadowed by a tag, refs/main or
+        $GIT_DIR/main is not the branch; a replace ref changes neither what is merged nor what is checked out."""
+        from aisef2.orchestrate.workspace import GitMerger, GitWorkspace
+        root = self.repo.parent
+        (root / "merge").mkdir()
+        (root / "ws").mkdir()
+        merger = GitMerger(self.repo, "main", root / "merge")
+        git(self.repo, "update-ref", "refs/heads/main", self.M1)
+        for shadow in ("refs/tags/main", "refs/main", "main"):
+            with self.subTest(shadow=shadow):
+                if shadow == "main":
+                    (self.repo / ".git" / "main").write_text(self.B + "\n", encoding="utf-8")
+                else:
+                    git(self.repo, "update-ref", shadow, self.B)
+                self.assertEqual(merger.base(), self.M1)
+                if shadow == "main":
+                    (self.repo / ".git" / "main").unlink()
+                else:
+                    git(self.repo, "update-ref", "-d", shadow)
+        git(self.repo, "update-ref", "refs/heads/main", self.B)
+        bad = self.commit({"a": "bad"}, self.B)
+        git(self.repo, "update-ref", f"refs/replace/{self.C1}", bad)  # the candidate's SHA would show `bad`
+        merged = merger.merge(self.C1).revision
+        self.assertEqual(git(self.repo, "--no-replace-objects", "ls-tree", "--name-only", merged).split(), ["a", "s1"])
+        ws = GitWorkspace(self.repo, root / "ws")
+        co = ws.checkout("probe", self.B)
+        self.addCleanup(co.release)
+        git(self.repo, "update-ref", f"refs/replace/{merged}", self.commit({"a": "shown"}, self.B, self.C1))
+        ws.move(co, merged)
+        self.assertEqual(((co.path / "a").read_text(encoding="utf-8"), (co.path / "s1").exists()), ("base", True))
 
 
 if __name__ == "__main__":
