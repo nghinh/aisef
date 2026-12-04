@@ -47,7 +47,8 @@ def _is_gone(pid: int, proc) -> bool:
         # same start time (or none to compare on) -> still the escapee; a different one -> the pid was reused -> gone
         return not (proc.created is None or present.created is None or present.created == proc.created)
     # D-036: under the armed controller (a child subreaper) an escapee that ended is ITS zombie until it exits, and
-    # `kill(pid, 0)` answers for a zombie. Ended means every task: a zombie LEADER with a live thread still writes.
+    # `kill(pid, 0)` answers for a zombie. Ended means the whole thread group (one read of its stat: the leader Z or X
+    # and one thread or none): a zombie LEADER with a live thread still writes.
     if containment.LINUX and containment.ended(pid):
         return True
     return not pid_alive(pid)   # read-only existence probe; provably absent -> gone, anything else -> conservatively not gone
@@ -67,16 +68,19 @@ def _release_session(r: ProcessRange, watch: orphan_scan.Watch | None = None) ->
     re-check of the grace, what the session's token or directory still ties to it (`orphan_scan.find`: an escapee
     orphaned to launchd, which release() cannot see) joins what release() named — re-checked the same way, named with
     the rule that found it, never signalled. The host is read after the re-check, so what a named escapee started
-    before it went (a successor it handed off to) is seen, and the session is not kept on the strength of the escapee
-    alone being gone. A host that cannot be read there refuses the session (fail closed). None (Linux, Windows): exactly
+    before it went (a successor it handed off to) is seen when that successor is alive at a reading, and the session is
+    not kept on the strength of the escapee alone being gone. A hand-off chain whose processes each live a few ms is
+    alive at no reading and is not seen (X1b, measured PASS / COMMIT: an open P1 release blocker, Owner ruling
+    2026-12-04 B-3). A host that cannot be read there refuses the session (fail closed). None (Linux, Windows): exactly
     as before — a named escapee that starts a successor and exits within the grace is not followed there (a DECLARED
     LIMIT on Linux of this function alone, tests/v2/p4/test_orphan_scan.py).
 
     S1 (D-036, aisef2/runtime/containment): once all of that is proved gone, the armed controller reads the host for
     anything else of the run still alive — every descendant on Linux, every process carrying the run's mark on macOS,
-    whatever its directory, environment or command line, and a successor handed off to — and re-checks it the same way
-    for the same grace: gone, it is named with the rest; alive, RangeEscaped. Not armed (an in-process call): nothing
-    more is read, exactly as before."""
+    whatever its directory, environment or command line, and a successor handed off to while it is alive at a reading
+    (not a hand-off chain alive at no reading: X1b, the open P1 above) — and re-checks it the same way for the same
+    grace: gone, it is named with the rest; alive, RangeEscaped. Not armed (an in-process call): nothing more is read,
+    exactly as before."""
     escaped = None
     try:
         r.release()

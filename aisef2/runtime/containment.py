@@ -37,10 +37,16 @@ Costs, macOS: code inside the run cannot apply a sandbox of its own (EPERM) nor 
 `/bin/ps`; a controller that already runs inside a sandbox refuses to start; `sandbox_check` is a private SPI and
 `sandbox_init` deprecated — a change there fails closed (the self-check), never open. Linux: an adopted orphan that
 ends stays a zombie of the controller until the controller exits; a process is counted gone only when it has `ended`
-(every task reads Z or X). A zombie LEADER is not an ended process: a process whose main thread ended by the raw exit
-syscall reads Z in /proc/<pid>/stat while another of its threads goes on writing (measured, lane B review 2026-12-04),
-and process_range's table skips it (that table is an EXECUTION_DIGEST source and stays as it is), so this module reads
-/proc itself (`_linux_table`) and keeps such a leader, and the parent edges through it.
+(one read of its stat: the leader Z or X and one thread or none). A zombie LEADER is not an ended process: a process
+whose main thread ended by the raw exit syscall reads Z in /proc/<pid>/stat while another of its threads goes on writing
+(measured, lane B review 2026-12-04), and process_range's table skips it (that table is an EXECUTION_DIGEST source and
+stays as it is), so this module reads /proc itself (`_linux_table`) and keeps such a leader, and the parent edges
+through it.
+
+What a reading cannot see (Linux and macOS): a reading takes the host one pid at a time, so a hand-off chain whose processes
+each live a few ms (each forks its successor and exits) is alive at no reading, and the run passes beside it (X1b,
+measured PASS / COMMIT). That is an open P1 release blocker (Owner ruling 2026-12-04 B-3), not a declared limit
+(tests/v2/test_v22_orphan_escape_entrypoint.py, BLOCKER shapes).
 """
 
 from __future__ import annotations
@@ -159,40 +165,48 @@ def _live(pids: list[int]) -> dict[int, str]:
     return {pid: BY_MARK for pid in pids if pid in rows and not rows[pid].startswith("Z")}
 
 
-def _stat_state(path: str) -> bytes:
-    """The state letter of a Linux /proc `stat` file (the field after the command name, which may hold ')')."""
+def _stat(path: str) -> list[bytes]:
+    """The fields of a Linux /proc `stat` file after the command name (which may hold ')'): [0] the state, [1] the
+    parent, [2] the group, [17] num_threads, [19] the start time."""
     stat = pathlib.Path(path).read_bytes()
-    return stat[stat.rindex(b")") + 2:][:1]
+    return stat[stat.rindex(b")") + 2:].split()
+
+
+def _has_ended(f: list[bytes]) -> bool:
+    """ONE reading of a pid's stat: its leader reads Z or X and its thread group counts one thread or none. A task that
+    has not been released yet still counts, so a zombie leader with a live task reads 2 or more in the same read that
+    reads it Z. A walk of /proc/<pid>/task (r2) read the tasks one at a time and missed a relay of threads — a task
+    started after the listing, its predecessor read X or Z while it exited — in about 0.4 % of readings (lane B r2
+    review, 2026-12-04)."""
+    return f[0] in (b"Z", b"X") and int(f[17]) <= 1
 
 
 def ended(pid: int) -> bool:
-    """Linux: every task of `pid` reads Z or X — the process has ended: it holds nothing and cannot write. A leader that
-    reads Z while another of its tasks lives (its main thread ended by the raw exit syscall) has NOT ended: it still
-    writes. Read from /proc, never a signal. A task list or a task state that cannot be read, or no task at all, is not
-    an end (fail closed: a wrong "ended" would let a live process pass as gone)."""
+    """Linux: the process has ended (`_has_ended`): it holds nothing and cannot write. A leader that reads Z while
+    another of its tasks lives (its main thread ended by the raw exit syscall) has NOT ended: it still writes. Read from
+    /proc, never a signal. A stat that cannot be read is not an end (fail closed: a wrong "ended" would let a live
+    process pass as gone)."""
     try:
-        states = [_stat_state(f"/proc/{pid}/task/{tid}/stat") for tid in os.listdir(f"/proc/{pid}/task")]
-    except (OSError, ValueError):
+        return _has_ended(_stat(f"/proc/{pid}/stat"))
+    except (OSError, ValueError, IndexError):
         return False
-    return bool(states) and all(s in (b"Z", b"X") for s in states)
 
 
 def _linux_table() -> dict[int, Proc]:
     """/proc, read as process_range's table reads it, but a pid whose leader reads Z or X is skipped only when it has
-    `ended`: a zombie leader with a live task stays, and so do its children's parent edges through it (process_range's
-    table skips every Z, which hid both from the controller's subtree)."""
+    ended (`_has_ended`, on the line read here): a zombie leader with a live task stays, and so do its children's parent
+    edges through it (process_range's table skips every Z, which hid both from the controller's subtree)."""
     out = {}
     for entry in os.scandir("/proc"):
         if not entry.name.isdigit():
             continue
         try:
-            stat = pathlib.Path(entry.path, "stat").read_bytes().decode("utf-8", "replace")
+            f = _stat(f"{entry.path}/stat")
         except OSError:
             continue   # it went while the table was read
-        f = stat[stat.rindex(")") + 2:].split()
-        pid = int(entry.name)
-        if f[0] in ("Z", "X") and ended(pid):
+        if _has_ended(f):
             continue
+        pid = int(entry.name)
         out[pid] = Proc(pid, int(f[1]), int(f[2]), float(f[19]))
     return out
 
@@ -233,8 +247,10 @@ def strays() -> dict[int, str]:
 
 def settle(name: str, grace_s: float = GRACE_S, poll_s: float = POLL_S, find=None) -> list[int]:
     """Read the host until nothing of the run but the controller is alive — the pids seen and gone are returned, to be
-    named, and the outcome is kept — or until `grace_s` has passed: RangeEscaped (the story is refused). Each reading
-    follows what a process seen before started meanwhile. A host that cannot be read refuses at once. Never signals.
+    named, and the outcome is kept — or until `grace_s` has passed: RangeEscaped (the story is refused). What a process
+    seen before started meanwhile is found only if it is alive at a later reading: the first reading that finds nothing
+    returns, so a hand-off chain that is alive at no reading passes (X1b, an open P1 release blocker; see the module).
+    A host that cannot be read refuses at once. Never signals.
     Call it only where no range of the run is open: a range's own members would be found."""
     find = strays if find is None else find
     seen: dict[int, str] = {}
