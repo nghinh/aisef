@@ -79,6 +79,12 @@ def owner_trust() -> list[str]:
     return scope_keys.trusted(OWNER)
 
 
+def owner_anchor() -> SS.Trust:
+    """The owner's trust anchor: the TEST-ONLY key; without the backend (no key can be derived), any well-formed key —
+    what is refused then is refused before any signature is checked."""
+    return scope_keys.trust(OWNER) if HAVE_BACKEND else SS.trust_of([f"{OWNER}={'ab' * 32}"])
+
+
 def authored(tmp: pathlib.Path, example: str) -> tuple[pathlib.Path, pathlib.Path]:
     """(the repository, the bundle with its contracts approved) through the public commands: init, seal, approve."""
     home = tmp / example
@@ -172,7 +178,7 @@ class Base(unittest.TestCase):
 
     def assertRefused(self, d, needle: str, cls=B.BundleError, *, trust=None) -> B.BundleError:
         with self.assertRaises(cls) as cm:
-            SS.read(self.write(d), trust or scope_keys.trust(OWNER))
+            SS.read(self.write(d), trust or owner_anchor())
         self.assertIn(needle, str(cm.exception))
         return cm.exception
 
