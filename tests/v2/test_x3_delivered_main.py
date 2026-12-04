@@ -178,8 +178,8 @@ class DeliveredMain(ProductBase):
         clone of repo/ delivers add = a - b."""
         for shadow in ("tag", "refs", "gitdir"):
             with self.subTest(shadow=shadow):
+                shutil.rmtree(self.tmp / "out", ignore_errors=True)     # each shadow its own run
                 self.moved_in_the_re_proof(same_tree=False, shadow=shadow)
-                shutil.rmtree(self.tmp / "out")
 
     def test_V2_a_main_moved_after_the_run_behind_a_tag_named_main_is_refuted(self):
         """Review (bypass) post-exit-tag: after the run, main moves and a tag `main` names the record's final_main."""
