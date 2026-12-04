@@ -189,6 +189,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("bundle", help="the V2 project bundle's tools (migrate, ...); arguments go to aisef2.app.bundle_cli")
     # ROADMAP-2.2 B3+G5: `aisef demo` → aisef2.app.demo.main, the trust loop offline (no network, no credentials)
     sub.add_parser("demo", help="run the trust loop offline on the packaged example (no network, no credentials)")
+    # B5 first slice: `aisef grade` → aisef2.app.grade.main — a candidate that already exists, no provider, no client
+    sub.add_parser("grade", help="grade a candidate diff that already exists against an approved bundle (no provider, "
+                                 "no client); arguments go to aisef2.app.grade")
 
     # V1 execution survives only behind this explicitly named legacy surface, never as the default.
     lg = sub.add_parser("legacy", help="V1 compatibility surface (legacy, never the default): `aisef legacy run ...`")
@@ -429,6 +432,18 @@ def main(argv: list[str] | None = None) -> int:
     if argv[i:i + 1] == ["demo"]:
         from aisef2.app.demo import main as v2_demo
         return v2_demo(argv[i + 1:])
+    if argv[i:i + 1] == ["grade"]:     # B5 (docs/v2.3/drafts/B5-GRADE-CONTRACT.md): its arguments reach V2 untouched, as `run`'s
+        from aisef2.app.grade import main as v2_grade
+        try:
+            return v2_grade(argv[:i] + argv[i + 1:])
+        except (KeyboardInterrupt, SystemExit):
+            raise
+        except BaseException:   # noqa: BLE001 — a kernel InvariantError is a BaseException nothing in aisef2 may hold
+            # (RFC §4). Nothing is held here either: the process ends, with its traceback — and with status 2, not the
+            # 1 an uncaught exception exits with, which is `grade`'s FAIL
+            import traceback
+            traceback.print_exc()
+            return 2
     parser = build_parser()
     _cho_moi_lenh_nhan_project(parser)
     args = parser.parse_args(argv)

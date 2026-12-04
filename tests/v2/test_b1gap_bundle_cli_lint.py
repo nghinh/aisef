@@ -65,7 +65,12 @@ class LintDiagnosticListsAreSorted(unittest.TestCase):
         # fixture preconditions: every criterion lacks a contract here, and plan order != sorted order
         self.assertGreater(len(ids), 1)
         self.assertNotEqual(ids, sorted(ids))
-        code, report, err = lint_of(LEDGERLOCK_2_0_0)
+        # lane A: `lint` takes this release's format only (a 2.2.0 bundle is refused with the migrate hint, exit 2), so
+        # the committed 2.0.0 bundle is linted as aisef-v2-project/2, its scope unapproved — read from it, never written
+        doc = json.loads(LEDGERLOCK_2_0_0.read_text(encoding="utf-8"))
+        current = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory())) / "ledgerlock-v2.json"
+        current.write_text(json.dumps({**doc, "format": "aisef-v2-project/2", "scope_approval": None}), encoding="utf-8")
+        code, report, err = lint_of(current)
         self.assertEqual(code, 1, err)
         # exact equality, left side NOT re-sorted: list() would leak plan order and fail here
         self.assertEqual(report["criteria_without_contract"], sorted(ids))

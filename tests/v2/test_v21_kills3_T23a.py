@@ -28,7 +28,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from aisef2.app import bundle, cli, confine, lineage, settings  # noqa: E402
+from aisef2.app import bundle, cli, confine, lineage, scope_signature, settings  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from aisef2.app.verify import verify as real_verify  # noqa: E402
 
@@ -41,6 +41,9 @@ LINEAGE_KEYWORDS = ("predecessor", "accept_unaccounted", "supersede_claim")
 TAG = "aisef run"
 ANCHOR = "ab12" * 16                    # an evidence anchor as a run prints it: 64 lowercase hex digits
 OTHER_ANCHOR = "cd34" * 16
+#: lane A: the signed scope approval of the stand-in project, and the anchor value the command line gives
+APPROVAL = types.SimpleNamespace(approver="human:t", key_fingerprint="f" * 64)
+TRUST = ("--trusted-approver", "human:t=" + "ab" * 32)
 KEYS = ("project", "delivery_verdict", "delivery_blocked_by", "story_outcomes", "final_main", "journal",
         "plan_quality_verdict")
 BY_VERDICT = (("PASS", 0), ("FAIL", 1), ("NOT_REACHED", 1))
@@ -61,11 +64,13 @@ class Cmd(unittest.TestCase):
         self.addCleanup(t.cleanup)
         self.tmp = pathlib.Path(t.name).resolve()
         self.out = self.tmp / "out"
-        self.project = types.SimpleNamespace(name="p", plan=types.SimpleNamespace(plan_hash="h" * 64))
+        self.project = types.SimpleNamespace(name="p", plan=types.SimpleNamespace(plan_hash="h" * 64),
+                                             scope_approval=APPROVAL, scope_trusted_by="the anchor")  # lane A: signed
         self.manifest = {"format": R.MANIFEST_FORMAT, "files": {"RUN.json": "f" * 64}}
         self.anchor = R.anchor_of(self.manifest)        # what the run prints and an operator keeps
         self.record = {k: f"{k}-value" for k in KEYS} | {"delivery_verdict": "PASS", "other": 1}
-        self.bundle_read = self.start(mock.patch.object(bundle, "read", return_value=self.project))
+        # lane A: the bundle is read and its signed scope authenticated in one call (the trust is TRUST below)
+        self.bundle_read = self.start(mock.patch.object(scope_signature, "read", return_value=self.project))
         self.settings_read = self.start(mock.patch.object(settings, "read",
                                                           return_value=types.SimpleNamespace(route="r/m")))
         self.execute = self.start(mock.patch.object(R, "execute", autospec=True, side_effect=self.finish))
@@ -86,13 +91,14 @@ class Cmd(unittest.TestCase):
         return self.record
 
     def run_argv(self, *extra: str) -> list[str]:
-        return ["--project", "bundle.json", "--settings", "settings.json", "--repo", "repo", "--out", str(self.out), *extra]
+        return ["--project", "bundle.json", "--settings", "settings.json", "--repo", "repo", "--out", str(self.out), *TRUST,
+                *extra]
 
     def check_argv(self, *extra: str) -> list[str]:
-        return ["--check", "--project", "bundle.json", "--settings", "settings.json", "--repo", "repo", *extra]
+        return ["--check", "--project", "bundle.json", "--settings", "settings.json", "--repo", "repo", *TRUST, *extra]
 
     def verify_argv(self, *extra: str) -> list[str]:
-        return ["--verify", "--project", "bundle.json", "--out", str(self.out), *extra]
+        return ["--verify", "--project", "bundle.json", "--out", str(self.out), *TRUST, *extra]
 
     def invoke(self, *argv: str) -> types.SimpleNamespace:
         """status: what cli.run returned; exit: the SystemExit code argparse raised (one of the two is None)."""
@@ -286,8 +292,9 @@ class VerifyAgainstTheAnchorEndToEnd(unittest.TestCase):
         (self.out / "run" / "journals" / "j.jsonl").write_bytes(b"")
         self.seal(extra={})
         self.printed = R.anchor_in(self.out)
-        project = types.SimpleNamespace(name="p", digest=self.DIGEST, plan=types.SimpleNamespace(obligations=[]), specs={})
-        patch = mock.patch.object(bundle, "read", return_value=project)
+        project = types.SimpleNamespace(name="p", digest=self.DIGEST, plan=types.SimpleNamespace(obligations=[]), specs={},
+                                        scope_approval=APPROVAL, scope_trusted_by="the anchor")     # lane A: signed
+        patch = mock.patch.object(scope_signature, "read", return_value=project)
         patch.start()
         self.addCleanup(patch.stop)
         env = mock.patch.dict(os.environ, {"NO_COLOR": "1", "PYTHON_COLORS": "0"})
@@ -304,7 +311,7 @@ class VerifyAgainstTheAnchorEndToEnd(unittest.TestCase):
     def verify(self, *extra: str) -> tuple[int, dict]:
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
-            status = cli.run(["--verify", "--project", "bundle.json", "--out", str(self.out), *extra])
+            status = cli.run(["--verify", "--project", "bundle.json", "--out", str(self.out), *TRUST, *extra])
         return status, json.loads(out.getvalue())
 
     def test_the_printed_anchor_verifies_the_directory(self):

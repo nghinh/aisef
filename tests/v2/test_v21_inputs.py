@@ -23,6 +23,7 @@ if str(ROOT) not in sys.path:
 from aisef2.app import bundle, cli, settings  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from tests.v2.test_app_run import SETTINGS, git, make_repo, project_bundle  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 
 class _Tmp(unittest.TestCase):
@@ -41,7 +42,7 @@ class _Tmp(unittest.TestCase):
     def cli(self, *argv: str) -> tuple[int, str]:
         err = io.StringIO()
         with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
-            code = cli.run(list(argv))
+            code = cli.run([*argv, *scope_keys.trusted()])
         return code, err.getvalue()
 
 

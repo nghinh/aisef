@@ -23,9 +23,10 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from aisef2.app import bundle, lineage, settings  # noqa: E402
+from aisef2.app import lineage, settings  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from tests.v2 import test_app_run as base  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 #: what the grandparent's own evidence says it spent without a record (aisef2/app/lineage.py::account_of)
 ENTRY = "preflight request 1 sent and never answered"
@@ -47,7 +48,7 @@ class LineageRefusalNamesItsScope(unittest.TestCase):
         self.predecessor = self.tmp / "predecessor"
         self.predecessor.mkdir()
         (self.predecessor / "RUN.json").write_text(json.dumps({"continues": {"path": str(self.grandparent)}}), encoding="utf-8")
-        self.project = bundle.load(base.project_bundle("0" * 40))
+        self.project = scope_keys.load(base.project_bundle("0" * 40))
         self.settings = settings.load(base.SETTINGS)
 
     def refuse(self, name: str = "child") -> tuple[R.RunRefused, pathlib.Path]:

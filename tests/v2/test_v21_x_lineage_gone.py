@@ -53,13 +53,14 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from aisef2.app import bundle, bundle_cli, cli, client, lineage, preflight, settings  # noqa: E402
+from aisef2.app import bundle_cli, cli, client, lineage, preflight, settings  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from aisef2.app.verify import verify  # noqa: E402
 from aisef2.journal import format3  # noqa: E402
 from aisef2.journal.event import EventType as T  # noqa: E402
 from tests.v2 import test_v21_x_lineage_proof as P  # noqa: E402
 from tests.v2.test_app_run import SETTINGS, ProductBase, calibrations, project_bundle, provider  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 SPEND = lineage.SPEND
 #: what the fake client's run spends (tests/v2/test_app_run.py): the preflight is a listing and two probes (3 requests,
@@ -278,7 +279,7 @@ class Gone(P.Delivered):
         with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
             code = cli.run(["--project", str(self.tmp / "bundle.json"), "--settings", str(self.tmp / "settings.json"),
                             "--repo", str(self.tmp / "source"), "--out", str(self.tmp / "cli-out"), "--parent", str(d),
-                            "--accept-unaccounted"])
+                            "--accept-unaccounted", *scope_keys.trusted()])
         self.assertEqual(code, 2, err.getvalue())
         self.assertRegex(err.getvalue(), r"^aisef run: refused: ")
         for needle in THE_REFUSAL:
@@ -735,7 +736,7 @@ class TheUnreadRefusalListsEachUnreadItemSeparately(unittest.TestCase):
         self.pred = self.tmp / "pred"
         self.pred.mkdir()
         (self.pred / "RUN.json").write_text("{}", encoding="utf-8")   # a run record there: the claim stage is reached
-        self.project = bundle.load(project_bundle("0" * 40))
+        self.project = scope_keys.load(project_bundle("0" * 40))
         self.settings = settings.load(SETTINGS)
 
     def test_two_unread_items_are_not_fused_in_the_refusal(self):

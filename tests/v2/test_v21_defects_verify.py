@@ -38,6 +38,7 @@ from aisef2.app.verify import verify  # noqa: E402
 from aisef2.journal import format3  # noqa: E402
 from aisef2.journal.event import EventType as T  # noqa: E402
 from tests.v2.test_app_run import ProductBase, project_bundle  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 
 @unittest.skipUnless(os.name == "posix", "the fake client is a script started by its shebang")
@@ -193,7 +194,8 @@ class DamagedRunDirectory(ProductBase):
         (self.out / R.MANIFEST).write_text("[]", encoding="utf-8")
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = cli.run(["--project", str(self.tmp / "project.json"), "--verify", "--out", str(self.out)])
+            code = cli.run(["--project", str(self.tmp / "project.json"), "--verify", "--out", str(self.out),
+                            *scope_keys.trusted()])
         self.assertEqual(code, 1)
         shown = json.loads(out.getvalue())
         self.assertEqual(shown["verdict"], "REFUTED")

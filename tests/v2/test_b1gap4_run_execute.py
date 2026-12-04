@@ -89,7 +89,8 @@ class RunExecuteRecordAnchors(unittest.TestCase):
         doc = json.loads(text)
         self.assertEqual(sorted(doc), list(doc), "the STARTED file's keys are not sorted (sort_keys dropped)")
         self.assertEqual(set(doc), {"format", "bundle_digest", "project", "plan_hash", "started",
-                                    "kernel_digest", "platform", "settings_sha256"})
+                                    "kernel_digest", "platform", "settings_sha256",
+                                    "scope"})   # lane A: who signed the scope, which key, which anchor accepted it
         expect = hashlib.sha256(json.dumps(self.settings.content, sort_keys=True).encode()).hexdigest()
         self.assertEqual(doc["settings_sha256"], expect)
 

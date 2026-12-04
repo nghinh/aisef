@@ -377,6 +377,12 @@ aisef bundle  init|seal|approve|lint|explain|migrate|continue
 aisef demo                            (2.2) chạy vòng tin cậy ngoại tuyến trên ví dụ đóng gói calc-1-story:
                                       không mạng, không khoá — ba kịch bản correct/caught/escape cho ba phán
                                       quyết kernel phân biệt (escape = ranh giới trung thực G5) — aisef2.app.demo
+aisef grade   --project B --repo R --head REF --out DIR
+                                      (2.3, lát cắt đầu của B5, bản nháp trên lane — chưa phát hành) chấm một
+                                      candidate có sẵn (diff baseline..REF) theo bundle đã duyệt: không developer,
+                                      không reviewer, không provider, không client; candidate chạy không bị giam,
+                                      dưới quyền người gọi; GRADE.json "nhất quán, không xác thực"; `aisef run
+                                      --verify` từ chối thư mục grade — docs/v2.3/drafts/B5-GRADE-CONTRACT.md
 # V1 chỉ còn ở bề mặt legacy đặt tên tường minh, không bao giờ là mặc định:
 aisef legacy run [--client c] [--epic E] [--sequential] [--no-isolate] [--force]
 aisef legacy run --verify-only --story S [--client c] [--repeat K]   kiểm lại ứng viên đã đóng băng (ADR-004 R13):

@@ -46,6 +46,7 @@ from aisef2.probe.protocol import ProbeRecord  # noqa: E402
 from aisef2.product.approval import ContractApproval, Requirement  # noqa: E402
 from aisef2.product.contract import BehaviorContract, Subject  # noqa: E402
 from aisef2.product.outcome import Executed  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 PE = SubjectKind.PROCESS_EFFECT
 #: process_effect's capability digest at v2.2.0 — sha256([PROBE_ID, 1, CLASSES]) at tag v2.2.0 (da3ea33f), version 1.
@@ -77,8 +78,11 @@ def _others() -> tuple[BehaviorContract, ...]:
                  for cid, (kind, locator, stimulus, observable) in OTHERS.items())
 
 
-def _bundle(contract: BehaviorContract, spec_id: str, unplanned: tuple[BehaviorContract, ...] = ()) -> dict:
-    """One story, one criterion: `contract` under `spec_id`. `unplanned` contracts are approved and in no obligation."""
+def _bundle(contract: BehaviorContract, spec_id: str, unplanned: tuple[BehaviorContract, ...] = (), *,
+            current: bool = False) -> dict:
+    """One story, one criterion: `contract` under `spec_id`. `unplanned` contracts are approved and in no obligation.
+    Lane A: a bundle 2.2.0 wrote (aisef-v2-project/1, no scope approval); `current`: one of this release, its scope
+    approved by the same human:owner who approved its contracts."""
     contracts = (contract, *unplanned)
     approvals = tuple(ContractApproval(REQ.id, REQ.requirement_hash, c.id, c.contract_hash, "human:owner", 100.0, ())
                       for c in contracts)
@@ -87,10 +91,13 @@ def _bundle(contract: BehaviorContract, spec_id: str, unplanned: tuple[BehaviorC
     plan = Plan.create(id="PLAN-FIX", baseline="a" * 40, obligations=(ob,), plan_quality_policy=NOT_PREREGISTERED)
     facts = {"C-PE": {"requirement": REQ.id, "section": "1", "clause": "1.1", "clause_text": REQ.text,
                       "subject": contract.subject.locator}}
-    return B.dump(name="fix", description="pe8 cr8", requirements_path="docs/requirements.md",
-                  requirements_sha256="ab" * 32, product_roots=("store",), requirements=(REQ,), contracts=contracts,
-                  approvals=approvals, plan=plan, facts=facts,
-                  stories={"S1": {"depends_on": [], "tests": ["tests/t.py"]}})
+    doc = B.dump(name="fix", description="pe8 cr8", requirements_path="docs/requirements.md",
+                 requirements_sha256="ab" * 32, product_roots=("store",), requirements=(REQ,), contracts=contracts,
+                 approvals=approvals, plan=plan, facts=facts,
+                 stories={"S1": {"depends_on": [], "tests": ["tests/t.py"]}})
+    if current:
+        return scope_keys.signed(doc, "human:owner", 100.0)
+    return {**{k: v for k, v in doc.items() if k != "scope_approval"}, "format": B.FORMAT_1}
 
 
 def _current_spec(contract: BehaviorContract):
@@ -190,8 +197,8 @@ class Cr8Identity(unittest.TestCase):
     def test_fresh_v23_bundle_uses_the_new_identity(self):
         c = _contract()
         spec = _current_spec(c)
-        project = B.load(_bundle(c, spec.id))
-        self.assertEqual(project.digest, hashlib.sha256(B._canonical(dict(_bundle(c, spec.id)))).hexdigest())
+        project = B.load(_bundle(c, spec.id, current=True))
+        self.assertEqual(project.digest, hashlib.sha256(B._canonical(dict(_bundle(c, spec.id, current=True)))).hexdigest())
         self.assertEqual(project.specs[spec.id].probe_digest, pe.DIGEST)   # the version-2 identity
         self.assertNotIn(V22_DIGEST, {s.probe_digest for s in project.specs.values()})
 

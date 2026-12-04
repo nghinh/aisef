@@ -30,11 +30,12 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from aisef2.app import adapters as ad  # noqa: E402
-from aisef2.app import bundle, settings  # noqa: E402
+from aisef2.app import settings  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from aisef2.app.verify import verify  # noqa: E402
 from aisef2.journal import event as ev  # noqa: E402
 from tests.v2 import test_app_run as e2e  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 POSIX = os.name == "posix"
 
@@ -46,14 +47,14 @@ _RUN = None                # the executed run's directory (POSIX: the fake clien
 
 def setUpModule() -> None:
     global _LIGHT_PROJECT, _RUN_PROJECT, _RUN
-    _LIGHT_PROJECT = bundle.load(e2e.project_bundle("a" * 40))
+    _LIGHT_PROJECT = scope_keys.load(e2e.project_bundle("a" * 40))
     if not POSIX:
         return
     t = tempfile.TemporaryDirectory()
     unittest.addModuleCleanup(t.cleanup)
     tmp = pathlib.Path(t.name).resolve()
     baseline = e2e.make_repo(tmp / "source")
-    _RUN_PROJECT = bundle.load(e2e.project_bundle(baseline))
+    _RUN_PROJECT = scope_keys.load(e2e.project_bundle(baseline))
     client = tmp / "client" / "opencode"
     client.parent.mkdir()
     client.write_text(f"#!{sys.executable}\nADD = {e2e.ADD!r}\nTEST = {e2e.TEST!r}\n" + e2e.FAKE_CLIENT)

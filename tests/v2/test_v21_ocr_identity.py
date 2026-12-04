@@ -43,6 +43,7 @@ from aisef2.app import run as R  # noqa: E402
 from tests.v2 import test_app_run as e2e  # noqa: E402
 from tests.v2.test_v21_ocr_declared import ANSWERS, REFUSED  # noqa: E402
 from tests.v2.test_v21_review_chain import FAKE_OCR  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 POSIX = unittest.skipUnless(os.name == "posix", "the fake finder is a script started by its shebang")
 PROVENANCE = "NOT_ESTABLISHED"
@@ -310,7 +311,7 @@ class Command(unittest.TestCase):
     def cli(self, *argv: str) -> tuple[int, str, str]:
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = cli.run([*argv])
+            code = cli.run([*argv, *scope_keys.trusted()])
         return code, out.getvalue(), err.getvalue()
 
     def args(self, settings_path: str, *more: str) -> tuple[str, ...]:

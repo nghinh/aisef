@@ -47,6 +47,7 @@ from aisef2.probe import python_callable_v2 as pc2  # noqa: E402
 from aisef2.probe.calibration import executing, fixture_spec  # noqa: E402
 from aisef2.probe.protocol import ExecutionEnv, RevisionRef, run_probe  # noqa: E402
 from aisef2.product.contract import plain  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 LEDGERLOCK_2_0_0 = ROOT / "closure-evidence/v2/release/LEDGERLOCK-PROJECT.json"
 FIXTURE = ROOT / "tests/v2/fixtures/calibration/python_callable_v2/returns/positive"
@@ -166,7 +167,7 @@ class Migrate(unittest.TestCase):
             bundle.load(out)
         self.assertIn("is not approved", str(c.exception))
         full = LL.approved(out, report)
-        project = bundle.load(full)
+        project = bundle.load(scope_keys.signed(full, LL.STAND_IN, 1.0))     # lane A: its scope too, to load
         self.assertEqual(len(project.specs), 59)
         again, report2 = bundle_cli.migrate(full)
         self.assertEqual((again, report2["specs_rebound"], report2["approvals_withheld"]), (full, 0, []))   # idempotent

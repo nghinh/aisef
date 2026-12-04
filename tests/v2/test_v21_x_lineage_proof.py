@@ -62,12 +62,13 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from aisef2.app import bundle, bundle_cli, cli, client, lineage  # noqa: E402
+from aisef2.app import bundle_cli, cli, client, lineage  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from aisef2.app.verify import verify  # noqa: E402
 from aisef2.journal import format3  # noqa: E402
 from aisef2.journal.event import EventType as T  # noqa: E402
-from tests.v2.test_app_run import SETTINGS, ProductBase, calibrations, project_bundle, provider  # noqa: E402
+from tests.v2.test_app_run import SETTINGS, ProductBase, calibrations, project_bundle, provider, scoped  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 IS_POSIX_USER = os.name == "posix" and hasattr(os, "geteuid") and os.geteuid() != 0
 POSIX_USER = unittest.skipUnless(IS_POSIX_USER, "POSIX permission modes, as a user that is not root")
@@ -1044,7 +1045,7 @@ class NoFlagOpensAPaidSession(ProductBase):
         with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
             code = cli.run(["--project", str(self.tmp / "bundle.json"), "--settings", str(self.tmp / "settings.json"),
                             "--repo", str(self.tmp / "source"), "--out", str(self.tmp / "cli-out"), "--parent", str(r2),
-                            "--accept-unaccounted"])
+                            "--accept-unaccounted", *scope_keys.trusted()])
         self.assertEqual(code, 2, err.getvalue())
         self.assertRegex(err.getvalue(), r"^aisef run: refused: ")
         self.assert_what_to_do(err.getvalue())
@@ -1093,8 +1094,8 @@ class Delivered(ProductBase):
         self.assertEqual(self.rec["delivery_verdict"], "PASS", self.rec.get("failure"))
 
     def continue_run(self, out: str = "second", **kw) -> dict:
-        self.doc2, _ = bundle_cli.continue_from(self.doc, self.first)
-        self.project2 = bundle.load(self.doc2)
+        self.doc2 = scoped(bundle_cli.continue_from(self.doc, self.first)[0])     # lane A: its scope approved first
+        self.project2 = scope_keys.load(self.doc2)
         return R.execute(self.project2, self.settings, self.first / "repo", self.tmp / out, transport=provider(),
                          client_exe=str(self.client), cals=calibrations(), predecessor=self.first, **kw)
 
@@ -1131,12 +1132,15 @@ class BundleContinue(Delivered):
         """P5: `run_parent_refused` says "the run directory at the path named" — and names only a basename; `next` was the
         `aisef run --parent` command that is refused. Each row of `spend_by_run` says whether its figures are exact."""
         _, clean = bundle_cli.continue_from(self.doc, self.first)
-        self.assertTrue(clean["next"].startswith("aisef run "), clean["next"])
+        # lane A: `next` signs the continuation's scope, then runs it
+        self.assertTrue(clean["next"].startswith("aisef bundle sign-scope "), clean["next"])
+        self.assertIn(", then aisef run ", clean["next"])
         self.assertEqual([r["exact"] for r in clean["spend_by_run"]], [True])
         self.spoil_ledger_of(self.first)
         _, report = bundle_cli.continue_from(self.doc, self.first)
         self.assertIn(str(self.first), report["run_parent_refused"])
         self.assertEqual([r["exact"] for r in report["spend_by_run"]], [False])
+        self.assertFalse(report["next"].startswith("aisef bundle sign-scope "), report["next"])
         self.assertFalse(report["next"].startswith("aisef run "), report["next"])
         self.assertIn("aisef run ", report["next"])
         self.assertIn("unread", report["next"])

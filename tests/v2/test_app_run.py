@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
+import importlib.util
 import io
 import json
 import os
@@ -32,6 +33,25 @@ from aisef2.probe.calibration import ProbeCapabilityCalibration, executing  # no
 from aisef2.product.approval import ContractApproval, Requirement  # noqa: E402
 from aisef2.product.compiler import ProbeRef, compile_spec  # noqa: E402
 from aisef2.product.contract import BehaviorContract, Subject  # noqa: E402
+
+
+def _scope_keys():
+    """tests/v2/scope_keys.py (the TEST-ONLY signer) as the one module `tests.v2.scope_keys` every test shares — one key
+    per process — loaded by file path, never through the tests.v2 package: tests/installed_product_smoke.py loads this
+    file from an installed artifact, where that package's __init__ (it arms the harness invariants against the source
+    tree) cannot run."""
+    name = "tests.v2.scope_keys"
+    if name not in sys.modules:
+        spec = importlib.util.spec_from_file_location(name, pathlib.Path(__file__).with_name("scope_keys.py"))
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        spec.loader.exec_module(module)
+        if "tests.v2" in sys.modules:
+            sys.modules["tests.v2"].scope_keys = module
+    return sys.modules[name]
+
+
+scope_keys = _scope_keys()
 
 ROUTE = "fakeprov/model-1"
 REQUIREMENTS = "# Calc\n\n## 1. Addition\n\n1.1 `app.calc.add(a, b)` returns the sum of a and b.\n"
@@ -86,6 +106,13 @@ def make_repo(root: pathlib.Path) -> str:
     return git(root, "rev-parse", "HEAD")
 
 
+def scoped(doc: dict) -> dict:
+    """`doc` with its scope signed by the fixture's owner with the TEST-ONLY key (lane A: a bundle of aisef-v2-project/2
+    loads only with a human's signed scope approval binding it, and runs only once it is authenticated: `scope_keys.load`,
+    `scope_keys.trusted()` on a command line): a test that edits a bundle and expects it to load signs the edit."""
+    return scope_keys.signed(doc, "human:fixture-owner", 1.0)
+
+
 def project_bundle(baseline: str) -> dict:
     req = Requirement.create(id="R-ADD", text="app.calc.add(a, b) returns the sum of a and b", source="docs/requirements.md 1.1")
     contract = BehaviorContract.create(
@@ -99,12 +126,14 @@ def project_bundle(baseline: str) -> dict:
     plan = Plan.create(id="PLAN-CALC", baseline=baseline, plan_quality_policy=NOT_PREREGISTERED, obligations=(
         PlanObligation("C-ADD", spec_id, "S1", ObligationRole.INTRODUCE, EXPECTED_AT_PARENT[ObligationRole.INTRODUCE], (),
                        "S1 introduces addition"),))
-    return bundle.dump(name="calc", description="A calculator.", requirements_path="docs/requirements.md",
-                       requirements_sha256=hashlib.sha256(REQUIREMENTS.encode()).hexdigest(), product_roots=("app", "tests"),
-                       requirements=(req,), contracts=(contract,), approvals=(approval,), plan=plan,
-                       facts={"C-ADD": {"requirement": "R-ADD", "section": "§1", "clause": "1.1",
-                                        "clause_text": "app.calc.add(a, b) returns the sum of a and b", "subject": "app.calc:add"}},
-                       stories={"S1": {"depends_on": [], "tests": ["tests/test_add.py"]}})
+    return scoped(bundle.dump(name="calc", description="A calculator.", requirements_path="docs/requirements.md",
+                              requirements_sha256=hashlib.sha256(REQUIREMENTS.encode()).hexdigest(),
+                              product_roots=("app", "tests"), requirements=(req,), contracts=(contract,),
+                              approvals=(approval,), plan=plan,
+                              facts={"C-ADD": {"requirement": "R-ADD", "section": "§1", "clause": "1.1",
+                                               "clause_text": "app.calc.add(a, b) returns the sum of a and b",
+                                               "subject": "app.calc:add"}},
+                              stories={"S1": {"depends_on": [], "tests": ["tests/test_add.py"]}}))
 
 
 SETTINGS = {"format": settings.FORMAT, "client": "opencode", "route": ROUTE,
@@ -148,7 +177,7 @@ class ProductBase(unittest.TestCase):
         self.addCleanup(t.cleanup)
         self.tmp = pathlib.Path(t.name).resolve()
         self.baseline = make_repo(self.tmp / "source")
-        self.project = bundle.load(project_bundle(self.baseline))
+        self.project = scope_keys.load(project_bundle(self.baseline))
         self.settings = settings.load(SETTINGS)
         self.client = self.tmp / "client" / "opencode"
         self.client.parent.mkdir()
@@ -303,7 +332,7 @@ class Product(ProductBase):
     def test_a_repository_whose_requirements_differ_is_refused(self):
         (self.tmp / "source" / "docs" / "requirements.md").write_text(REQUIREMENTS + "1.2 more\n")
         git(self.tmp / "source", "commit", "-qam", "edit")
-        other = bundle.load(project_bundle(git(self.tmp / "source", "rev-parse", "HEAD")))
+        other = scope_keys.load(project_bundle(git(self.tmp / "source", "rev-parse", "HEAD")))
         with self.assertRaisesRegex(R.RunRefused, "not the bundle's"):
             R.execute(other, self.settings, self.tmp / "source", self.tmp / "out", client_exe=str(self.client),
                       cals=calibrations(), transport=provider())
@@ -345,7 +374,7 @@ class Command(unittest.TestCase):
     def cli(self, *argv: str) -> tuple[int, str, str]:
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = cli.run([*argv])
+            code = cli.run([*argv, *scope_keys.trusted()])
         return code, out.getvalue(), err.getvalue()
 
     def test_check_admits_with_the_release_calibrations_and_sends_nothing(self):
@@ -375,6 +404,19 @@ class Command(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("no provider key", err)
         self.assertEqual(json.loads((self.tmp / "out" / "RUN.json").read_text(encoding="utf-8"))["failure"]["stage"], "preflight")
+
+
+class LoadedByPath(unittest.TestCase):
+    def test_the_installed_product_smoke_loads_this_file_without_any_tests_package(self):
+        """tests/installed_product_smoke.py loads this file by path in an isolated interpreter (-I): no tests.* package
+        may be imported on the way — tests/v2/__init__.py arms the harness invariants against a source tree, which an
+        installed artifact is not. Only the TEST-ONLY signer, under its one shared name."""
+        code = ("import importlib.util, sys; s = importlib.util.spec_from_file_location('fx', sys.argv[1]); "
+                "s.loader.exec_module(importlib.util.module_from_spec(s)); "
+                "print(sorted(n for n in sys.modules if n == 'tests' or n.startswith('tests.')))")
+        r = subprocess.run([sys.executable, "-I", "-c", code, __file__], cwd=ROOT, capture_output=True, text=True,
+                           encoding="utf-8", timeout=300)
+        self.assertEqual((r.returncode, r.stdout.strip()), (0, "['tests.v2.scope_keys']"), r.stderr[-2000:])
 
 
 if __name__ == "__main__":

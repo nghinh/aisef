@@ -33,6 +33,7 @@ from aisef2.app import bundle as B  # noqa: E402
 from aisef2.app import bundle_cli  # noqa: E402
 from aisef2.app import calibrations as shipped  # noqa: E402
 from tests.v2 import ledgerlock_candidate as LL  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 LEDGERLOCK_2_0_0 = ROOT / "closure-evidence/v2/release/LEDGERLOCK-PROJECT.json"
 CALC3 = ("BC-ADD", "BC-MUL", "BC-TOTAL", "BC-STDLIB")
@@ -73,6 +74,10 @@ def build_calc3(tmp: pathlib.Path) -> dict:
                                 "--out", d / f"b{n}.json")
         _ok(code, err, f"approve {c}")
         cur = d / f"b{n}.json"
+    code, _, err = run_main("sign-scope", cur, "--approver", "human:example-owner", "--key", scope_keys.key_file(d),
+                            "--out", d / "scoped.json")
+    _ok(code, err, "sign-scope")     # lane A: and its scope, signed by the same owner (the TEST-ONLY key)
+    cur = d / "scoped.json"
     return {"dir": d, "authoring": json.loads((d / "authoring.json").read_text(encoding="utf-8")),
             "sealed": d / "b0.json", "approved": cur}
 
@@ -86,11 +91,15 @@ def plan_order(bundle_path: pathlib.Path) -> list[str]:
 def lint_of(path: pathlib.Path, calibrations=None) -> tuple[int, dict, str]:
     """`aisef bundle lint PATH` (with the shipped calibrations table replaced by `calibrations`, when given):
     (exit status, the printed report — {} when it printed none, as a refused input does —, stderr)."""
+    try:        # lane A: lint is READY only under a trust anchor — the TEST-ONLY key, for the approver the file names
+        trust = scope_keys.trusted(scope_keys.claimed(json.loads(path.read_text(encoding="utf-8"))))
+    except ValueError:
+        trust = []
     if calibrations is None:
-        code, out, err = run_main("lint", path)
+        code, out, err = run_main("lint", path, *trust)
     else:
         with mock.patch.object(shipped, "CALIBRATIONS", calibrations):
-            code, out, err = run_main("lint", path)
+            code, out, err = run_main("lint", path, *trust)
     return code, json.loads(out) if out.strip() else {}, err
 
 
@@ -117,11 +126,17 @@ class LintOfABundleTheLoaderRefuses(unittest.TestCase):
     Pins aisef2/app/bundle_cli.py::lint [34, 35, 42, 43, 44, 45, 50, 51, 53, 54, 55]."""
 
     def setUp(self) -> None:
-        self.doc = json.loads(LEDGERLOCK_2_0_0.read_text(encoding="utf-8"))
+        # lane A: lint takes this release's format only (a 2.2.0 bundle is refused, exit 2, with the migrate hint), so the
+        # committed 2.0.0 bundle is linted as aisef-v2-project/2, its scope unapproved: the loader still refuses it first
+        # for the spec ids it names (a scope is checked last). Read from the committed file, never written.
+        self.doc = {**json.loads(LEDGERLOCK_2_0_0.read_text(encoding="utf-8")), "format": B.FORMAT, "scope_approval": None}
         with self.assertRaises(B.BundleError) as c:
             B.load(self.doc)        # the oracle: what `aisef run` would say at load
+        self.assertNotIsInstance(c.exception, B.ScopeUnapproved)
         self.refusal = str(c.exception)
-        self.code, self.report, self.err = lint_of(LEDGERLOCK_2_0_0)
+        path = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory())) / "ledgerlock-v2.json"
+        path.write_text(json.dumps(self.doc), encoding="utf-8")
+        self.code, self.report, self.err = lint_of(path)
 
     def test_only_the_load_holds_the_verdict_back(self):
         self.assertEqual(self.code, 1, self.err)        # a verdict, not a refused input (2)
@@ -237,6 +252,7 @@ class LintCoverageByFactsIsPartOfTheVerdict(_Calc3):
         doc, _ = bundle_cli.seal(a, repo=self.calc3["dir"] / "repo")
         for c in (*CALC3, "BC-9"):
             doc = bundle_cli.approve(doc, c, "human:t", 1.0)
+        doc = scope_keys.signed(doc, "human:t", 1.0)     # lane A: and its scope
         path = self.calc3["dir"] / "with-r9.json"
         path.write_text(json.dumps(doc), encoding="utf-8")
         code, report, err = lint_of(path)
@@ -303,7 +319,8 @@ class MigrateStatesTheTwoPlanHashes(unittest.TestCase):
         self.assertNotEqual(self.doc["plan"]["plan_hash"], out["plan"]["plan_hash"])     # the plan did change
         self.assertEqual(report["plan_hash"]["from"], self.doc["plan"]["plan_hash"])
         self.assertEqual(report["plan_hash"]["to"], out["plan"]["plan_hash"])
-        self.assertEqual(B.load(LL.approved(out, report)).plan.plan_hash, report["plan_hash"]["to"])
+        self.assertEqual(B.load(scope_keys.signed(LL.approved(out, report), LL.STAND_IN, 1.0)).plan.plan_hash,
+                         report["plan_hash"]["to"])     # lane A: once its contracts and its scope are approved
 
     def test_the_command_prints_the_same_pair_for_the_file_it_wrote(self):
         with tempfile.TemporaryDirectory() as t:

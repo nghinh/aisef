@@ -14,6 +14,7 @@ import json
 import pathlib
 
 from aisef2.app import bundle, bundle_cli
+from tests.v2 import scope_keys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LEDGERLOCK_2_0_0 = ROOT / "closure-evidence/v2/release/LEDGERLOCK-PROJECT.json"
@@ -32,8 +33,9 @@ def approved(candidate: dict, report: dict) -> dict:
 
 
 def loadable(doc: dict | None = None) -> dict:
-    """The migrated bundle of `doc` (the 2.0.0 LedgerLock by default) with the withheld approvals approved by the stand-in."""
-    return approved(*bundle_cli.migrate(read() if doc is None else doc))
+    """The migrated bundle of `doc` (the 2.0.0 LedgerLock by default) with the withheld approvals approved by the
+    stand-in, and its scope (a candidate's is never approved: lane A) approved by the stand-in too."""
+    return scope_keys.signed(approved(*bundle_cli.migrate(read() if doc is None else doc)), STAND_IN, 1.0)
 
 
 @functools.lru_cache(maxsize=1)

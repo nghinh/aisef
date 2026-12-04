@@ -66,7 +66,7 @@ class ADocumentWhoseKernelObjectsDoNotHoldIsRefusedWithTheKindOfError(unittest.T
         doc = {"format": B.FORMAT, "name": "n", "description": "d",
                "requirements_document": {"path": "docs/requirements.md", "sha256": "0" * 64},
                "product_roots": ["app"], "requirements": [requirement], "contracts": [], "approvals": [], "plan": {},
-               "facts": {}, "stories": {}}
+               "facts": {}, "stories": {}, "scope_approval": None}      # lane A: a key of the format
         with tempfile.TemporaryDirectory() as t:
             path = pathlib.Path(t) / "edited.json"
             path.write_text(json.dumps(doc), encoding="utf-8")

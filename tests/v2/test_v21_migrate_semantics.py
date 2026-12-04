@@ -66,6 +66,7 @@ from aisef2.product.contract import BehaviorContract, Subject  # noqa: E402
 from aisef2.product.outcome import Executed, IndeterminateReason  # noqa: E402
 from tests.v2 import ledgerlock_candidate as LL  # noqa: E402
 from tests.v2 import test_c2_file_artifact as base  # noqa: E402   (helpers only: its test classes are not imported)
+from tests.v2 import scope_keys  # noqa: E402
 
 REQUIRES, DECIDABLE = SubjectAbsence.REQUIRES_SUBJECT, SubjectAbsence.ABSENCE_IS_DECIDABLE
 FA = SubjectKind.FILE_ARTIFACT
@@ -148,8 +149,10 @@ def run_main(*argv) -> tuple[int, dict | None, str]:
 
 def follow(test: unittest.TestCase, report: dict, candidate: dict, approver: str = "human:fixture-reviewer") -> dict:
     """What the owner does with the report: the candidate is written where the first printed command reads it, each
-    command is run as printed — only the placeholder approver replaced — and the file the last one wrote is read back.
-    Where a shell splits a command as POSIX does, the printed words are the arguments."""
+    command is run as printed — only the placeholder approver replaced —, then the scope's signature (lane A: a
+    candidate's scope is signed by no one until a human does; the placeholder key file is replaced by the TEST-ONLY
+    key's), and the file it wrote is read back. Where a shell splits a command as POSIX does, the printed words are the
+    arguments."""
     rows = report["needs_owner_reapproval"]["contracts"]
     pathlib.Path(rows[0]["reads"]).write_text(json.dumps(candidate), encoding="utf-8")
     for row in rows:
@@ -160,7 +163,18 @@ def follow(test: unittest.TestCase, report: dict, candidate: dict, approver: str
         code, printed, err = run_main(*[approver if w == bundle_cli.PLACEHOLDER else w for w in argv[1:]])
         test.assertEqual(code, 0, err)
         test.assertEqual(printed["approved"], row["contract"])
-    return json.loads(pathlib.Path(rows[-1]["writes"]).read_text(encoding="utf-8"))
+    scope = report["needs_owner_scope_approval"]
+    argv = ["bundle", "sign-scope", rows[-1]["writes"], "--approver", bundle_cli.PLACEHOLDER, "--key",
+            bundle_cli.PLACEHOLDER_KEY, "--out", scope["writes"]]
+    if sys.platform != "win32":
+        test.assertEqual(shlex.split(scope["command"]), ["aisef", *argv])
+    key = str(scope_keys.key_file(pathlib.Path(scope["writes"]).parent))
+    fill = {bundle_cli.PLACEHOLDER: approver, bundle_cli.PLACEHOLDER_KEY: key}
+    code, printed, err = run_main(*[fill.get(w, w) for w in argv[1:]])
+    test.assertEqual(code, 0, err)
+    # the candidate's bundle_hash as migrate wrote it: each contract approval re-given since is inside what is signed
+    test.assertNotEqual(printed["signed_scope"]["bundle_hash"], scope["bundle_hash"])
+    return json.loads(pathlib.Path(scope["writes"]).read_text(encoding="utf-8"))
 
 
 def with_entry(**changes):
@@ -429,7 +443,7 @@ class WhatMigrateWithholds(unittest.TestCase):
         self.assertEqual(candidate["plan_hash"], self.out["plan"]["plan_hash"])
         self.assertEqual(candidate["plan_hash"], self.report["plan_hash"]["to"])
         self.assertEqual((candidate["contracts"], candidate["approvals_kept"]), (len(CONTRACTS), len(NOT_SELECTED)))
-        approved = LL.approved(self.out, self.report)
+        approved = scope_keys.signed(LL.approved(self.out, self.report), LL.STAND_IN, 1.0)  # lane A: and its scope
         self.assertEqual(B.load(approved).digest, hashlib.sha256(B._canonical(approved)).hexdigest())
         self.assertNotEqual(B.load(approved).digest, candidate["bundle_digest"])    # each approval is a new bundle
 
@@ -445,7 +459,11 @@ class WhatMigrateWithholds(unittest.TestCase):
             self.assertEqual(rows[0]["reads"], str(here))
             self.assertEqual([r["reads"] for r in rows[1:]], [r["writes"] for r in rows[:-1]])
             self.assertEqual(len({r["writes"] for r in rows}), len(rows))
-            self.assertEqual(report["needs_owner_reapproval"]["then"], f"aisef bundle lint {bundle_cli._shell_word(rows[-1]['writes'])}")
+            scope = report["needs_owner_scope_approval"]     # lane A: the scope is signed after the contracts, then linted
+            self.assertIn(f"sign-scope {bundle_cli._shell_word(rows[-1]['writes'])} ", scope["command"])
+            self.assertEqual(report["needs_owner_reapproval"]["then"], f"aisef bundle lint {bundle_cli._shell_word(scope['writes'])} "
+                                                                       f"--trusted-approver {bundle_cli.PLACEHOLDER_TRUST}")
+            self.assertEqual(scope["then"], report["needs_owner_reapproval"]["then"])
             for row in rows:
                 self.assertEqual(row["contract_hash"], contract(row["contract"]).contract_hash)
             done = follow(self, report, candidate)
@@ -556,8 +574,11 @@ class WhatIsNotKept(unittest.TestCase):
                           report["needs_owner_reapproval"]), (0, [], [], None))
         self.assertEqual(report["unchanged"], ["requirements", "contracts", "approvals", "facts", "stories",
                                                "requirements_document"])
-        self.assertTrue(report["candidate"]["loads"])
-        B.load(out)
+        self.assertFalse(report["candidate"]["loads"])       # lane A: its scope is approved by no one yet
+        self.assertEqual(report["needs_owner_scope_approval"], {"bundle_hash": B.bundle_hash(out)})
+        with self.assertRaises(B.ScopeUnapproved):
+            B.load(out)
+        B.load(scope_keys.signed(out, "human:fixture-owner", 1.0))
 
     def test_a_release_already_at_the_current_version_changed_nothing_since(self):
         with mock.patch.dict(bundle_cli.RELEASES, {"as-current": release_with(fa.CAPABILITY_VERSION)}):
@@ -565,7 +586,9 @@ class WhatIsNotKept(unittest.TestCase):
             out, report = bundle_cli.migrate(doc)
         self.assertEqual({r["from_release"] for r in report["mapping"].values()}, {"as-current"})
         self.assertEqual((report["approvals_withheld"], out["approvals"]), ([], doc["approvals"]))
-        B.load(out)
+        with self.assertRaises(B.ScopeUnapproved):      # lane A: every other check holds; the scope is a human's to approve
+            B.load(out)
+        B.load(scope_keys.signed(out, "human:fixture-owner", 1.0))
 
     def test_only_the_versions_after_the_release_s_are_read(self):
         """Capability 2 (python_imports, nothing changed) to 3 (PM-9): version 3 selects; from 3 nothing is read."""
@@ -808,7 +831,7 @@ class TheLedgerLockBundle(unittest.TestCase):
                 candidate, report = bundle_cli.migrate(json.loads(json.dumps(self.doc)))
                 done = follow(self, bundle_cli.with_commands(report, pathlib.Path(t) / "candidate.json"), candidate,
                               "human:scratch-stand-in")
-            ready = bundle_cli.lint(done)
+            ready = bundle_cli.lint(done, scope_keys.trust("human:scratch-stand-in"))
         self.assertEqual((ready["verdict"], ready["to_approve"]), ("READY", []))
         self.assertTrue(ready["admission"]["admitted"], ready["admission"])
         self.assertEqual(B.load(done).plan.plan_hash, self.report["plan_hash"]["to"])

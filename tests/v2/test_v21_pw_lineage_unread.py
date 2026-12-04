@@ -48,6 +48,7 @@ if str(ROOT) not in sys.path:
 from aisef2.app import cli, lineage  # noqa: E402
 from tests.v2.test_app_run import SETTINGS, make_repo, project_bundle  # noqa: E402
 from tests.v2.test_v21_r3_usage_no_progress import written  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 IS_POSIX_USER = os.name == "posix" and hasattr(os, "geteuid") and os.geteuid() != 0
 POSIX_USER = unittest.skipUnless(IS_POSIX_USER, "POSIX permission modes, as a user that is not root")
@@ -405,7 +406,8 @@ class TheOperatorSeesARefusalNotATraceback(Lineage):
         err = io.StringIO()
         with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
             code = cli.run(["--project", str(self.bundle), "--settings", str(self.settings), "--repo", str(self.source),
-                            "--out", str(self.root / name), "--parent", str(parent or self.pred), *extra])
+                            "--out", str(self.root / name), "--parent", str(parent or self.pred), *scope_keys.trusted(),
+                            *extra])
         return code, err.getvalue()
 
     @POSIX_USER

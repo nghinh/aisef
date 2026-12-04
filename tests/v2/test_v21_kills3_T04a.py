@@ -32,6 +32,7 @@ from aisef2.app import bundle, bundle_cli  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from aisef2.app.calibrations import CALIBRATIONS  # noqa: E402
 from aisef2.probe import catalog  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 CONTRACTS = ("BC-ADD", "BC-MUL", "BC-TOTAL", "BC-STDLIB")
 #: the observation class each calc-3-stories contract asks of its probe (its observable: `returns` / `matches` over
@@ -67,7 +68,7 @@ def _edit(authoring: dict, edit) -> dict:
 def approve_all(doc: dict) -> dict:
     for c in [x["id"] for x in doc["contracts"]]:
         doc = bundle_cli.approve(doc, c, "human:t", 1.0)
-    return doc
+    return scope_keys.signed(doc, "human:t", 1.0)     # lane A: and its scope, by the same human
 
 
 class World:
@@ -235,7 +236,7 @@ class ExplainFlagCalibrated(Calc3):
         cals = self.without_file_artifact
         with mock.patch.object(R, "calibrations", lambda rows=None: cals):
             entries = self.entries(self.approved)
-            report = bundle_cli.lint(self.approved)
+            report = bundle_cli.lint(self.approved, scope_keys.trust("human:t"))
         self.assertEqual(entries["C-STDLIB-1"]["class"], "python_imports")      # classified, and not calibrated
         self.assertIs(entries["C-STDLIB-1"]["calibrated"], False)
         for c in ("C-ADD", "C-MUL", "C-TOTAL", "C-ADD-3"):
@@ -250,7 +251,7 @@ class ExplainFlagCalibrated(Calc3):
     def test_with_no_calibrations_installed_no_classified_criterion_is_calibrated(self):
         with mock.patch.object(R, "calibrations", lambda rows=None: ()):
             entries = self.entries(self.approved)
-            report = bundle_cli.lint(self.approved)
+            report = bundle_cli.lint(self.approved, scope_keys.trust("human:t"))
         self.assertEqual({c: (e["class"], e["calibrated"]) for c, e in entries.items()},
                          {"C-ADD": ("returns", False), "C-STDLIB-1": ("python_imports", False),
                           "C-MUL": ("returns", False), "C-TOTAL": ("returns", False), "C-ADD-3": ("returns", False)})

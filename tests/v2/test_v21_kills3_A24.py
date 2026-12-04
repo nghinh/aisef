@@ -34,7 +34,7 @@ def bundle_of(stories) -> dict:
     return {"format": bundle.FORMAT, "name": "calc", "description": "d",
             "requirements_document": {"path": "docs/requirements.md", "sha256": "0" * 64},
             "product_roots": ["app"], "requirements": [], "contracts": [], "approvals": [], "plan": {}, "facts": {},
-            "stories": stories}
+            "stories": stories, "scope_approval": None}      # lane A: a key of the format (aisef-v2-project/2)
 
 
 # What a reader is told about a story's test path that is refused: that it must be relative to / stay inside the

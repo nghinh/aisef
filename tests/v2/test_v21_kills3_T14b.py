@@ -23,7 +23,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from aisef2.app import adapters as ad  # noqa: E402
-from aisef2.app import bundle, settings  # noqa: E402
+from aisef2.app import settings  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from aisef2.app.verify import verify  # noqa: E402
 from aisef2.arch.enums import Enforcement, Owner  # noqa: E402
@@ -32,6 +32,7 @@ from aisef2.product.contract import plain  # noqa: E402
 from aisef2.runtime.capability import verified  # noqa: E402
 from aisef2.runtime.runspec import resolve  # noqa: E402
 from tests.v2 import test_app_run as e2e  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 REV = "a" * 40
 #: the e2e settings with values that tell the layers apart (every limit and the turn cap differ from one another)
@@ -56,7 +57,7 @@ class LayersOfIsTheFrozenMapping(unittest.TestCase):
     `runspec_hash`, so a run directory written by one release re-derives under the next only while they stand."""
 
     def test_the_layers_are_exactly_the_nine_with_their_values_and_labels(self):
-        p, st = bundle.load(e2e.project_bundle(REV)), settings.load(SETTINGS)
+        p, st = scope_keys.load(e2e.project_bundle(REV)), settings.load(SETTINGS)
         expected = {
             "workload": {"value": "calc", "layer": "bundle"},
             "bundle_digest": {"value": p.digest, "layer": "bundle"},
@@ -81,19 +82,19 @@ class TheRunSpecHashBindsBundleAndSettings(unittest.TestCase):
 
     def test_a_bundle_that_differs_only_beyond_name_plan_and_requirements_has_another_hash(self):
         doc = e2e.project_bundle(REV)
-        base = bundle.load(doc)
-        self.assertEqual(_runspec_hash(base, settings.load(SETTINGS)), _runspec_hash(bundle.load(doc), settings.load(SETTINGS)))
+        base = scope_keys.load(doc)
+        self.assertEqual(_runspec_hash(base, settings.load(SETTINGS)), _runspec_hash(scope_keys.load(doc), settings.load(SETTINGS)))
         for field, edit in (("description", {"description": "The same calculator, described otherwise."}),
                             ("stories", {"stories": {"S1": {"depends_on": [], "tests": ["tests/test_other.py"]}}}),
                             ("product_roots", {"product_roots": ["app"]})):
             with self.subTest(field):
-                other = bundle.load({**doc, **edit})
+                other = scope_keys.load(e2e.scoped({**doc, **edit}))     # lane A: the edit approved
                 self.assertEqual((other.name, other.plan.plan_hash, other.requirements_sha256),
                                  (base.name, base.plan.plan_hash, base.requirements_sha256))
                 self.assertNotEqual(_runspec_hash(other, settings.load(SETTINGS)), _runspec_hash(base, settings.load(SETTINGS)))
 
     def test_settings_that_differ_only_where_no_other_layer_looks_have_another_hash(self):
-        p = bundle.load(e2e.project_bundle(REV))
+        p = scope_keys.load(e2e.project_bundle(REV))
         base = settings.load(SETTINGS)
         provider = {**SETTINGS["provider"], "served_model": "model-2"}
         for field, edit in (("client_env", {"client_env": ["AISEF_OPERATOR_VARIABLE"]}), ("provider", {"provider": provider}),
@@ -115,7 +116,7 @@ class TheReviewPolicyIsALayerOnlyWhenTheSettingsNameIt(unittest.TestCase):
             "max_turns_per_session", "timeouts_s")
 
     def layers(self, **extra) -> dict:
-        return R.layers_of(bundle.load(e2e.project_bundle(REV)), settings.load({**SETTINGS, **extra}))
+        return R.layers_of(scope_keys.load(e2e.project_bundle(REV)), settings.load({**SETTINGS, **extra}))
 
     def test_without_a_review_in_the_settings_the_layers_are_the_nine_of_2_0_0(self):
         self.assertEqual(sorted(self.layers()), sorted(self.NINE))
@@ -166,7 +167,7 @@ class UnfinishedIsWhatTheJournalShowsBegunMoreOftenThanEnded(unittest.TestCase):
         self.assertEqual(R.unfinished(events), [])
 
     def test_a_committed_story_that_never_ended_fails_the_delivery(self):
-        p = bundle.load(e2e.project_bundle(REV))
+        p = scope_keys.load(e2e.project_bundle(REV))
         begun = [_event(0, "gate/decision"), _event(1, "story/begin", story_id="S1"), _event(2, "story/commit", story_id="S1")]
         ended = [*begun, _event(3, "story/end", story_id="S1")]
         for events, verdict in ((ended, "PASS"), (begun, "FAIL")):
@@ -191,7 +192,7 @@ class VerifyRederivesTheRunFromTheJournal(unittest.TestCase):
         tmp = pathlib.Path(t.name).resolve()
         baseline = e2e.make_repo(tmp / "source")
         cls.baseline = baseline
-        cls.project = bundle.load(e2e.project_bundle(baseline))
+        cls.project = scope_keys.load(e2e.project_bundle(baseline))
         client = tmp / "client" / "opencode"
         client.parent.mkdir()
         client.write_text(f"#!{sys.executable}\nADD = {e2e.ADD!r}\nTEST = {e2e.TEST!r}\n" + e2e.FAKE_CLIENT)
@@ -223,7 +224,7 @@ class VerifyRederivesTheRunFromTheJournal(unittest.TestCase):
     def test_a_run_is_tied_to_the_exact_bundle_by_the_journal_not_only_by_the_record(self):
         doc = e2e.project_bundle(self.baseline)
         doc["description"] = "The same calculator, described otherwise."
-        other = bundle.load(doc)
+        other = scope_keys.load(e2e.scoped(doc))     # lane A: the edit approved
         self.assertEqual((other.name, other.plan.plan_hash, other.requirements_sha256),
                          (self.project.name, self.project.plan.plan_hash, self.project.requirements_sha256))
         self.reseal({**self.pristine, "bundle_digest": other.digest})      # the record's own field forged along with it

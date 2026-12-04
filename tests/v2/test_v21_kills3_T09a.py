@@ -32,12 +32,13 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from aisef2.app import bundle, lineage, preflight, settings  # noqa: E402
+from aisef2.app import lineage, preflight, settings  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from aisef2.journal import format3  # noqa: E402
 from aisef2.journal.event import EventType as T  # noqa: E402
 from tests.v2.test_app_run import ROUTE, SETTINGS, client_config, make_repo, project_bundle, provider  # noqa: E402
 from tests.v2.test_v21_continue_usage import PRICES  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 HOST = socket.gethostname()
 STARTED = "Thu Oct  1 10:00:00 2026"
@@ -447,7 +448,7 @@ class ContinuationOnUnknownSpend(WithTable):
     def assert_refused_until_accepted(self, predecessor: pathlib.Path, out: str) -> None:
         source = self.tmp / "source"
         if not source.exists():
-            self.project = bundle.load(project_bundle(make_repo(source)))
+            self.project = scope_keys.load(project_bundle(make_repo(source)))
         transport = provider()
         child = self.tmp / out
         try:

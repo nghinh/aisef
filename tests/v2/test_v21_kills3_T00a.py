@@ -36,6 +36,7 @@ from aisef2.app import run as R  # noqa: E402
 from aisef2.journal import format3  # noqa: E402
 from tests.v2 import test_app_run as base  # noqa: E402
 from tests.v2 import test_v21_continue_usage as cu  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 LEDGERLOCK_2_0_0 = ROOT / "closure-evidence/v2/release/LEDGERLOCK-PROJECT.json"
 
@@ -263,6 +264,7 @@ class ContinueThroughTheCommand(unittest.TestCase):
         doc, _ = bundle_cli.seal(cu.AUTHORING, repo=cls.tmp / "source")
         for c in ("BC-ADD", "BC-MUL"):
             doc = bundle_cli.approve(doc, c, "human:t", 1.0)
+        doc = scope_keys.signed(doc, "human:t", 1.0)     # lane A: and its scope, by the same human
         cls.doc = doc
         cls.bundle = dump(cls.tmp / "bundle.json", doc)
         client = cls.tmp / "client" / "opencode"
@@ -272,7 +274,7 @@ class ContinueThroughTheCommand(unittest.TestCase):
         (client.parent / "mode").write_text("write")
         with mock.patch.object(ad, "scanner", lambda: ad.NoScanner()), \
                 mock.patch.dict(os.environ, base.client_config(cls.tmp)):
-            rec = R.execute(bundle.load(doc), settings.load(base.SETTINGS), cls.tmp / "source", cls.tmp / "first",
+            rec = R.execute(scope_keys.load(doc), settings.load(base.SETTINGS), cls.tmp / "source", cls.tmp / "first",
                             transport=base.provider(), client_exe=str(client), cals=R.calibrations())
         assert rec["story_outcomes"]["S1"] == ["COMMIT"], rec
         cls.first = cls.tmp / "first"
@@ -287,7 +289,7 @@ class ContinueThroughTheCommand(unittest.TestCase):
         code, stdout, stderr = call("continue", self.bundle, "--from-run", self.first, "--out", out)
         self.assertEqual((code, stderr), (0, ""))
         written = json.loads(out.read_text(encoding="utf-8"))
-        project = bundle.load(written)                       # a bundle that holds, every seal re-checked
+        project = scope_keys.load(scope_keys.signed(written, "human:t", 1.0))   # every seal re-checked (lane A: its scope approved)
         self.assertEqual(sorted(project.stories), ["CARRIED", "S2"])      # S1's obligations carried, S2 as it was
         self.assertEqual(project.stories["S2"]["depends_on"], ["CARRIED"])
         self.assertEqual(project.plan.baseline, self.s1_commit)           # the journal's last commit

@@ -25,13 +25,14 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from aisef2.app import adapters as ad  # noqa: E402
-from aisef2.app import bundle, settings  # noqa: E402
+from aisef2.app import settings  # noqa: E402
 from aisef2.app import review_verify as V  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from aisef2.app.verify import verify  # noqa: E402
 from aisef2.journal import format3  # noqa: E402
 from tests.v2 import test_app_run as e2e  # noqa: E402
 from tests.v2.test_app_run import SETTINGS, client_config, provider  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 SECRET = "s3cr3t-value-0123456789"
 
@@ -43,7 +44,7 @@ class TheModelFinderKeepsAFindingThatDoesNotBlock(unittest.TestCase):
         cls._t = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls._t.cleanup)
         cls.tmp = pathlib.Path(cls._t.name).resolve()
-        cls.project = bundle.load(e2e.project_bundle(e2e.make_repo(cls.tmp / "source")))
+        cls.project = scope_keys.load(e2e.project_bundle(e2e.make_repo(cls.tmp / "source")))
         cls.client = cls.tmp / "client" / "opencode"
         cls.client.parent.mkdir()
         cls.client.write_text(f"#!{sys.executable}\nADD = {e2e.ADD!r}\nTEST = {e2e.TEST!r}\n" + e2e.FAKE_CLIENT)

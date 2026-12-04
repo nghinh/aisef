@@ -36,6 +36,7 @@ from aisef2.app import run as R  # noqa: E402
 from aisef2.journal import format3  # noqa: E402
 from tests.v2.test_app_run import ADD, FAKE_CLIENT, SETTINGS, TEST, client_config, git, make_repo, provider  # noqa: E402
 from tests.v2.test_v21_continue_usage import AUTHORING  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 RECORD, STARTED = "RUN.json", R.STARTED
 JOURNAL = pathlib.Path("run") / "journals" / "aisef-run.jsonl"
@@ -55,13 +56,14 @@ def setUpModule() -> None:
     doc, _ = bundle_cli.seal(AUTHORING, repo=tmp / "source")
     for c in ("BC-ADD", "BC-MUL"):
         doc = bundle_cli.approve(doc, c, "human:t", 1.0)
+    doc = scope_keys.signed(doc, "human:t", 1.0)     # lane A: and its scope, by the same human
     client = tmp / "client" / "opencode"
     client.parent.mkdir()
     client.write_text(f"#!{sys.executable}\nADD = {ADD!r}\nTEST = {TEST!r}\n" + FAKE_CLIENT, encoding="utf-8")
     client.chmod(0o755)
     (client.parent / "mode").write_text("write", encoding="utf-8")
     with mock.patch.object(ad, "scanner", lambda: ad.NoScanner()), mock.patch.dict(os.environ, client_config(tmp)):
-        run = R.execute(bundle.load(doc), settings.load(SETTINGS), tmp / "source", tmp / "first", transport=provider(),
+        run = R.execute(scope_keys.load(doc), settings.load(SETTINGS), tmp / "source", tmp / "first", transport=provider(),
                         client_exe=str(client), cals=R.calibrations())
     assert run["story_outcomes"]["S1"] == ["COMMIT"], run["story_outcomes"]
     first = tmp / "first"
@@ -341,18 +343,21 @@ class CarriedStory(Case):
         doc, _ = bundle_cli.seal(authoring, repo=FX.tmp / "source")
         for c in ("BC-ADD", "BC-MUL"):
             doc = bundle_cli.approve(doc, c, "human:t", 1.0)
-        record = dict(json.loads(FX.record), bundle_digest=bundle.load(doc).digest)   # the same run, this bundle
+        doc = scope_keys.signed(doc, "human:t", 1.0)     # lane A: and its scope
+        record = dict(json.loads(FX.record), bundle_digest=scope_keys.load(doc).digest)   # the same run, this bundle
         out, report = bundle_cli.continue_from(doc, self.moved(record=json.dumps(record)))
         self.assertEqual(report["carried"], ["S1"])
         self.assertEqual(out["stories"][report["carried_as"]]["tests"], sorted(names))
-        self.assertEqual(bundle.load(out).stories[report["carried_as"]]["tests"], sorted(names))
+        self.assertEqual(scope_keys.load(scope_keys.signed(out, "human:t", 1.0)).stories[report["carried_as"]]["tests"],
+                         sorted(names))     # lane A: a continuation loads once its scope is approved
 
     def test_a_carried_obligation_names_its_story_its_run_and_its_criterion_as_separate_words(self):
         doc, report = bundle_cli.continue_from(FX.doc, FX.first)
         anchor = R.anchor_in(FX.first)
         self.assertEqual(report["evidence_anchor"], anchor)
         self.assertRegex(anchor, r"^[0-9a-f]{64}$")
-        carried = [o for o in bundle.load(doc).plan.obligations if o.story_id == report["carried_as"]]
+        carried = [o for o in scope_keys.load(scope_keys.signed(doc, "human:t", 1.0)).plan.obligations   # lane A
+                   if o.story_id == report["carried_as"]]
         self.assertEqual([o.criterion_id for o in carried], ["C-ADD"])
         for o in carried:
             words = re.findall(r"[\w-]+", o.ownership_rationale)
@@ -382,7 +387,8 @@ class PredecessorWithoutManifest(Case):
         self.assertGreaterEqual(len(doc["description"].split()), len(anchored_doc["description"].split()))
 
         def rationales(d):
-            return [o.ownership_rationale for o in bundle.load(d).plan.obligations if o.story_id == report["carried_as"]]
+            return [o.ownership_rationale for o in scope_keys.load(scope_keys.signed(d, "human:t", 1.0)).plan.obligations
+                    if o.story_id == report["carried_as"]]      # lane A: a continuation loads once its scope is approved
 
         (without,), (anchored,) = rationales(doc), rationales(anchored_doc)
         # the slot holds a marker, not its wording: the literal is cut by the anchor's [:16] ('without a manife' —

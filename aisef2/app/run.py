@@ -458,6 +458,14 @@ def budget_stops(not_run: list[str], sessions: list[dict], budget) -> str | None
     return "; ".join(stops + ([exceeded] if exceeded else [])) or None
 
 
+def scope_record(project: Project) -> dict:
+    """Who signed the project's scope, with which key, and which trust anchor accepted it — as the record names it. A key
+    the invoker minted and passed as its own anchor is visible here (scope_signature: authentication on a host the
+    developer shares is advisory)."""
+    a = project.scope_approval
+    return {"approver": a.approver if a else None, "key_fingerprint": a.key_fingerprint if a else None, "trusted_by": project.scope_trusted_by}
+
+
 def execute(project: Project, settings: Settings, source: pathlib.Path, out: pathlib.Path, *, transport=None,
             client_exe: str | None = None, cals: tuple | None = None, clock=time.time,
             predecessor: pathlib.Path | None = None, accept_unaccounted: bool = False,
@@ -471,6 +479,10 @@ def execute(project: Project, settings: Settings, source: pathlib.Path, out: pat
     is written — a run refused after the claim leaves its own record and the one claim generation it took (append-only
     history on the predecessor, with the operator's `supersede_claim` assertion if given), never a rewrite — and it is a
     run, never a revision: nothing runs at it."""
+    if project.scope_trusted_by is None:    # no signed scope approval authenticated (scope_signature): a bundle of
+        # aisef-v2-project/1 read for identity, one loaded without a trust anchor, or a Project no load made
+        raise RunRefused("the project's scope approval is not authenticated (a bundle read for identity, or loaded "
+                         "without a trust anchor: `--trusted-approver`): nothing is run")
     # every path the run hands git or records is absolute: a relative --out given to `git -C out clone ... out/repo`
     # would clone into out/out/repo (found by the CLI integration run, V2.1)
     out, source = pathlib.Path(out).absolute(), pathlib.Path(source).absolute()
@@ -492,10 +504,10 @@ def execute(project: Project, settings: Settings, source: pathlib.Path, out: pat
     rec: dict = {"format": FORMAT, "bundle_digest": project.digest, "project": project.name, "plan_hash": project.plan.plan_hash,
                  "settings": settings.content, "started": clock(), "stage": "repository", "kernel_digest": kernel_digest(),
                  "platform": {"system": platform.system().lower(), "python": platform.python_version()},
-                 **({"continues": continues} if continues else {})}
+                 "scope": scope_record(project), **({"continues": continues} if continues else {})}
     with (out / STARTED).open("x", encoding="utf-8") as f:
         f.write(json.dumps({k: rec[k] for k in ("format", "bundle_digest", "project", "plan_hash", "started",
-                                                 "kernel_digest", "platform") if k in rec}
+                                                 "kernel_digest", "platform", "scope") if k in rec}
                            | {"settings_sha256": _sha(json.dumps(settings.content, sort_keys=True).encode()),
                               **({"continues": continues} if continues else {})}, indent=1, sort_keys=True) + "\n")
         f.flush()

@@ -36,6 +36,7 @@ from aisef2.probe import catalog  # noqa: E402
 from aisef2.product.approval import ContractApproval, Requirement  # noqa: E402
 from aisef2.product.compiler import ProbeRef, compile_spec  # noqa: E402
 from aisef2.product.contract import BehaviorContract, Subject  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 APP = "app:__main__"
 LONG = "x" * 250       # an approved outcome the 200-character cut of the reason lands inside
@@ -68,11 +69,11 @@ def _project() -> bundle.Project:
     facts = {cid: {"requirement": req.id, "section": "§1", "clause": clause, "clause_text": "it behaves",
                    "subject": "python -m app"} for cid, _, clause, *_ in ROWS}
     doc = "# Calc\n"
-    return bundle.load(bundle.dump(
+    return bundle.load(scope_keys.signed(bundle.dump(      # lane A: its scope approved by the same fixture owner
         name="calc", description="A calculator command.", requirements_path="docs/requirements.md",
         requirements_sha256=hashlib.sha256(doc.encode()).hexdigest(), product_roots=("app", "tests"), requirements=(req,),
         contracts=contracts, approvals=approvals, plan=plan, facts=facts,
-        stories={"S1": {"depends_on": [], "tests": ["tests/test_cli.py"]}}))
+        stories={"S1": {"depends_on": [], "tests": ["tests/test_cli.py"]}}), "human:fixture-owner", 1.0))
 
 
 PROJECT = _project()

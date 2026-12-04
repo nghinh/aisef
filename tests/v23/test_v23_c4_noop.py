@@ -24,9 +24,10 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from aisef2.app import adapters as ad, bundle  # noqa: E402
+from aisef2.app import adapters as ad  # noqa: E402
 from aisef2.arch.enums import EventType as T, Owner  # noqa: E402
 from tests.v2 import test_app_run as e2e  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 
 @unittest.skipUnless(os.name == "posix", "the fake client is a script started by its shebang (as in test_app_run)")
@@ -82,7 +83,7 @@ class CandidateEqualsBase(e2e.ProductBase):
         e2e.git(src, "add", "-A")
         e2e.git(src, "commit", "-qm", "the story's behaviour is already there")
         self.baseline = e2e.git(src, "rev-parse", "HEAD")
-        self.project = bundle.load(e2e.project_bundle(self.baseline))
+        self.project = scope_keys.load(e2e.project_bundle(self.baseline))
         self.mode("nothing")
         rec, n = self.counted()
         self.assertEqual(rec["story_outcomes"], {"S1": ["COMMIT"]})

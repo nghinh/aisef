@@ -111,8 +111,10 @@ class ContinueReportIsCanonicalText(Work):
 
 
 def _migrate_stub() -> tuple[dict, dict]:
-    """A fresh (candidate, report) per test: main mutates report['candidate'] in place."""
-    return {"stub": 1}, {"alpha": 1, "candidate": {}, "needs_owner_reapproval": None}
+    """A fresh (candidate, report) per test: main mutates report['candidate'] in place. Lane A: a migrate report always
+    carries `needs_owner_scope_approval` (a candidate's scope is approved by no one)."""
+    return {"stub": 1}, {"alpha": 1, "candidate": {}, "needs_owner_reapproval": None,
+                         "needs_owner_scope_approval": {"scope_hash": "0" * 64}}
 
 
 class MigrateWhenTheWrittenFileCannotBeReadBack(Work):

@@ -24,12 +24,12 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from aisef2.app import bundle  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
 from aisef2.app.verify import verify  # noqa: E402
 from aisef2.arch.enums import EventType as T  # noqa: E402
 from tests.v2 import test_app_run as e2e  # noqa: E402
 from tests.v2.test_v21_r3_usage_no_progress import SHA, TESTS, UNSAT, Script, events_of, repeat, report, written  # noqa: E402
+from tests.v2 import scope_keys  # noqa: E402
 
 
 class ConsecutiveMeansTheAttemptBefore(unittest.TestCase):
@@ -68,7 +68,7 @@ class TheBoundaryIsWhereTheJournalIsReconstructed(unittest.TestCase):
             (out / "run" / "journals").mkdir(parents=True)
             data = text.encode("utf-8")
             (out / "run" / "journals" / "aisef-run.jsonl").write_bytes(data)
-            project = bundle.load(e2e.project_bundle("a" * 40))
+            project = scope_keys.load(e2e.project_bundle("a" * 40))
             events = events_of(text)
             outcomes = R.outcomes_from(events)
             verdict, blocked, committed = R.delivery(project, events, outcomes, None, [])
