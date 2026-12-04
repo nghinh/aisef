@@ -421,15 +421,21 @@ class Armed(_Real):
         """X1b (Owner ruling 2026-12-04 B-3): every 10 ms a process forks its successor and exits, so a reading of the
         host one pid at a time rarely sees one alive and settle accepted the first reading that found nothing (8f081f9d:
         "gone"). Each process of the chain that ends is the controller's zombie: settle reads again while they appear,
-        and refuses past the grace, naming them. Alive after: never signalled."""
+        and refuses past the grace, naming them. Alive after: never signalled (once `done` exists the chain stops
+        handing off and its last process stays: a chain still handing off is alive at no reading of this test either)."""
+        done = self.tmp / "done"
         out = self.controller(start=[self.a("t", life=0, how="session",
-                                            argv=self.a("hop", how="hop", every=0.01, done=str(self.tmp / "never")))],
+                                            argv=self.a("hop", how="hop", every=0.01, done=str(done)))],
                               wait_s=1.0, grace_s=2.0, poll_s=0.2)
         self.assertIn("refused", out, out)
         self.assertRegex(out["refused"], r"^t: processes the run started are alive 2s after its ranges were released, "
                                          r"not signalled, identified by: .*; and [0-9]+ more started and ended unseen "
                                          r"since the reading before \(a hand-off chain\): \[[0-9]")
-        self.assertTrue(self.pids("hop"), out)                         # alive after: never signalled
+        done.write_text("done")
+        deadline = time.monotonic() + 10
+        while not self.pids("hop"):                                    # alive after: never signalled
+            self.assertLess(time.monotonic(), deadline, f"the chain did not outlive its controller: {out}")
+            time.sleep(0.1)
 
     def test_a_process_outside_the_run_and_another_controller_s_are_never_found(self):
         outside = subprocess.Popen(self.a("outside"), stdin=subprocess.DEVNULL)
