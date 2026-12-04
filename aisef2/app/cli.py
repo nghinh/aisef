@@ -120,8 +120,9 @@ def run(argv: list[str]) -> int:
                                                  "admit it to run")
             if project.scope_approval is None:
                 v.setdefault("notes", []).append(f"the bundle is {bundle.FORMAT_1}, which carries no human approval of its "
-                                                 "product scope: VERIFIED says the run is consistent with its journal and "
-                                                 "this bundle, not that a human approved its product_roots, tests or plan")
+                                                 "product scope: the verdict is about the run's consistency with its "
+                                                 "journal and this bundle, never that a human approved its product_roots, "
+                                                 "tests or plan")
             _print(v)
             return 0 if v["verdict"] == "VERIFIED" else 1
         s = settings.read(a.settings)

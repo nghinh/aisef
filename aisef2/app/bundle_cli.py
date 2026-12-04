@@ -8,7 +8,7 @@
     aisef bundle approve-scope B --approver human:NAME --out B2   the bundle's scope approved, by its human, once its
                      contracts are (product roots, each story's tests and depends_on, the plan, facts, requirements
                      document, name and description: an edit of any of them afterwards is refused at load)
-    aisef bundle lint B                                    approvals, admission (RFC §12), calibration, clause coverage
+    aisef bundle lint B                                     approvals, admission (RFC §12), calibration, clause coverage
     aisef bundle explain B                                  per story: each criterion, its contract, probe and class
     aisef bundle migrate IN --out OUT     a bundle of an earlier release, its plan re-bound to this release's spec ids;
                      the candidate it writes is new and carries only the approvals whose contract still means what it

@@ -602,7 +602,9 @@ class Runs(A.ProductBase):
         code, v, err = self.run_cli("--verify", "--project", p, "--out", self.tmp / "out")
         self.assertNotEqual(code, 0, err)
         self.assertNotEqual(v["verdict"], "VERIFIED")
-        self.assertTrue(any("carries no human approval of its product scope" in n for n in v["notes"]), v["notes"])
+        note = [n for n in v["notes"] if "carries no human approval of its product scope" in n]
+        self.assertEqual(len(note), 1, v["notes"])
+        self.assertNotIn("VERIFIED", note[0])       # fix round (review-boundary D5): on any verdict, the note claims none
         self.assertTrue(any("CR-8" in n and "release 2.2.0" in n for n in v["notes"]), v["notes"])
 
 
