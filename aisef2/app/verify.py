@@ -129,6 +129,9 @@ def _invariant_problems(rec: dict) -> tuple[list[str], list[str]]:
 
 
 def verify(project: Project, out: pathlib.Path, expect_anchor: str | None = None) -> dict:
+    if project.scope_approval is not None and project.scope_trusted_by is None:     # lane A: a signed scope, unchecked
+        return {"verdict": "REFUTED", "problems": ["the bundle's scope approval is not authenticated (load it with the "
+                                                   "operator's trust anchor): nothing is verified against it"]}
     problems: list[str] = []
     notes: list[str] = []
     try:

@@ -5,10 +5,13 @@
                      [--keep-approvals-from OLD]            (an earlier bundle's approvals that still bind are kept,
                                                              unless their contract's evaluation changed since)
     aisef bundle approve B --contract ID --approver human:NAME --out B2    one contract approved, by its human
-    aisef bundle approve-scope B --approver human:NAME --out B2   the bundle's scope approved, by its human, once its
-                     contracts are (product roots, each story's tests and depends_on, the plan, facts, requirements
-                     document, name and description: an edit of any of them afterwards is refused at load)
-    aisef bundle lint B                                     approvals, admission (RFC §12), calibration, clause coverage
+    aisef bundle sign-scope B --approver human:NAME --key KEY.pem --out B2   the bundle's scope signed (Ed25519) by
+                     its human, once its contracts are approved: every key of the bundle but the signature (contract
+                     approvals, product roots, each story's tests and depends_on, the plan, facts, requirements
+                     document, name and description) — an edit of any of them afterwards is refused at load
+    aisef bundle sign-scope B --approver human:NAME --show  what would be signed (the whole bundle): no key, no file
+    aisef bundle lint B [--trusted-approver human:NAME=PUBLIC_KEY ...]   approvals, the scope signature, admission
+                     (RFC §12), calibration, clause coverage; READY only with the trust anchor `aisef run` will be given
     aisef bundle explain B                                  per story: each criterion, its contract, probe and class
     aisef bundle migrate IN --out OUT     a bundle of an earlier release, its plan re-bound to this release's spec ids;
                      the candidate it writes is new and carries only the approvals whose contract still means what it
@@ -24,8 +27,8 @@ hold; the one review request K-NOWORK-001 keeps for a story without developer wo
 inheriting — and the other stories run as they were. Contracts and approvals are
 untouched (their semantics did not change). Run it against DIR/repo, the run's own clone, which holds the baseline,
 with `aisef run --parent DIR` to record the lineage. A bundle or kernel that changed is a new project, not a continuation.
-The continuation is a new scope (plan, baseline, stories): it is written with its scope unapproved (`scope_approval`
-null) and runs once a human approves it (`approve-scope`).
+The continuation is a new scope (plan, baseline, stories): it is written with its scope unsigned (`scope_approval`
+null) and runs once a human signs it (`sign-scope`).
 
 **The journal is read by the rule of `aisef run --verify`** (the same functions): it reads; it is the journal RUN.json
 names (digest and length); it reconstructs (every event, the hash chain, the sequence); and no control projection the
@@ -53,8 +56,12 @@ The authoring document (AUTHORING_FORMAT, schema: docs/v2.1/bundle-authoring.sch
 the kernel derives: no requirement, contract or plan hash, no spec id, no approval. `seal` derives them with the
 kernel's own constructors and this release's probe catalog; it never approves — an approval is a human's statement
 about one contract (`approve`, one contract per command, the approver named `human:<name>`). The tools cannot tell who
-types the command: keep the bundle and these commands away from the developer agent. Exit status: 0 done (lint:
-READY), 1 lint NOT_READY, 2 refused input.
+types the command: keep the bundle and these commands away from the developer agent. The scope is signed
+(Owner ruling 2026-12-04, A-Q4): `sign-scope` is the one command that reads a private key, and it is the human's, run
+on an account or host outside the developer's reach with an aisef install the developer cannot write; the key file is
+the operator's custody, which no tool can enforce (aisef2/app/scope_signature.py). Nothing here — `seal`, `approve`,
+`migrate`, `continue` — signs or carries a signature: what they write has `scope_approval` null. Exit status: 0 done
+(lint: READY), 1 lint NOT_READY, 2 refused input.
 
 `migrate` — V2.1 (ARCHITECTURE-EXCEPTION-V2-007): a ProductProofSpec binds its probe's capability (id, version, classes), no longer
 the bytes of its source. A bundle written for 2.0.0 names spec ids compiled under 2.0.0's source digests, so its plan
@@ -82,7 +89,7 @@ what the owner must approve again, by which command and signing nothing (`needs_
 the candidate and the files they write, and keep `human:NAME` for the owner to replace — `approve` refuses the
 placeholder), and which bundle this is (`candidate`: `bundle_digest` is the canonical digest `load` gives the project,
 `file_sha256` the sha256 of the file's bytes). Exit status 0 is a migration performed: the candidate does not load until
-its withheld contracts are approved and a human approves its scope (`needs_owner_scope_approval`), and `lint` says so
+its withheld contracts are approved and a human signs its scope (`needs_owner_scope_approval`), and `lint` says so
 (NOT_READY). `seal --keep-approvals-from` applies the same rule
 to the approvals it keeps (`approvals_withheld_semantic`); a caller of `seal` that hands it approvals must hand it
 `exposed` too (`exposure_of` the bundle they come from), or it refuses. Limit: a bundle an earlier build of `migrate`
@@ -102,7 +109,7 @@ import sys
 from typing import Mapping
 
 from aisef2.app import bundle as B
-from aisef2.app import lineage
+from aisef2.app import lineage, scope_signature
 from aisef2.arch.enums import ObligationRole, Polarity, SubjectAbsence, SubjectKind
 from aisef2.plan.obligation import EXPECTED_AT_PARENT, NOT_PREREGISTERED, Plan, PlanObligation
 from aisef2.probe import catalog
@@ -372,15 +379,20 @@ def _binds(ap: ContractApproval, requirements: Mapping[str, Requirement], contra
 
 
 PLACEHOLDER = B.PLACEHOLDER     # the approver a printed command carries for its reader to replace; `approve` refuses it
+PLACEHOLDER_KEY = "KEY"         # the key file a printed sign-scope carries: names no file, refused
+PLACEHOLDER_PUBLIC_KEY = "PUBLIC_KEY"   # the public key a printed --trusted-approver carries: not hex, refused
+#: what a printed command passes as the trust anchor, for its reader to replace (trust_of refuses it as printed)
+PLACEHOLDER_TRUST = f"{PLACEHOLDER}={PLACEHOLDER_PUBLIC_KEY}"
 
 
 def with_commands(report: Mapping, out: pathlib.Path | None = None) -> dict:
     """`report` (from `migrate`) with the commands that approve what the owner must approve again, one after the other:
     the first reads the candidate (`out`, the file it is written to; `candidate.json` when none is given), each next the
-    file the one before wrote (`<stem>.approved-N<suffix>`, beside it), then `approve-scope` reads the last of them and
-    writes `<stem>.scoped<suffix>` (`needs_owner_scope_approval`: a candidate's scope is never approved), and `then` lints
-    that file. Words as the operator's shell reads them (`_shell_word`); the approver is the one thing left to them.
-    Nothing here signs anything. Kept out of `migrate` itself, which prints no command and reaches no shell quoting."""
+    file the one before wrote (`<stem>.approved-N<suffix>`, beside it), then `sign-scope` reads the last of them and
+    writes `<stem>.signed<suffix>` (`needs_owner_scope_approval`: a candidate's scope is never signed), and `then` lints
+    that file with the trust anchor. Words as the operator's shell reads them (`_shell_word`); the approver, the key file
+    and the public key are left to them (placeholders each command refuses as printed). Nothing here signs anything.
+    Kept out of `migrate` itself, which prints no command and reaches no shell quoting."""
     todo = report["needs_owner_reapproval"]
     first = out or pathlib.Path("candidate.json")
     here, rows = first, []
@@ -390,11 +402,12 @@ def with_commands(report: Mapping, out: pathlib.Path | None = None) -> dict:
                      "command": f"aisef bundle approve {_shell_word(here)} --contract {_shell_word(row['contract'])} "
                                 f"--approver {PLACEHOLDER} --out {_shell_word(nxt)}"})
         here = nxt
-    scoped = first.with_name(f"{first.stem}.scoped{first.suffix}")
-    then = f"aisef bundle lint {_shell_word(scoped)}"
+    signed = first.with_name(f"{first.stem}.signed{first.suffix}")
+    then = f"aisef bundle lint {_shell_word(signed)} --trusted-approver {PLACEHOLDER_TRUST}"
     out_report = {**report, "needs_owner_scope_approval": {
-        **report["needs_owner_scope_approval"], "writes": str(scoped), "then": then,
-        "command": f"aisef bundle approve-scope {_shell_word(here)} --approver {PLACEHOLDER} --out {_shell_word(scoped)}"}}
+        **report["needs_owner_scope_approval"], "writes": str(signed), "then": then,
+        "command": f"aisef bundle sign-scope {_shell_word(here)} --approver {PLACEHOLDER} --key {PLACEHOLDER_KEY} "
+                   f"--out {_shell_word(signed)}"}}
     if todo is None:
         return out_report
     return {**out_report, "needs_owner_reapproval": {
@@ -402,8 +415,9 @@ def with_commands(report: Mapping, out: pathlib.Path | None = None) -> dict:
         "how": "nothing was signed. Each command writes a new file: the one it reads and one more approval, by the human "
                f"named in --approver, who has read the contract and the change above. Replace {PLACEHOLDER} by `human:` and "
                "your name (`approve` refuses the placeholder); run them in order, each reads what the one before wrote; "
-               "then approve the scope (`needs_owner_scope_approval.command`, by the human who read it: product roots, "
-               "stories, plan), and `then` lints what it wrote."}}
+               "then sign the scope (`needs_owner_scope_approval.command`, by the human who read it: the whole bundle, "
+               f"with their key in place of {PLACEHOLDER_KEY}), and `then` lints what it wrote with their public key in "
+               f"place of {PLACEHOLDER_PUBLIC_KEY}."}}
 
 
 def migrate(data: Mapping) -> tuple[dict, dict]:
@@ -411,8 +425,8 @@ def migrate(data: Mapping) -> tuple[dict, dict]:
     known release compiles from one of its approved contracts. The candidate is a new bundle: its plan re-bound, and
     its approvals only those that still bind and whose contract no declared capability change evaluates differently
     (module docstring); the input and its approvals are never written. The commands that approve what it withholds are
-    `with_commands`'s. The candidate is of this release's format, its scope approved by no one (`scope_approval` null,
-    whatever the input held): the scope is a human's to approve (`approve-scope`), never migrate's."""
+    `with_commands`'s. The candidate is of this release's format, its scope signed by no one (`scope_approval` null,
+    whatever the input held): the scope is a human's to sign (`sign-scope`), never migrate's."""
     if not isinstance(data, Mapping) or data.get("format") not in (B.FORMAT, B.FORMAT_1):
         raise MigrationError(f"not a project bundle of format {B.FORMAT} or {B.FORMAT_1}")
     B.shape_problems(data)
@@ -488,13 +502,14 @@ def migrate(data: Mapping) -> tuple[dict, dict]:
               "needs_owner_reapproval": {"contracts": reapprove} if reapprove else None,
               "candidate": {"bundle_digest": hashlib.sha256(B._canonical(candidate)).hexdigest(),
                             "bundle_digest_is": "sha256 of the candidate's canonical JSON as written (sorted keys, no "
-                                                "spaces); approving its scope adds scope_approval and changes it, as "
-                                                "each contract approval does; `file_sha256`, when the command wrote the "
-                                                "file, is the sha256 of that file's bytes",
+                                                "spaces); each contract approval and the scope signature change it; "
+                                                "`file_sha256`, when the command wrote the file, is the sha256 of that "
+                                                "file's bytes",
                             "plan_id": new_plan.id, "plan_hash": new_plan.plan_hash, "contracts": len(contracts),
                             "approvals_kept": len(candidate["approvals"]), "contracts_to_approve": len(reapprove),
                             "loads": False},
-              "needs_owner_scope_approval": {"scope_hash": B.scope_hash(candidate)},
+              # what a scope signature binds, of the candidate as written (each contract approval still owed changes it)
+              "needs_owner_scope_approval": {"bundle_hash": B.bundle_hash(candidate)},
               "limits": list(LIMITS)}
     return candidate, report
 
@@ -722,24 +737,6 @@ def approve(bundle: Mapping, contract_id: str, approver: str, at: float) -> dict
     return {**dict(bundle), "approvals": [*bundle["approvals"], *new]}
 
 
-def approve_scope(bundle: Mapping, approver: str, at: float) -> dict:
-    """The bundle with `approver`'s ScopeApproval of its scope (`B.scope_hash`): only a bundle of this release's format
-    that every other check of `load` admits — its contracts approved first — and whose scope no approval binds yet (a
-    stale one is replaced). ScopeApproval refuses an approver that is not `human:<name>`, and the placeholder."""
-    if not isinstance(bundle, Mapping) or bundle.get("format") != B.FORMAT:
-        raise B.BundleError(f"not a project bundle of format {B.FORMAT} (a bundle of {B.FORMAT_1}: `aisef bundle "
-                            "migrate` it first)")
-    try:
-        B.load(bundle)
-    except B.ScopeUnapproved:
-        pass
-    else:
-        raise B.BundleError(f"its scope is already approved, by {bundle['scope_approval']['approver']!r}: nothing to approve")
-    doc = {**dict(bundle), "scope_approval": plain(B.ScopeApproval(B.scope_hash(bundle), approver, at))}
-    B.load(doc)     # the approval binds what it was given: a check, never a repair
-    return doc
-
-
 def _spec_rows(bundle: Mapping) -> dict[str, dict]:
     """criterion -> what the plan's obligation proves, compiled without the approval gate (ids only)."""
     contracts = {c["id"]: BehaviorContract.from_json(c) for c in bundle["contracts"]}
@@ -845,27 +842,37 @@ def facts_oracle_content(bundle: Mapping) -> list[str]:
     return sorted(set(out))
 
 
-def lint(bundle: Mapping) -> dict:
-    """READY when every contract is approved, the bundle loads — its scope approved by a human (`scope`) — and the plan
-    is admitted (the nine static checks, with this release's calibrations) and every requirement is covered; otherwise
-    NOT_READY and why. `facts_oracle_content` (G8a) is
-    informational: the oracle's own values in public facts text, named, never a verdict flip."""
+def lint(bundle: Mapping, trust: scope_signature.Trust | None = None) -> dict:
+    """READY when every contract is approved, the bundle loads — its scope signed by a human whose key `trust` (the
+    operator's anchor, as `aisef run` will be given it) holds (`scope`) — and the plan is admitted (the nine static
+    checks, with this release's calibrations) and every requirement is covered; otherwise NOT_READY and why: without
+    `trust`, never READY. `facts_oracle_content` (G8a) is informational: the oracle's own values in public facts text,
+    named, never a verdict flip."""
     B.shape_problems(bundle)
     out = {"to_approve": unapproved(bundle), "coverage": coverage(bundle),
            "facts_oracle_content": facts_oracle_content(bundle)}
     rows = _spec_rows(bundle)
     out["criteria_without_calibration"] = sorted(c for c, r in rows.items() if r.get("calibrated") is False)
     out["criteria_without_contract"] = sorted(c for c, r in rows.items() if r["contract"] is None)
-    # what a scope approval would bind, and the one the bundle carries; whether it binds is `load`'s: admission says
-    out["scope"] = {"scope_hash": B.scope_hash(bundle), "approval": bundle.get("scope_approval")}
+    # what a scope signature binds, the one the bundle carries and the anchor it verified under; whether it binds and
+    # verifies is `load`'s and scope_signature's: admission says
+    out["scope"] = {"bundle_hash": B.bundle_hash(bundle), "approval": bundle.get("scope_approval"), "trusted_by": None}
     if out["to_approve"]:
         out["admission"] = "not run: an unapproved contract does not compile (approve it, then lint again)"
     else:
         from aisef2.app import run as R
         try:
-            out["admission"] = R.admit(B.load(bundle), R.calibrations())
+            if trust is None:
+                B.load(bundle)
+                out["admission"] = {"admitted": False, "failed": [{"check": "scope signature",
+                                                                    "problems": [scope_signature.NO_TRUST]}]}
+            else:
+                project = scope_signature.load(bundle, trust)
+                out["scope"]["trusted_by"] = project.scope_trusted_by
+                out["admission"] = R.admit(project, R.calibrations())
         except B.BundleError as e:
-            out["admission"] = {"admitted": False, "failed": [{"check": "load", "problems": [str(e)]}]}
+            check = "scope signature" if isinstance(e, scope_signature.ScopeUnauthenticated) else "load"
+            out["admission"] = {"admitted": False, "failed": [{"check": check, "problems": [str(e)]}]}
     uncovered = [r for r, v in out["coverage"]["requirements"].items() if v["status"] == "UNCOVERED"]
     ready = (not out["to_approve"] and isinstance(out["admission"], dict) and out["admission"]["admitted"]
              and not uncovered and not out["coverage"]["criteria_citing_no_requirement_of_the_bundle"])
@@ -1096,7 +1103,7 @@ def continue_from(data: Mapping, run_dir: pathlib.Path, *, leave_out_unidentifie
            "description": f"{data['description']} — continued from the run anchored {anchor or '(no manifest)'}"}
     try:
         B.load(out)
-    except B.ScopeUnapproved:   # raised last, every other check held: a continuation is a new scope, a human's to approve
+    except B.ScopeUnapproved:   # raised last, every other check held: a continuation is a new scope, a human's to sign
         pass
     account = lineage.lineage_account(run_dir)      # the lineage ending at the run, as `aisef run --parent` will account it
     report = {"carried": done, "carried_as": carried, "baseline": baseline, "run": str(run_dir), "evidence_anchor": anchor,
@@ -1123,19 +1130,22 @@ def continue_from(data: Mapping, run_dir: pathlib.Path, *, leave_out_unidentifie
               f"{len(reconciled['items'])} effect(s) the journal does not confirm are left out of the continuation's "
               f"baseline {baseline[:12]} (each identified in `unconfirmed`); their stories run again",
               "remaining": [s for s in project.stories if s not in done],
-              # a continuation is a new scope (plan, baseline, stories): no approval of the run's bundle carries over
-              "scope_hash": B.scope_hash(out), "scope_approved": False,
+              # a continuation is a new scope (plan, baseline, stories): no signature of the run's bundle carries over
+              "bundle_hash": B.bundle_hash(out), "scope_signed": False,
               "next": ("" if not account["unread"] else "restore the evidence listed in `unread` first (`aisef run --parent` "
                        "is refused until then, whatever the flags), then: ") +
-                      f"aisef bundle approve-scope <this bundle> --approver {PLACEHOLDER} --out <approved>, then "
-                      f"aisef run --project <approved> --repo {_shell_word(repo)} --parent {_shell_word(run_dir)} "
-                      "--settings S --out NEW"}
+                      f"aisef bundle sign-scope <this bundle> --approver {PLACEHOLDER} --key {PLACEHOLDER_KEY} --out "
+                      f"<signed>, then aisef run --project <signed> --trusted-approver {PLACEHOLDER_TRUST} --repo "
+                      f"{_shell_word(repo)} --parent {_shell_word(run_dir)} --settings S --out NEW"}
     return out, report
 
 
 def _read(path: pathlib.Path) -> dict:
+    """The JSON document at `path`; a key written twice in an object is refused (`bundle.parse`)."""
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        return B.parse(path.read_text(encoding="utf-8"))
+    except B.BundleError as e:
+        raise B.BundleError(f"{path}: {e}") from None
     except (OSError, UnicodeDecodeError, ValueError) as e:
         raise B.BundleError(f"{path}: cannot be read as JSON ({type(e).__name__})") from e
 
@@ -1152,6 +1162,27 @@ def _create(path: pathlib.Path, text: str) -> None:
 
 def _write_new(path: pathlib.Path, doc: dict) -> None:
     _create(path, json.dumps(doc, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
+
+
+#: what a scope signature does not bind, said where one is made (Owner questions OQ3, OQ4: option (a), unbound)
+NOT_BOUND = ("the run settings (review policy, confinement, client pin, budget, limits, timeouts) and the aisef release "
+             "are the operator's: this signature does not bind them (RUN.json records the settings, and the kernel "
+             "digest)")
+
+
+def _replaced(src: Mapping) -> dict | None:
+    """The scope approval `src` carries, which signing replaces, as it reads — its signature never checked here."""
+    sa = src.get("scope_approval") if isinstance(src, Mapping) else None
+    if sa is None:
+        return None
+    try:
+        a = B.ScopeApproval.parse(sa)
+    except B.BundleError as e:
+        return {"malformed": str(e), "signature_checked": False}
+    binds = (a.bundle_format, list(a.product_roots), a.bundle_hash) == (src.get("format"), src.get("product_roots"),
+                                                                        B.bundle_hash(src))
+    return {"approver": a.approver, "key_fingerprint": a.key_fingerprint, "bundle_hash": a.bundle_hash, "binds": binds,
+            "signature_checked": False}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1172,13 +1203,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--contract", required=True)
     ap.add_argument("--approver", required=True, help="human:<name> — the person approving")
     ap.add_argument("--out", type=pathlib.Path, required=True)
-    sc = sub.add_parser("approve-scope", help="approve the bundle's scope (product roots, each story's tests and depends_on, "
-                                              "the plan, facts, requirements document) as a named human")
+    sc = sub.add_parser("sign-scope", help="sign the bundle's scope — the whole bundle — as a named human, with your own "
+                                           "Ed25519 key, on an account or host the developer cannot reach")
     sc.add_argument("bundle", type=pathlib.Path)
-    sc.add_argument("--approver", required=True, help="human:<name> — the person approving")
-    sc.add_argument("--out", type=pathlib.Path, required=True)
-    for name, text in (("lint", "approvals, admission, calibration, clause coverage"), ("explain", "each criterion, plainly")):
-        sub.add_parser(name, help=text).add_argument("bundle", type=pathlib.Path)
+    sc.add_argument("--approver", required=True, help="human:<name> — the person signing")
+    sc.add_argument("--key", type=pathlib.Path, help="your private key: an unencrypted PKCS#8 PEM Ed25519 key "
+                                                     "(openssl genpkey -algorithm ed25519), readable by you only")
+    sc.add_argument("--out", type=pathlib.Path)
+    sc.add_argument("--show", action="store_true", help="print what would be signed; read no key, write nothing")
+    ln = sub.add_parser("lint", help="approvals, the scope signature, admission, calibration, clause coverage")
+    ln.add_argument("bundle", type=pathlib.Path)
+    ln.add_argument("--trusted-approver", action="append", metavar="human:NAME=PUBLIC_KEY",
+                    help="an approver whose scope signature you accept (repeatable): a value, never a path")
+    sub.add_parser("explain", help="each criterion, plainly").add_argument("bundle", type=pathlib.Path)
     c = sub.add_parser("continue", help="the stories a run did not commit, from what it did commit")
     c.add_argument("bundle", type=pathlib.Path)
     c.add_argument("--from-run", type=pathlib.Path, required=True)
@@ -1213,18 +1250,37 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps({"written": str(a.out), "approved": a.contract, "by": a.approver,
                               "still_to_approve": unapproved(doc)}, indent=1, sort_keys=True))
             return 0
-        if a.command == "approve-scope":
-            import time
+        if a.command == "sign-scope":
+            if not a.show and (a.key is None or a.out is None):
+                p.error("sign-scope needs --key and --out (or --show)")
+            if a.show and (a.key is not None or a.out is not None):
+                p.error("--show reads no key and writes nothing: give neither --key nor --out")
             src = _read(a.bundle)
-            doc = approve_scope(src, a.approver, time.time())
+            if a.approver == PLACEHOLDER:
+                raise B.BundleError(f"{PLACEHOLDER} is the placeholder of a printed command, not a person: write "
+                                    "`human:` and your name")
+            if a.show:
+                doc = scope_signature.unsigned(src)
+                print(json.dumps({"approver": a.approver, "bundle_hash": B.bundle_hash(doc), "replaced": _replaced(src),
+                                  "not_bound": NOT_BOUND,
+                                  "signs": {k: v for k, v in doc.items() if k != "scope_approval"}},
+                                 indent=1, sort_keys=True, ensure_ascii=False))
+                return 0
+            import time
+            key = scope_signature.read_key(a.key)
+            doc = scope_signature.signed(src, a.approver, key, int(time.time()))
             _write_new(a.out, doc)
-            plan = doc["plan"]
-            # `replaced`: the stale approval this one replaces (its approver and the scope_hash they approved), or null
-            print(json.dumps({"written": str(a.out), "by": a.approver, "replaced": src["scope_approval"], "approved_scope": {
-                "scope_hash": doc["scope_approval"]["scope_hash"], "name": doc["name"], "description": doc["description"],
-                "requirements_document": doc["requirements_document"], "product_roots": doc["product_roots"],
-                "stories": doc["stories"], "plan": {"id": plan["id"], "baseline": plan["baseline"],
-                                                    "plan_hash": plan["plan_hash"], "obligations": len(plan["obligations"])}}},
+            payload, plan = doc["scope_approval"]["payload"], doc["plan"]
+            print(json.dumps({"written": str(a.out), "approver": a.approver, "key_fingerprint": payload["key_fingerprint"],
+                              "public_key": key.pubkey_hex, "replaced": _replaced(src), "not_bound": NOT_BOUND,
+                              "signed_scope": {"bundle_hash": payload["bundle_hash"], "name": doc["name"],
+                                               "description": doc["description"],
+                                               "requirements_document": doc["requirements_document"],
+                                               "product_roots": doc["product_roots"], "stories": doc["stories"],
+                                               "plan": {"id": plan["id"], "baseline": plan["baseline"],
+                                                        "plan_hash": plan["plan_hash"],
+                                                        "obligations": len(plan["obligations"]),
+                                                        "plan_quality_policy": plan["plan_quality_policy"]}}},
                              indent=1, sort_keys=True))
             return 0
         if a.command == "continue":
@@ -1241,7 +1297,8 @@ def main(argv: list[str] | None = None) -> int:
                 raise B.BundleError(f"not a project bundle of format {B.FORMAT}" + (
                     f" (a bundle of {B.FORMAT_1}: `aisef bundle migrate` it, then approve its scope)"
                     if isinstance(doc, Mapping) and doc.get("format") == B.FORMAT_1 else ""))
-            report = lint(doc) if a.command == "lint" else explain(doc)
+            report = explain(doc) if a.command == "explain" else lint(
+                doc, scope_signature.trust_of(a.trusted_approver) if a.trusted_approver else None)
             print(json.dumps(report, indent=1, sort_keys=True, default=str))
             return 0 if a.command == "explain" or report["verdict"] == "READY" else 1
         if a.out.exists():      # refused before any work; the exclusive create below is what guarantees it

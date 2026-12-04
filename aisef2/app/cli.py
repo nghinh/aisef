@@ -1,11 +1,19 @@
 """`aisef run`: the V2 product command.
 
-    aisef run --project BUNDLE --settings SETTINGS --repo REPO --out DIR [--anchor-out FILE] [--parent RUN]
-                                                                          run the project's plan on REPO (a new DIR)
-    aisef run --check --project BUNDLE --settings SETTINGS --repo REPO      everything before the provider: no request
+    aisef run --project BUNDLE --trusted-approver T --settings SETTINGS --repo REPO --out DIR [--anchor-out FILE]
+              [--parent RUN]                                              run the project's plan on REPO (a new DIR)
+    aisef run --check --project BUNDLE --trusted-approver T --settings SETTINGS --repo REPO
+                                                                          everything before the provider: no request
                                                                           (review.finder "ocr": its binary asked too)
-    aisef run --verify --project BUNDLE --out DIR [--expect-anchor A]     re-derive a finished run from its journal
+    aisef run --verify --project BUNDLE --trusted-approver T --out DIR [--expect-anchor A]
+                                                                          re-derive a finished run from its journal
                                                                           and evidence (A: the anchor the run printed)
+
+T (`human:NAME=PUBLIC_KEY`, repeatable) is the trust anchor: the approvers whose signature of the bundle's scope the
+operator accepts, given as values kept where the developer cannot write. A bundle of aisef-v2-project/1 (2.0-2.2)
+carries no signed scope: it is `--verify`ed for identity only, and without T. On a host the developer shares, the
+authentication of a run or `--check` is advisory; the authoritative one is the Owner's `--verify` with T and the anchor,
+from outside that boundary (aisef2/app/scope_signature.py).
 
 Exit status: 0 the delivery verdict is PASS (check: ready; verify: VERIFIED); 1 FAIL or NOT_REACHED (verify: REFUTED);
 2 refused before the run began (an input that does not hold, an identity stop, the review's OCR binary that is not
@@ -21,7 +29,7 @@ import re
 import sys
 import tempfile
 
-from aisef2.app import bundle, bundle_cli, confine, lineage, preflight, settings
+from aisef2.app import bundle, bundle_cli, confine, lineage, preflight, scope_signature, settings
 from aisef2.app import grade as G
 from aisef2.app import run as R
 from aisef2.app.client import SessionRefused
@@ -33,7 +41,10 @@ def _parser() -> argparse.ArgumentParser:
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="check the inputs and the plan's admission; no provider request")
     mode.add_argument("--verify", action="store_true", help="verify a finished run directory against its journal")
-    p.add_argument("--project", required=True, type=pathlib.Path, help="the project bundle (aisef-v2-project/2)")
+    p.add_argument("--project", required=True, type=pathlib.Path, help="the signed project bundle (aisef-v2-project/2)")
+    p.add_argument("--trusted-approver", action="append", metavar="human:NAME=PUBLIC_KEY",
+                   help="an approver whose scope signature you accept (repeatable): a value kept where the developer "
+                        "cannot write, never a path")
     p.add_argument("--settings", type=pathlib.Path, help="the run settings (aisef-v2-run/1)")
     p.add_argument("--repo", type=pathlib.Path, help="the project's git repository (cloned; never written)")
     p.add_argument("--out", type=pathlib.Path, help="the run directory (a new one to run; an existing one to verify)")
@@ -85,27 +96,33 @@ def run(argv: list[str]) -> int:
     try:
         release = None
         try:
-            project = bundle.read(a.project)
+            project = scope_signature.read(a.project, scope_signature.trust_of(a.trusted_approver))
         except bundle.BundleError as refused:
-            # CR-8 (docs/v2.3/COMPATIBILITY-MATRIX.md), `--verify` only: a bundle an earlier release ran names spec ids
-            # under that release's probe identities, which this release's probes no longer compile once a capability
-            # moved. It is compiled for IDENTITY under the newest release of bundle_cli.RELEASES that compiles it: its
-            # digest is its own bytes, nothing is re-bound, nothing runs. No known release compiles it: the refusal
-            # stands. A run and --check take this release's probes only (an earlier bundle: `aisef bundle migrate`).
-            # A bundle of aisef-v2-project/1 (2.0-2.2) carries no scope approval: it loads only here, for identity; one
-            # of this release's format is scope-checked on this path too (a stale scope is refused, never VERIFIED).
+            # CR-8 (docs/v2.3/COMPATIBILITY-MATRIX.md), `--verify` of a bundle of aisef-v2-project/1 (2.0-2.2) only: it
+            # carries no scope approval, and an earlier release ran it under spec ids of that release's probe
+            # identities, which this release's probes no longer compile once a capability moved. It is compiled for
+            # IDENTITY under the newest release of bundle_cli.RELEASES that compiles it: its digest is its own bytes,
+            # nothing is re-bound, nothing runs. No known release compiles it: refused. A bundle of this release's
+            # format never takes this path: without its signature authenticated it is never VERIFIED.
             if not a.verify:
                 raise
             try:
-                data = json.loads(a.project.read_text(encoding="utf-8"))
+                data = bundle.parse(a.project.read_text(encoding="utf-8"))
+            except bundle.BundleError as e:     # a key written twice: refused, whatever the format
+                raise bundle.BundleError(f"{a.project}: {e}") from None
             except (OSError, ValueError):
                 raise refused from None
+            if not isinstance(data, dict) or data.get("format") != bundle.FORMAT_1:
+                raise refused from None
+            if a.trusted_approver:
+                raise bundle.BundleError(f"a bundle of {bundle.FORMAT_1} carries no signed scope: --verify it without "
+                                         "--trusted-approver, for historical identity") from None
             for release in reversed(bundle_cli.RELEASES):
                 try:
                     project = bundle_cli.load_for_release(data, release)
                     break
-                except bundle.BundleError:
-                    pass
+                except bundle.BundleError as e:
+                    refused = e
             else:
                 raise refused from None
         if a.verify:
@@ -123,6 +140,7 @@ def run(argv: list[str]) -> int:
                                                  "product scope: the verdict is about the run's consistency with its "
                                                  "journal and this bundle, never that a human approved its product_roots, "
                                                  "tests or plan")
+            v["scope"] = {"authenticated": project.scope_trusted_by is not None, **R.scope_record(project)}
             _print(v)
             return 0 if v["verdict"] == "VERIFIED" else 1
         s = settings.read(a.settings)
@@ -137,6 +155,7 @@ def run(argv: list[str]) -> int:
             ocr = R.ocr_identity(s)     # V2.1: the review's binary, asked here too — before any run, no request
             ready = adm["admitted"] and not (conf and conf["problems"]) and not (ocr and ocr["status"] != "PASSED")
             _print({"project": project.name, "plan_hash": project.plan.plan_hash, "route": s.route, "admission": adm,
+                    "scope": R.scope_record(project),
                     **({"confinement": conf} if conf is not None else {}),
                     **({"ocr_identity": ocr} if ocr is not None else {}), "ready": ready})
             return 0 if ready else 2

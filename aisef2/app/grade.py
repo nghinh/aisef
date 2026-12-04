@@ -1,6 +1,6 @@
 """`aisef grade`: grade a candidate that already exists against an approved bundle (B5, first executable slice).
 
-    aisef grade --project BUNDLE --repo REPO --head REF --out DIR
+    aisef grade --project BUNDLE --trusted-approver human:NAME=PUBLIC_KEY --repo REPO --head REF --out DIR
 
 The contract is docs/v2.3/drafts/B5-GRADE-CONTRACT.md. The candidate is the diff `bundle baseline .. REF` of REPO. It
 goes through the kernel's one story path (`story_runner.run_story`) with `StoryInputs.candidate` given: admission at
@@ -19,12 +19,14 @@ There is no RUN.json, RUN.started.json or EVIDENCE.json: a grade directory is no
 (`aisef run --verify`, `--parent`, `aisef bundle continue`) finds no run record in it.
 
 What the record states, because it is true of this slice: `review.ran` false; `authenticity` — consistent with the
-journal, not authenticated (nothing is signed, there is no anchor); `confinement` — none: the candidate's tests and
-the code the probes exercise ran under the privileges of whoever ran the command, and a process they detach can
-outlive the grade (on macOS undetected) and rewrite this directory: the exit status is the verdict, GRADE.json is not
-evidence against the candidate it graded; `scope` — the product roots and tests enforced, the scope_hash a human's
-scope approval binds (who, when): an edit of the scope after it was approved is refused at load, before anything is
-written.
+journal, not authenticated (this record and the journal are not signed, there is no anchor); `confinement` — none: the
+candidate's tests and the code the probes exercise ran under the privileges of whoever ran the command, and a process
+they detach can outlive the grade (on macOS undetected) and rewrite this directory: the exit status is the verdict,
+GRADE.json is not evidence against the candidate it graded; `scope` — the product roots and tests enforced, and the
+human's signed scope approval that binds the bundle (bundle_hash, who, which key, when) and the trust anchor it verified
+under (`--trusted-approver`, required): an edit of the bundle after it was signed is refused at load, a signature the
+anchor does not accept at authentication, both before anything is written. On a host the developer shares, that
+authentication is advisory (aisef2/app/scope_signature.py): `trusted_by` names the key that was accepted.
 
 Exit status: 0 the verdict is PASS; 1 FAIL (the failing obligation under `failing`); 2 refused, or any error — an
 unexpected exception is never a verdict, and the record it leaves is never PASS."""
@@ -42,7 +44,7 @@ import sys
 import time
 
 from aisef2.app import adapters as ad
-from aisef2.app import bundle, diagnostics, tripwire
+from aisef2.app import bundle, diagnostics, scope_signature, tripwire
 from aisef2.app import run as R
 from aisef2.app.bundle import Project
 from aisef2.arch.enums import Enforcement, Owner
@@ -65,16 +67,17 @@ RUN_ID = "aisef-grade"
 #: fixed in this slice: a grade has no settings document (the probes' and the tools' deadlines, in seconds)
 TIMEOUTS_S = {"probe": 60.0, "tool": 120.0}
 REVIEW = {"ran": False, "statement": "no review ran: grade mode has no reviewer and sends no provider request"}
-AUTHENTICITY = ("consistent, not authenticated: the verdict is re-derived from this directory's journal, nothing is "
-                "signed and there is no evidence anchor — whoever can write this directory can rewrite both")
+AUTHENTICITY = ("consistent, not authenticated: the verdict is re-derived from this directory's journal; this record and "
+                "the journal are not signed (only the bundle's scope approval is) and there is no evidence anchor — "
+                "whoever can write this directory can rewrite both")
 CONFINEMENT = ("none: the candidate's tests and the code the probes exercise ran unconfined, under the privileges of "
                "the user who ran `aisef grade`; a process they detach (setsid) is not stopped and, on macOS, not "
                "detected: it can outlive the grade and rewrite this directory, this record included — the exit status "
                "of `aisef grade` is the verdict, this file is not evidence against the candidate it graded")
 VERIFY = "not supported: `aisef run --verify` refuses a grade directory in this release"
-SCOPE_BOUND = ("a human's scope approval binds it (scope_hash: every key of the bundle but its approvals — product_roots, "
-               "each story's tests and depends_on, the plan, the facts, the requirements document, name and description): "
-               "an edit after the approval is refused at load; the approval is a name attestation, nothing is signed")
+SCOPE_BOUND = ("a human's signed scope approval binds it (bundle_hash: every key of the bundle but the approval — "
+               "contract approvals included — and product_roots explicitly), verified at grade time against the "
+               "operator's --trusted-approver: an edit after the signature is refused at load")
 #: what the probe observations are to a grade: the first clause of diagnostics.AUTHORITY holds; its --verify clause does not
 DIAGNOSTICS_AUTHORITY = (diagnostics.AUTHORITY.split(";", 1)[0] + "; nothing checks them against the journal: "
                          "`aisef run --verify` refuses a grade directory")
@@ -146,9 +149,9 @@ def _write_record(out: pathlib.Path, rec: dict) -> None:
 def grade(project: Project, source: pathlib.Path, head: str, out: pathlib.Path, *, clock=time.time) -> dict:
     """Grade `head` of the repository `source` against `project`; the record (also <out>/GRADE.json, whatever happens
     once <out> exists). Raises `run.RunRefused` for an input that does not hold."""
-    if project.scope_approval is None:      # a bundle of aisef-v2-project/1 (identity only), or a Project no load made
-        raise R.RunRefused("the project carries no human approval of its scope (a bundle of aisef-v2-project/1 is read "
-                           "for identity only): nothing is graded — `aisef bundle migrate` it, then approve its scope")
+    if project.scope_trusted_by is None:    # no signed scope approval authenticated (scope_signature): a bundle of
+        # aisef-v2-project/1 read for identity, one loaded without a trust anchor, or a Project no load made
+        raise R.RunRefused("the project's scope approval is not authenticated (`--trusted-approver`): nothing is graded")
     out, source = pathlib.Path(out).absolute(), pathlib.Path(source).absolute()
     stories = project.order()
     if len(stories) != 1:
@@ -166,9 +169,10 @@ def grade(project: Project, source: pathlib.Path, head: str, out: pathlib.Path, 
     rec: dict = {"format": FORMAT, "mode": "grade", "project": project.name, "bundle_digest": project.digest,
                  "plan_hash": project.plan.plan_hash, "baseline": project.plan.baseline, "head": head, "candidate": None,
                  "scope": {"product_roots": sorted(project.product_roots), "tests": list(project.stories[stories[0]]["tests"]),
-                           "bound": SCOPE_BOUND, "scope_hash": project.scope_approval.scope_hash,
+                           "bound": SCOPE_BOUND, "bundle_hash": project.scope_approval.bundle_hash,
                            "approved_by": project.scope_approval.approver,
-                           "approved_at": project.scope_approval.approved_at},
+                           "key_fingerprint": project.scope_approval.key_fingerprint,
+                           "approved_at": project.scope_approval.approved_at, "trusted_by": project.scope_trusted_by},
                  "started": clock(), "stage": "invariants", "kernel_digest": R.kernel_digest(),
                  "platform": {"system": platform.system().lower(), "python": platform.python_version()},
                  "review": REVIEW, "authenticity": AUTHENTICITY, "confinement": CONFINEMENT, "verify": VERIFY}
@@ -266,13 +270,16 @@ def grade(project: Project, source: pathlib.Path, head: str, out: pathlib.Path, 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="aisef grade", description="Grade a candidate that already exists (the diff bundle "
                                 "baseline .. REF) against an approved bundle: no developer, no reviewer, no provider.")
-    p.add_argument("--project", required=True, type=pathlib.Path, help="the approved project bundle (aisef-v2-project/2)")
+    p.add_argument("--project", required=True, type=pathlib.Path, help="the signed project bundle (aisef-v2-project/2)")
+    p.add_argument("--trusted-approver", action="append", metavar="human:NAME=PUBLIC_KEY",
+                   help="an approver whose scope signature you accept (repeatable): a value kept where the developer "
+                        "cannot write, never a path")
     p.add_argument("--repo", required=True, type=pathlib.Path, help="the project's git repository (cloned; never written)")
     p.add_argument("--head", required=True, metavar="REF", help="the candidate: a branch, a tag or a commit SHA of REPO")
     p.add_argument("--out", required=True, type=pathlib.Path, help="the grade directory (a new one; it stays as the record)")
     a = p.parse_args(argv)
     try:
-        rec = grade(bundle.read(a.project), a.repo, a.head, a.out)
+        rec = grade(scope_signature.read(a.project, scope_signature.trust_of(a.trusted_approver)), a.repo, a.head, a.out)
     except (bundle.BundleError, R.RunRefused) as e:
         print(f"aisef grade: refused: {e}", file=sys.stderr)
         return 2

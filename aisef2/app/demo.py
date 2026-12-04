@@ -15,7 +15,14 @@ code and then evaluates `add(1, 1)` on it to show the gap the proof never promis
 
 The project, the seal→approve path, and `run.execute` / `verify` are the real product; only
 the developer and the provider are doubles, because running with no network and no model is
-the whole point. It is the same end-to-end path tests/v2/test_app_run.py exercises, shipped."""
+the whole point. It is the same end-to-end path tests/v2/test_app_run.py exercises, shipped.
+
+The scope signature is the one stand-in of the trust path: no Owner key exists here. The demo
+generates a throwaway Ed25519 key in this process (never written, gone with the process), signs
+its own packaged example as `human:demo-owner` with it, and trusts that key only, only for that
+bundle, only inside its temporary directory — and says so (`scope_trusted_by`, the printed
+`scope:` line). Your own project is signed with your key (`aisef bundle sign-scope`). Without
+the signing backend (`cryptography`) the demo refuses (exit 2): it never runs unsigned."""
 
 from __future__ import annotations
 
@@ -28,15 +35,19 @@ import sys
 import tempfile
 from unittest import mock
 
-from aisef2.app import bundle, bundle_cli, settings
+from aisef2.app import bundle_cli, scope_signature, settings
 from aisef2.app import run as R
 from aisef2.app.verify import verify
 from aisef2.arch.enums import Owner
+from aisef2.journal import sign
 
 EXAMPLE = "calc-1-story"
 ROUTE = "fakeprov/model-1"
 APPROVER = "human:demo-owner"
-APPROVED_AT = 1_700_000_000.0  # a fixed instant so the demo is byte-reproducible
+APPROVED_AT = 1_700_000_000.0  # a fixed instant (the scope signature's key is fresh each run: its digest is not)
+DEMO_TRUST = "aisef demo: a throwaway key made and trusted by this process only (no Owner key)"
+DISCLOSURE = (f"scope: signed in this process by a throwaway key, as the stand-in {APPROVER}. No Owner key and no trust "
+              "store were used. Your own project is signed with your key (aisef bundle sign-scope).")
 
 #: the three bodies of `app/calc.py` the fake developer writes, by mode. `sub` is the baseline's
 #: and is kept; only `add` (the story's subject) changes.
@@ -100,7 +111,8 @@ def loopback():
 
 def build(work: pathlib.Path):
     """Init the packaged example, make its repo a git repository, seal the authoring, approve every contract and
-    then its scope — the real `aisef bundle` path — and return (loaded project, source repo path)."""
+    then sign its scope with a throwaway key of this process (module docstring) — the real `aisef bundle` path — and
+    return (the project, authenticated under that key only; the source repo path)."""
     proj = work / "project"
     bundle_cli.init(EXAMPLE, proj)
     repo = proj / "repo"
@@ -111,8 +123,10 @@ def build(work: pathlib.Path):
     sealed, report = bundle_cli.seal(authoring, repo=repo)
     for row in report["to_approve"]:
         sealed = bundle_cli.approve(sealed, row["contract"], APPROVER, APPROVED_AT)
-    sealed = bundle_cli.approve_scope(sealed, APPROVER, APPROVED_AT)     # its scope too, by the same named demo owner
-    return bundle.load(sealed), repo
+    key = sign.generate()       # OS CSPRNG, this process only, never written: no Owner key, no trust store
+    sealed = scope_signature.signed(sealed, APPROVER, key, int(APPROVED_AT))
+    trust = scope_signature.Trust({sign.fingerprint(key.pubkey_hex): (APPROVER, key.pubkey_hex)}, DEMO_TRUST)
+    return scope_signature.load(sealed, trust), repo
 
 
 def _run(project, source: pathlib.Path, client: pathlib.Path, out: pathlib.Path, mode: str) -> dict:
@@ -170,9 +184,14 @@ def main(argv: list[str] | None = None) -> int:
     argparse.ArgumentParser(prog="aisef demo",
                             description="Run the trust loop offline on the packaged example (no network, no "
                                         "credentials).").parse_args([] if argv is None else argv)
-    with tempfile.TemporaryDirectory(prefix="aisef-demo-") as t:
-        rows = run_demo(pathlib.Path(t))
-    print(f"project: {rows[0]['project']} — one story (S1), one contract (BC-ADD: add(2, 3) == 5)\n")
+    try:
+        with tempfile.TemporaryDirectory(prefix="aisef-demo-") as t:
+            rows = run_demo(pathlib.Path(t))
+    except sign.SigningUnavailable as e:
+        print(f"aisef demo: refused: {e}", file=sys.stderr)
+        return 2
+    print(f"project: {rows[0]['project']} — one story (S1), one contract (BC-ADD: add(2, 3) == 5)")
+    print(f"{DISCLOSURE}\n")
     for row in rows[1:]:
         print(f"[{row['mode']}] {row['told']}")
         print(f"    delivery {row['delivery']}   stories {row['stories']}   verify {row['verify']}")
