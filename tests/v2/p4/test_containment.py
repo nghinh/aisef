@@ -3,9 +3,10 @@ what is alive where no range is open refuses the story. Nothing is ever signalle
 
 * `Settle`, `Unarmed` — the grace and the fail-closed paths over synthetic readings, and an unarmed process (a test, a
   library call): every OS.
-* `Ended` — when a Linux process counts as gone: every task reads Z or X; a zombie LEADER whose other thread lives (its
-  main thread ended by the raw exit syscall, lane B review 2026-12-04) is not gone, and what cannot be read is not gone.
-  Synthetic readings on every OS; `ZombieLeaderLinux`, the same with a REAL process.
+* `Ended` — when a Linux process counts as gone: ONE read of its stat says its leader is Z or X and its thread group
+  counts one thread or none; a zombie LEADER whose other thread lives (its main thread ended by the raw exit syscall,
+  lane B review 2026-12-04) is not gone — a relay of threads included (lane B r2 review) — and what cannot be read is
+  not gone. Synthetic readings on every OS; `ZombieLeaderLinux`, the same with a REAL process.
 * `Armed` — REAL processes read by a REAL armed controller: a child process of this test that arms itself (so this
   test process is never sandboxed or re-parented) and reports what it reads. macOS: the Seatbelt mark; Linux: the
   child subreaper. In it, `os.kill` with any signal but 0 (the existing read-only liveness probe), `os.killpg` and
@@ -36,6 +37,13 @@ from aisef2.app import client  # noqa: E402
 from aisef2.runtime import containment  # noqa: E402
 from aisef2.runtime.process_range import Proc, RangeEscaped, process_table  # noqa: E402
 from tests.v2.test_v22_orphan_escape_entrypoint import ATTACK, live_tagged  # noqa: E402
+
+
+def _state(pid: int) -> bytes:
+    """Linux: the state letter of /proc/<pid>/stat, read here (not by the code under test)"""
+    stat = pathlib.Path(f"/proc/{pid}/stat").read_bytes()
+    return stat[stat.rindex(b")") + 2:][:1]
+
 
 PY = sys.executable
 POSIX = os.name == "posix"
@@ -89,6 +97,11 @@ if spec.get("session"):
         out["refused"] = str(e)
     out["ledger"] = [s["stage"] for s in r.ledger]
 else:
+    if spec.get("read_s"):           # readings in a row: how many found nothing (settle accepts the first such one)
+        t_end, out["readings"], out["empty_readings"] = time.monotonic() + spec["read_s"], 0, 0
+        while time.monotonic() < t_end:
+            out["readings"] += 1
+            out["empty_readings"] += not c.strays()
     try:
         out["strays"] = {str(k): v for k, v in c.strays().items()}
     except c.Unreadable as e:
@@ -181,28 +194,32 @@ class Unarmed(unittest.TestCase):
 
 
 class Ended(unittest.TestCase):
-    """`containment.ended` over synthetic /proc readings, and what the session teardown and the Linux reading make of it:
-    every OS."""
+    """`containment.ended` over synthetic /proc stat readings (the fields after the command name), and what the session
+    teardown and the Linux reading make of it: every OS."""
 
-    def ended(self, tids, *states) -> bool:
-        with mock.patch.object(containment.os, "listdir", side_effect=tids if isinstance(tids, Exception) else [tids]), \
-                mock.patch.object(containment, "_stat_state", side_effect=list(states)):
+    @staticmethod
+    def stat(state: bytes, threads: int) -> list[bytes]:
+        return [state, b"1", b"1", *[b"0"] * 14, str(threads).encode(), b"0", b"0"]
+
+    def ended(self, reading) -> bool:
+        with mock.patch.object(containment, "_stat", side_effect=reading if isinstance(reading, Exception) else [reading]):
             return containment.ended(4242)
 
-    def test_every_task_dead_is_ended(self):
-        self.assertTrue(self.ended(["4242"], b"Z"))
-        self.assertTrue(self.ended(["4242", "4243"], b"Z", b"X"))
+    def test_a_dead_leader_with_no_other_thread_is_ended(self):
+        self.assertTrue(self.ended(self.stat(b"Z", 1)))      # a zombie: its parent has not reaped it
+        self.assertTrue(self.ended(self.stat(b"X", 0)))      # being reaped
 
-    def test_a_zombie_leader_with_a_live_thread_is_not_ended(self):
-        self.assertFalse(self.ended(["4242", "4243"], b"Z", b"S"))
-        self.assertFalse(self.ended(["4242", "4243"], b"Z", b"R"))
+    def test_a_zombie_leader_with_a_live_thread_is_not_ended_nor_a_live_leader(self):
+        self.assertFalse(self.ended(self.stat(b"Z", 2)))     # one live task besides the dead leader
+        self.assertFalse(self.ended(self.stat(b"Z", 3)))     # a relay: a successor started, its predecessor not released
+        self.assertFalse(self.ended(self.stat(b"S", 1)))
+        self.assertFalse(self.ended(self.stat(b"R", 1)))
 
     def test_what_cannot_be_read_is_not_ended(self):
-        self.assertFalse(self.ended(PermissionError("hidepid")))                 # the task list
-        self.assertFalse(self.ended(FileNotFoundError("reaped")))                # no such pid: pid_alive decides
-        self.assertFalse(self.ended(["4242", "4243"], b"Z", OSError("torn")))   # one task's state
-        self.assertFalse(self.ended(["4242"], ValueError("no ')'")))
-        self.assertFalse(self.ended([]))                                         # no task at all
+        self.assertFalse(self.ended(PermissionError("hidepid")))
+        self.assertFalse(self.ended(FileNotFoundError("reaped")))   # no such pid: pid_alive decides
+        self.assertFalse(self.ended(ValueError("no ')'")))
+        self.assertFalse(self.ended([b"Z"]))                        # a stat cut short
 
     def test_the_session_teardown_reads_a_zombie_leader_with_a_live_thread_as_not_gone(self):
         proc = Proc(4242, 1, 0, None, "")
@@ -342,6 +359,15 @@ class Armed(_Real):
                                             argv=self.a("leader", zl=0.3, how="member", argv=self.a("kid")))], wait_s=2.0)
         self.assert_found_and_refused(out, "leader", "kid")
 
+    def test_a_zombie_leader_whose_live_task_is_a_relay_of_threads_is_found_at_every_reading(self):
+        """Lane B r2 review: on Linux, r2's reading left such a leader out in about 0.4 % of readings, and settle accepts
+        the first reading that finds nothing. macOS reads it per pid (ps: S after the main thread's pthread_exit)."""
+        out = self.controller(start=[self.a("t", life=0, how="daemon", argv=self.a("relay", zl=0.3, churn=True))],
+                              wait_s=1.5, read_s=3.0)
+        self.assertGreater(out["readings"], 50, out)
+        self.assertEqual(out["empty_readings"], 0, out)
+        self.assert_found_and_refused(out, "relay")
+
     def test_a_process_outside_the_run_and_another_controller_s_are_never_found(self):
         outside = subprocess.Popen(self.a("outside"), stdin=subprocess.DEVNULL)
         self.started.append(outside)
@@ -376,7 +402,7 @@ class ZombieLeaderLinux(_Real):
         p = subprocess.Popen(self.a("zl", zl=0.0), stdin=subprocess.DEVNULL)
         self.started.append(p)
         deadline = time.monotonic() + 20
-        while containment._stat_state(f"/proc/{p.pid}/stat") != b"Z":
+        while _state(p.pid) != b"Z":
             self.assertLess(time.monotonic(), deadline, "its main thread did not end")
             time.sleep(0.05)
         proc = Proc(p.pid, os.getpid(), 0, None, "")
@@ -389,6 +415,36 @@ class ZombieLeaderLinux(_Real):
         os.waitid(os.P_PID, p.pid, os.WEXITED | os.WNOWAIT)            # its last thread has gone; not reaped
         self.assertTrue(containment.ended(p.pid))
         self.assertTrue(client._is_gone(p.pid, proc))
+        self.assertNotIn(p.pid, containment._linux_table())
+
+    def test_a_zombie_leader_whose_live_task_is_a_relay_of_threads_is_never_read_as_ended(self):
+        """Lane B r2 review: the live task is a relay of threads (each starts its successor and returns). r2 read the
+        tasks one by one: it read such a leader as ended, and left it out of the controller's table, in about 0.4 % of
+        readings — at `aisef run` PASS / COMMIT beside it in 5 of 75 runs. Every reading here must keep it."""
+        p = subprocess.Popen(self.a("relay", zl=0.0, churn=True), stdin=subprocess.DEVNULL)
+        self.started.append(p)
+        deadline = time.monotonic() + 20
+        while _state(p.pid) != b"Z":
+            self.assertLess(time.monotonic(), deadline, "its main thread did not end")
+            time.sleep(0.05)
+        proc = Proc(p.pid, os.getpid(), 0, None, "")
+        calls = ended = gone = tables = missing = 0
+        tasks: set[str] = set()
+        stop = time.monotonic() + 3.0
+        while time.monotonic() < stop:
+            for _ in range(100):
+                calls += 1
+                ended += containment.ended(p.pid)
+            gone += client._is_gone(p.pid, proc)
+            tables += 1
+            missing += p.pid not in containment._linux_table()
+            tasks.update(os.listdir(f"/proc/{p.pid}/task"))
+        said = f"{calls} ended() readings, {tables} tables and _is_gone readings, {len(tasks)} tasks seen"
+        self.assertGreater(len(tasks), 50, f"the relay did not churn, so these readings prove nothing: {said}")
+        self.assertEqual((ended, gone, missing), (0, 0, 0), said)
+        self.stop.write_text("stop")
+        os.waitid(os.P_PID, p.pid, os.WEXITED | os.WNOWAIT)            # its last thread has gone; not reaped
+        self.assertTrue(containment.ended(p.pid))
         self.assertNotIn(p.pid, containment._linux_table())
 
 

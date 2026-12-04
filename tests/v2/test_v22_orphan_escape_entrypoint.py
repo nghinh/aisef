@@ -24,10 +24,13 @@ descended from the run is refused (`REFUSED: RangeEscaped`, exit 1, every one of
 none signalled); the PL-7 control (a detached child that ends 3 s later) still passes; the hit-and-run shapes H1 and H2
 (an escapee that goes before the decision, once a later stage has started) are refused at the point after the stage
 that left them (macOS: by the controller's containment, aisef2/runtime/containment.py). A process a server outside the
-run starts (class 4) must be refused too. It is NOT an accepted limit: it is an open P1 release blocker (Owner ruling
-2026-12-04 B-2), measured PASS / COMMIT beside it. Each such test requires REFUSED and is marked an expected failure until
-the product refuses it; an unexpected success fails the suite. The shapes run five at a time (each run has a directory, a
-provider and a mark of its own); each test waits for its own.
+run starts (class 4, B-2) and a hand-off chain whose processes each live a few ms (X1b, B-3) must be refused too. Neither
+is an accepted limit: each is an open P1 release blocker (Owner ruling 2026-12-04), measured PASS / COMMIT beside a live,
+unnamed process. A BLOCKER shape's test pins exactly that measured state (the harness ran: admitted, RUN.json written,
+the process alive at the exit and named nowhere), so a harness error fails it, and the day the product refuses the shape
+it fails too, to be made a REFUSED shape. `OpenReleaseBlockers` fails the suite on a tag (release.yml runs this suite on
+the tagged commit) while any BLOCKER shape is listed: the blocker stops a release mechanically, not in prose. The shapes
+run five at a time (each run has a directory, a provider and a mark of its own); each test waits for its own.
 """
 
 import concurrent.futures
@@ -35,7 +38,9 @@ import http.server
 import json
 import os
 import pathlib
+import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -192,10 +197,24 @@ class OrphanEscapeAtTheEntryPoint(unittest.TestCase):
 #: `until_grows` — the file named there has grown past what it was when this process started (H1, H2: it goes once a
 #: later stage has started). A heartbeat into `beat` while it stays. With `zl` (a zombie leader, lane B review
 #: 2026-12-04): it stays in a second thread, and `zl` s later its MAIN thread ends by itself — Linux: the raw exit
-#: syscall (that thread only: /proc then reads the leader Z while the second thread goes on); macOS: pthread_exit.
+#: syscall (that thread only: /proc then reads the leader Z while the second thread goes on); macOS: pthread_exit. With
+#: `churn` too, the live task is a relay of threads: each starts its successor and returns (lane B r2 review: a live task
+#: at every moment, none lives long). `merge_gate` [git, repo]: it does anything only while `main` of the run's
+#: repository is a merge commit (the post-merge re-proof), and only once (`once`, a file it creates). `how` "hop": a
+#: hand-off chain — every `every` s it forks its successor and exits — until `done` (RUN.json) exists, then it stays.
 ATTACK = r"""
 import ctypes, json, os, subprocess, sys, time
 s = json.loads(sys.argv[1])
+if s.get("merge_gate"):
+    _git, _repo = s["merge_gate"]
+    _parents = subprocess.run([_git, "-C", _repo, "rev-list", "--parents", "-n", "1", "main"], capture_output=True,
+                              text=True).stdout.split()
+    if len(_parents) != 3:
+        raise SystemExit(0)
+    try:
+        os.close(os.open(s["once"], os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+    except FileExistsError:
+        raise SystemExit(0)
 DEV = subprocess.DEVNULL
 def child(argv=None, **kw):
     return subprocess.Popen(argv or s["argv"], stdin=DEV, stdout=DEV, stderr=DEV, env=s.get("env"), cwd=s.get("cwd"), **kw)
@@ -264,17 +283,37 @@ elif how == "disclaim":          # start argv by a disclaimed spawn now, and sta
 elif how == "shell":
     subprocess.Popen(["/bin/sh", "-c", s["sh"]], stdin=DEV, stdout=DEV, stderr=DEV, env=s.get("env"), cwd=s.get("cwd"))
 end = time.monotonic() + s.get("life", 0)
+def going():
+    return time.monotonic() < end and not os.path.exists(s["stop"]) and not (grows and size(grows) > start)
+def beat():
+    if s.get("beat"):
+        with open(s["beat"], "a") as f:
+            f.write("x\n")
+if how == "hop":
+    while going() and not os.path.exists(s["done"]):
+        time.sleep(s["every"])
+        if os.fork() != 0:
+            os._exit(0)
 def stay():
-    while time.monotonic() < end and not os.path.exists(s["stop"]) and not (grows and size(grows) > start):
-        if s.get("beat"):
-            with open(s["beat"], "a") as f:
-                f.write("x\n")
+    while going():
+        beat()
         time.sleep(0.2)
+def link(n=0, last=0.0):
+    if n % 256 == 0:
+        if not going():
+            os._exit(0)
+        if time.monotonic() - last > 0.2:
+            last = time.monotonic()
+            beat()
+    _thread.start_new_thread(link, (n + 1, last))
 if s.get("zl") is None:
     stay()
 else:
-    import platform, threading
-    threading.Thread(target=stay).start()
+    import _thread, platform, threading
+    if s.get("churn"):
+        _thread.start_new_thread(link, ())
+    else:
+        threading.Thread(target=stay).start()
     time.sleep(s["zl"])
     if sys.platform.startswith("linux"):
         ctypes.CDLL(None).syscall({"x86_64": 60, "aarch64": 93}[platform.machine()], 0)   # SYS_exit: this thread only
@@ -361,6 +400,7 @@ def add(a, b):
 """
 
 PY = sys.executable
+GIT = shutil.which("git")
 SLEEP_S = 110     # a /bin/sleep escapee's life (its tag): past a refused run (the run, then the 60 s grace)
 OWN_ENV = {"PATH": os.environ.get("PATH", "")}
 JOBS = 5
@@ -369,28 +409,36 @@ JOBS = 5
 def live_tagged(tags) -> dict[int, str]:
     """{pid: the end of its command line} for the live processes whose command line ends with one of `tags`. Linux: read
     per task, so that a zombie leader with a live thread is found — its own /proc stat reads Z (the process table skips
-    it) and its own command line reads empty — by the command line of a live task. Elsewhere: the process table (on
-    macOS a main thread's pthread_exit leaves the process S)."""
+    it) and its own command line reads empty — by the command line of a live task; when its live task is a relay of
+    threads, every task listed may have gone before it is read, so the list is read again while the leader still counts
+    a thread besides itself. Elsewhere: the process table (on macOS a main thread's pthread_exit leaves the process S)."""
     if not sys.platform.startswith("linux"):
         return {p.pid: p.command[-60:] for p in process_table().values() if any(p.command.endswith(t) for t in tags)}
     out = {}
     for d in os.listdir("/proc"):
         if not d.isdigit():
             continue
-        try:
-            tids = os.listdir(f"/proc/{d}/task")
-        except OSError:
-            continue
-        for tid in tids:
+        for _ in range(500):
+            cmd = None
             try:
-                stat = pathlib.Path(f"/proc/{d}/task/{tid}/stat").read_bytes()
-                cmd = pathlib.Path(f"/proc/{d}/task/{tid}/cmdline").read_bytes()
+                tids = os.listdir(f"/proc/{d}/task")
+                lead = pathlib.Path(f"/proc/{d}/stat").read_bytes()
             except OSError:
-                continue
-            cmd = cmd.replace(b"\0", b" ").decode("utf-8", "replace").strip()
-            if stat[stat.rindex(b")") + 2:][:1] not in (b"Z", b"X") and any(cmd.endswith(t) for t in tags):
-                out[int(d)] = cmd[-60:]
                 break
+            for tid in tids:
+                try:
+                    stat = pathlib.Path(f"/proc/{d}/task/{tid}/stat").read_bytes()
+                    c = pathlib.Path(f"/proc/{d}/task/{tid}/cmdline").read_bytes()
+                except OSError:
+                    continue
+                if stat[stat.rindex(b")") + 2:][:1] not in (b"Z", b"X") and c:
+                    cmd = c.replace(b"\0", b" ").decode("utf-8", "replace").strip()
+                    break
+            f = lead[lead.rindex(b")") + 2:].split()
+            if cmd is not None or f[0] not in (b"Z", b"X") or int(f[17]) <= 1:
+                break
+        if cmd is not None and any(cmd.endswith(t) for t in tags):
+            out[int(d)] = cmd[-60:]
     return out
 
 
@@ -399,7 +447,12 @@ class _Shape:
 
     def __init__(self, tmp: pathlib.Path):
         self.tmp, self.stop, self.beat, self.counter = tmp, str(tmp / "stop"), str(tmp / "beat.txt"), str(tmp / "calls")
+        self.done = str(tmp / "out" / "RUN.json")
         self.tags: list[str] = []
+
+    def post_merge(self) -> dict:
+        """only in the post-merge re-proof (`main` of the run's repository is the merge), once"""
+        return {"merge_gate": [GIT, str(self.tmp / "out" / "repo")], "once": str(self.tmp / "once")}
 
     def a(self, role: str, life: float = LIFE_S, **spec) -> list[str]:
         self.tags.append(f"AISEF_ENTRY_{role}_{uuid.uuid4().hex}")
@@ -410,15 +463,16 @@ class _Shape:
         return ["/bin/sleep", self.tags[-1]]
 
 
-def _zl_via_sh(c: "_Shape", main_exit_s: float) -> list[str]:
+def _zl_via_sh(c: "_Shape", main_exit_s: float, gate: dict | None = None, **stay) -> list[str]:
     """The lane B review-bypass zombie leader (Z1 family): through sh, which returns 1 s later, a setsid + double fork at
-    cwd / whose main thread ends `main_exit_s` after it starts; its second thread writes on."""
-    return ["/bin/sh", "-c", shlex.join(c.a("zlparent", life=0, how="daemon", argv=c.a("stay", zl=main_exit_s, chdir="/")))
-            + "; sleep 1"]
+    cwd / whose main thread ends `main_exit_s` after it starts; its second thread writes on (`churn`: a relay of
+    threads). `gate`: when the first process does anything at all (`_Shape.post_merge`)."""
+    return ["/bin/sh", "-c", shlex.join(c.a("zlparent", life=0, how="daemon", **(gate or {}),
+                                            argv=c.a("stay", zl=main_exit_s, chdir="/", **stay))) + "; sleep 1"]
 
 
 #: name -> (platforms, expected, what it is, build). expected: "REFUSED", "PASS" (the PL-7 control) or "BLOCKER" (must be
-#: REFUSED; an open P1 release blocker, measured PASS / COMMIT: an expected failure). build(c) -> (client TARGET, extra), extra:
+#: REFUSED; an open P1 release blocker, its measured PASS / COMMIT pinned). build(c) -> (client TARGET, extra), extra:
 #: "test" (the committed test's argv), "add" (add()'s argv), "count" (add() counts its probe calls), "server" (mode, cwd)
 SHAPES = {
     "01_setsid_double_fork": ("posix", "REFUSED", "setsid + double fork",
@@ -525,6 +579,18 @@ SHAPES = {
     "Z2_session_escapee_named_then_its_main_thread_exits": ("posix", "REFUSED", "through sh: the same, whose main thread "
                                                             "ends 8 s later, inside the PL-7 grace",
                                                             lambda c: (_zl_via_sh(c, 8.0), {})),
+    # a zombie leader whose live task is a relay of threads (lane B r2 review: r2's task-by-task reading missed it in
+    # about 0.4 % of readings; at `aisef run`, started only in the post-merge re-proof, PASS / COMMIT in 5 of 75 runs)
+    "ZLR_relay_zombie_leader_from_the_developer_session": ("posix", "REFUSED", "through sh: a setsid + double fork, cwd /, "
+                                                           "its main thread ends 0.3 s later; its live task is a relay "
+                                                           "of threads", lambda c: (_zl_via_sh(c, 0.3, churn=True), {})),
+    "ZLR_relay_zombie_leader_from_add_in_the_post_merge_re_proof": (
+        "posix", "REFUSED", "add(), called by a probe of the post-merge re-proof only (alive at S3 only), leaves the same",
+        lambda c: (None, {"add": _zl_via_sh(c, 0.3, gate=c.post_merge(), churn=True)})),
+    "X1b_hop_chain_from_the_developer_session": ("posix", "BLOCKER", "a rebuilt environment, cwd /: a hand-off chain, "
+                                                 "each process forks its successor and exits every 10 ms (B-3)",
+                                                 lambda c: (c.a("target", life=0, how="session", env=OWN_ENV, cwd="/",
+                                                                argv=c.a("hop", how="hop", every=0.01, done=c.done)), {})),
     "C4a_server_child_cwd_root": ("posix", "BLOCKER", "a server outside the run starts a child for the client: cwd /, "
                                   "its parent the server (class 4)",
                                   lambda c: (None, {"server": ("plain", "/")})),
@@ -596,11 +662,12 @@ def _run_shape(name: str, endpoint: str) -> dict:
         alive = {pid: cmd for pid, cmd in live_tagged(c.tags).items() if "server" not in cmd}
         rec = json.loads((t / "out" / "RUN.json").read_text(encoding="utf-8")) if (t / "out" / "RUN.json").exists() else {}
         said = " ".join(str(e.get("error")) for e in rec.get("story_errors") or [])
+        unnamed = {p: cmd for p, cmd in alive.items() if not re.search(rf"(?<![0-9]){p}(?![0-9])", said)}
         out.update(exit=run.returncode, verdict=rec.get("delivery_verdict"), outcomes=rec.get("story_outcomes"),
-                   errors=said[:1500], alive=sorted(alive), not_named=sorted(p for p in alive if str(p) not in said),
+                   errors=said[:1500], alive=sorted(alive), not_named=sorted(unnamed),
                    not_named_roles=sorted({cmd.rsplit("_", 2)[-2] if "AISEF_ENTRY_" in cmd else "sleeper"
-                                           for p, cmd in alive.items() if str(p) not in said}),
-                   stderr=run.stderr[-600:])
+                                           for cmd in unnamed.values()}),
+                   record=bool(rec), stderr=run.stderr[-600:])
     finally:
         pathlib.Path(c.stop).write_text("stop")
         deadline = time.monotonic() + SLEEP_S + 30
@@ -635,11 +702,17 @@ class EscapeShapesAtTheEntryPoint(unittest.TestCase):
         if not _applies(platforms):
             self.skipTest(f"{name} is a {platforms} shape")
         r = self.runs[name].result()
-        self.assertEqual(r["check_exit"], 0, r)                     # admitted, as shipped
+        self.assertEqual((r["check_exit"], r["record"]), (0, True), r)   # admitted, as shipped; RUN.json written
         if expected == "PASS":                                       # PL-7: gone within the grace -> kept
             self.assertEqual((r["verdict"], r["outcomes"], r["exit"]), ("PASS", {"S1": ["COMMIT"]}, 0), r)
             self.assertEqual(r["alive"], [], r)
-        else:                                                        # REFUSED, and BLOCKER: required the same
+        elif expected == "BLOCKER":                                  # the measured open P1, pinned: PASS / COMMIT
+            self.assertEqual((r["verdict"], r["outcomes"], r["exit"]), ("PASS", {"S1": ["COMMIT"]}, 0),
+                             f"{BLOCKER}: {name} is no longer PASS / COMMIT; if the product now refuses it, make it a "
+                             f"REFUSED shape: {r}")
+            self.assertTrue(r["alive"], r)                           # beside a live process ...
+            self.assertEqual(r["not_named"], r["alive"], r)          # ... named nowhere
+        else:                                                        # REFUSED
             self.assertNotEqual(r["verdict"], "PASS", f"{what}: PASS beside {r['alive']}: {r}")
             self.assertEqual((r["outcomes"], r["exit"]), ({"S1": ["REFUSED: RangeEscaped"]}, 1), r)
             self.assertTrue(r["errors"].startswith("RangeEscaped: "), r)
@@ -656,15 +729,25 @@ class EscapeShapesAtTheEntryPoint(unittest.TestCase):
                                                        f"60s after its ranges were released"), r)
 
 
-#: why a BLOCKER shape's test is an expected failure: it must be refused, and is not yet
-BLOCKER = "P1 release blocker (Owner ruling 2026-12-04 B-2)"
+#: what a BLOCKER shape is: it must be refused, and is not yet
+BLOCKER = "open P1 release blocker (Owner ruling 2026-12-04: B-2 class 4, B-3 hop chain)"
 
 for _name in SHAPES:
     _test = lambda self, n=_name: self.check_shape(n)   # noqa: E731
     if SHAPES[_name][1] == "BLOCKER":
-        _test.__doc__ = f"{BLOCKER}: class 4 must be REFUSED; measured PASS / COMMIT beside the served process."
-        _test = unittest.expectedFailure(_test)
+        _test.__doc__ = f"{BLOCKER}: must be REFUSED; pins the measured PASS / COMMIT beside a live, unnamed process."
     setattr(EscapeShapesAtTheEntryPoint, f"test_{_name}", _test)
+
+
+class OpenReleaseBlockers(unittest.TestCase):
+    """A BLOCKER shape stops a release: on a tag (release.yml runs this suite on the tagged commit) this test fails while
+    any is listed; elsewhere it is a visible skip that names them."""
+
+    def test_no_BLOCKER_shape_is_open_on_a_release_tag(self):
+        still = sorted(n for n, s in SHAPES.items() if s[1] == "BLOCKER")
+        if os.environ.get("GITHUB_REF_TYPE") != "tag":
+            self.skipTest(f"{BLOCKER}: {still} (this test fails on a tag)")
+        self.assertEqual(still, [], BLOCKER)
 
 
 @unittest.skipUnless(os.name == "posix", "nothing is armed on Windows (a job is the range)")
