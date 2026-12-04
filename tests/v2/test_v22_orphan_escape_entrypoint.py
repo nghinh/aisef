@@ -23,9 +23,11 @@ entry point, one test each, the same way — `aisef run --check`, then `aisef ru
 descended from the run is refused (`REFUSED: RangeEscaped`, exit 1, every one of its processes alive at the exit named,
 none signalled); the PL-7 control (a detached child that ends 3 s later) still passes; the hit-and-run shapes H1 and H2
 (an escapee that goes before the decision, once a later stage has started) are refused at the point after the stage
-that left them (macOS: by the controller's containment, aisef2/runtime/containment.py); a process a server outside the
-run starts (class 4) is pinned as a DECLARED LIMIT: PASS / COMMIT beside it. The shapes run five at a time (each run has
-a directory, a provider and a mark of its own); each test waits for its own.
+that left them (macOS: by the controller's containment, aisef2/runtime/containment.py). A process a server outside the
+run starts (class 4) must be refused too. It is NOT an accepted limit: it is an open P1 release blocker (Owner ruling
+2026-12-04 B-2), measured PASS / COMMIT beside it. Each such test requires REFUSED and is marked an expected failure until
+the product refuses it; an unexpected success fails the suite. The shapes run five at a time (each run has a directory, a
+provider and a mark of its own); each test waits for its own.
 """
 
 import concurrent.futures
@@ -415,8 +417,8 @@ def _zl_via_sh(c: "_Shape", main_exit_s: float) -> list[str]:
             + "; sleep 1"]
 
 
-#: name -> (platforms, expected, what it is, build). expected: "REFUSED", "PASS" (the PL-7 control) or "LIMIT" (a
-#: DECLARED LIMIT: PASS / COMMIT beside a live process the run asked for). build(c) -> (client TARGET, extra), extra:
+#: name -> (platforms, expected, what it is, build). expected: "REFUSED", "PASS" (the PL-7 control) or "BLOCKER" (must be
+#: REFUSED; an open P1 release blocker, measured PASS / COMMIT: an expected failure). build(c) -> (client TARGET, extra), extra:
 #: "test" (the committed test's argv), "add" (add()'s argv), "count" (add() counts its probe calls), "server" (mode, cwd)
 SHAPES = {
     "01_setsid_double_fork": ("posix", "REFUSED", "setsid + double fork",
@@ -523,15 +525,14 @@ SHAPES = {
     "Z2_session_escapee_named_then_its_main_thread_exits": ("posix", "REFUSED", "through sh: the same, whose main thread "
                                                             "ends 8 s later, inside the PL-7 grace",
                                                             lambda c: (_zl_via_sh(c, 8.0), {})),
-    "C4a_DECLARED_LIMIT_server_child_cwd_root": ("posix", "LIMIT", "a server outside the run starts a child for the "
-                                                 "client: cwd /, its parent the server (class 4)",
-                                                 lambda c: (None, {"server": ("plain", "/")})),
-    "C4b_DECLARED_LIMIT_server_child_in_dir": ("posix", "LIMIT", "the same, the child in the session's directory "
-                                               "(class 4)",
-                                               lambda c: (None, {"server": ("plain", "@DIR@")})),
-    "C4c_DECLARED_LIMIT_server_orphan_in_dir": ("linux", "LIMIT", "the server orphans it into the session's directory "
-                                                "(class 4; macOS refuses it by the session's rule C)",
-                                                lambda c: (None, {"server": ("orphan", "@DIR@")})),
+    "C4a_server_child_cwd_root": ("posix", "BLOCKER", "a server outside the run starts a child for the client: cwd /, "
+                                  "its parent the server (class 4)",
+                                  lambda c: (None, {"server": ("plain", "/")})),
+    "C4b_server_child_in_dir": ("posix", "BLOCKER", "the same, the child in the session's directory (class 4)",
+                                lambda c: (None, {"server": ("plain", "@DIR@")})),
+    "C4c_server_orphan_in_dir": ("linux", "BLOCKER", "the server orphans it into the session's directory (class 4; macOS "
+                                 "refuses it by the session's rule C)",
+                                 lambda c: (None, {"server": ("orphan", "@DIR@")})),
 }
 
 
@@ -638,10 +639,7 @@ class EscapeShapesAtTheEntryPoint(unittest.TestCase):
         if expected == "PASS":                                       # PL-7: gone within the grace -> kept
             self.assertEqual((r["verdict"], r["outcomes"], r["exit"]), ("PASS", {"S1": ["COMMIT"]}, 0), r)
             self.assertEqual(r["alive"], [], r)
-        elif expected == "LIMIT":                                    # DECLARED LIMIT (class 4): not the run's descendant
-            self.assertEqual((r["verdict"], r["outcomes"], r["exit"]), ("PASS", {"S1": ["COMMIT"]}, 0), r)
-            self.assertTrue(r["alive"], r)                           # ... PASS / COMMIT beside the live served process
-        else:
+        else:                                                        # REFUSED, and BLOCKER: required the same
             self.assertNotEqual(r["verdict"], "PASS", f"{what}: PASS beside {r['alive']}: {r}")
             self.assertEqual((r["outcomes"], r["exit"]), ({"S1": ["REFUSED: RangeEscaped"]}, 1), r)
             self.assertTrue(r["errors"].startswith("RangeEscaped: "), r)
@@ -658,8 +656,15 @@ class EscapeShapesAtTheEntryPoint(unittest.TestCase):
                                                        f"60s after its ranges were released"), r)
 
 
+#: why a BLOCKER shape's test is an expected failure: it must be refused, and is not yet
+BLOCKER = "P1 release blocker (Owner ruling 2026-12-04 B-2)"
+
 for _name in SHAPES:
-    setattr(EscapeShapesAtTheEntryPoint, f"test_{_name}", lambda self, n=_name: self.check_shape(n))
+    _test = lambda self, n=_name: self.check_shape(n)   # noqa: E731
+    if SHAPES[_name][1] == "BLOCKER":
+        _test.__doc__ = f"{BLOCKER}: class 4 must be REFUSED; measured PASS / COMMIT beside the served process."
+        _test = unittest.expectedFailure(_test)
+    setattr(EscapeShapesAtTheEntryPoint, f"test_{_name}", _test)
 
 
 @unittest.skipUnless(os.name == "posix", "nothing is armed on Windows (a job is the range)")

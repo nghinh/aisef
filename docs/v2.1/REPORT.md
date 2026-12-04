@@ -561,7 +561,9 @@ range anchor `killpg` nhóm của nó khi controller chết). Tiến trình con 
 chạy. Một lượt bình thường phát hiện nó là "escaped" khi tiến trình cha của nó còn sống lúc release (mọi nền POSIX), hay
 khi nó đã mồ côi trên Linux (anchor là child subreaper); trên macOS một tiến trình mồ côi chỉ được phát hiện với phiên
 model, qua token hoặc thư mục làm việc của phiên (`aisef2/runtime/orphan_scan.py`, có giới hạn đã công bố trong
-tests/v2/p4/test_orphan_scan, kể cả giới hạn trên Linux và trên mọi nền POSIX), không được phát hiện với range của
+tests/v2/p4/test_orphan_scan, kể cả giới hạn trên Linux và trên mọi nền POSIX; giới hạn trên mọi nền POSIX — tiến trình
+do một server ngoài run khởi động, lớp 4 — **không** phải giới hạn được chấp nhận mà là blocker phát hành P1 còn mở,
+phán quyết Owner 2026-12-04 B-2), không được phát hiện với range của
 probe, test, tool hay lệnh OCR (review, version) (trước bản sửa này: không được phát hiện ở đâu cả trên macOS, và
 `aisef run` 2.2.0 báo PASS bên cạnh nó — FINDING-D2-MACOS-ORPHAN-ESCAPE-001).
 

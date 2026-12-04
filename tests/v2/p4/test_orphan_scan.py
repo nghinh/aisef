@@ -20,7 +20,8 @@ own teardown (`orphan_scan` and release()) and does not flip. At `aisef run` the
 teardown's last step (S1, aisef2/runtime/containment.py) refuses the shapes of `DeclaredLimits` (but the two on the
 refusing side) and of `DeclaredLimitsLinux`: tests/v2/p4/test_containment.py (`SessionTeardownArmed`, the armed twins)
 and tests/v2/test_v22_orphan_escape_entrypoint.py (`EscapeShapesAtTheEntryPoint`). `DeclaredLimitsEveryPosixHost`
-(class 4) is a limit of the armed controller too.
+(class 4) is not closed by the armed controller either. It is NOT an accepted limit: it is an open P1 release blocker
+(Owner ruling 2026-12-04 B-2). The entry shapes C4a-C4c require REFUSED and are expected failures.
 
 The teardown's grace (client.ESCAPEE_GRACE_S, 60 s) is shortened here as tests/v2/test_v21_pl7_session_teardown.py
 shortens it; tests/v2/test_v22_orphan_escape_entrypoint.py runs `aisef run` and waits the real 60 s.
@@ -755,10 +756,11 @@ class DeclaredLimitsLinux(Real):
 
 @unittest.skipUnless(POSIX, "a Windows job has no BREAKAWAY_OK: nothing leaves it")
 class DeclaredLimitsEveryPosixHost(Real):
-    """A DECLARED LIMIT of both mechanisms, Linux's subreaper and the macOS scan: what a parent that was already running
-    outside the session starts for it is not the session's descendant, carries no token and has a live parent. Measured
-    on every POSIX host; it passing is not a claim of closure. The armed controller (D-036) does not close it either:
-    such a process is not the run's descendant and carries no mark (the entry shapes C4a, C4b, C4c)."""
+    """What neither mechanism sees, Linux's subreaper or the macOS scan: what a parent that was already running outside
+    the session starts for it is not the session's descendant, carries no token and has a live parent. Measured on every
+    POSIX host; it passing is not a claim of closure. The armed controller (D-036) does not close it either: such a
+    process is not the run's descendant and carries no mark (the entry shapes C4a, C4b, C4c). Class 4 is NOT an
+    accepted limit: an open P1 release blocker (Owner ruling 2026-12-04 B-2)."""
 
     def test_DECLARED_LIMIT_a_process_a_server_outside_the_session_starts_for_it_is_not_found(self):
         """A parent that was already running (tmux, launchd, `at`, a build daemon) starts it on the session's request:

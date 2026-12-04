@@ -39,7 +39,8 @@ started elsewhere; one that overwrote its command line and environment strings, 
 them from the process's own memory — and changed directory; any child with its own environment of a session given no
 `cwd`, which has rule T only), and a process inside the directory whose parent is alive and itself not found (rule C
 needs parent 1). On every POSIX host: a process a parent outside the session starts for it (a server that was already
-running, launchd, `at`): no token, not the session's descendant. On Linux, where nothing here runs: an escapee the
+running, launchd, `at`): no token, not the session's descendant. That one (class 4) is not an accepted limit: it is an
+open P1 release blocker (Owner ruling 2026-12-04 B-2). On Linux, where nothing here runs: an escapee the
 release named that starts a successor and exits within the grace (the re-check polls the named pids only). Read, not
 tested: a process of another user, `sudo` and setuid binaries included (neither reading shows it); one started after
 the last reading by a process the scan does not see; and rule C after a wall-clock step back of d seconds during the

@@ -359,7 +359,9 @@ kill ngẫu nhiên (`test_v21_continue_integrity`):
   OCR (review, version); trên Linux — một tiến trình đã bị nêu tên lúc release mà khởi động một tiến trình kế nhiệm rồi
   thoát trong thời gian ân hạn (lần kiểm lại chỉ theo dõi các pid đã nêu; macOS quét lại máy nên tìm ra tiến trình kế
   nhiệm đó); trên mọi nền POSIX — tiến trình do một tiến trình cha có sẵn ngoài phiên khởi động hộ (tmux, launchd,
-  `at`, một server đang chạy). Story có tiến trình bị phát hiện còn sống thì bị từ chối (`REFUSED: RangeEscaped`);
+  `at`, một server đang chạy). Trường hợp cuối (lớp 4) **không** phải giới hạn được chấp nhận: đó là blocker phát hành
+  P1 còn mở (phán quyết Owner 2026-12-04 B-2); đo tại `aisef run` vẫn là PASS / COMMIT (các shape C4a-C4c là expected
+  failure). Story có tiến trình bị phát hiện còn sống thì bị từ chối (`REFUSED: RangeEscaped`);
   tiến trình đó vẫn sống. Ở chiều ngược lại, trên macOS quy tắc thư mục nêu tên **mọi** tiến trình mồ côi sinh ra trong
   thư mục của phiên trong lúc phiên chạy, bất kể ai khởi động nó (một editor mở từ đó rồi đóng terminal, tiến trình
   thoát ra của một phiên khác): story bị từ chối với lỗi `RangeEscaped ... identified by: {pid: "orphaned (parent 1),

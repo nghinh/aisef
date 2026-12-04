@@ -100,7 +100,9 @@ Ownership is established by the operating system, never by PID equality or PID a
   not detected (the directory rule needs parent 1); on Linux: an escapee the release named that starts a successor and
   exits within the grace (the re-check polls the named pids only; macOS reads the host again after each re-check and
   finds such a successor); on every POSIX host: a process that a parent outside the session (a server already
-  running, tmux, launchd, `at`) starts for it. On the refusing side, the directory rule names any orphan born in the
+  running, tmux, launchd, `at`) starts for it. That last one (class 4) is not an accepted limit: it is an open P1
+  release blocker (Owner ruling 2026-12-04 B-2), measured PASS / COMMIT at `aisef run` (the entry shapes C4a-C4c are
+  expected failures). On the refusing side, the directory rule names any orphan born in the
   session's directory during the session, whoever started it (an editor launched from there whose terminal was
   closed, another session's escapee): the story is `REFUSED: RangeEscaped`, the error naming it "orphaned (parent 1),
   born during the session, its working directory in the session's, without the session's token". Windows: the job
