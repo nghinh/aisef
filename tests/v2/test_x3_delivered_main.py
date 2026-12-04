@@ -197,8 +197,8 @@ class DeliveredMain(ProductBase):
         merged = self.commits()[0]
         self.assertEqual(rec["final_main"], merged)
         why = [b for b in rec["delivery_blocked_by"] if b.startswith("S1 committed")]
-        self.assertEqual(why, [f"S1 committed {merged[:12]}, not the kernel's merge of a candidate the journal proved "
-                               f"for it onto the main it began at ({self.baseline[:12]})"])
+        self.assertEqual(why, [f"S1 committed {merged[:12]}, not the kernel's merge of a candidate its attempt proved "
+                               f"onto the main it began at ({self.baseline[:12]})"])
         v = verify(self.project, self.tmp / "out")
         self.assertEqual((v["verdict"], v["delivery_verdict"]), ("REFUTED", "FAIL"), v)
         self.assertEqual(v["problems"], why)
@@ -275,8 +275,8 @@ class MainProblems(unittest.TestCase):
         dev = self.commit({"a": "base", "x": "?"}, self.B)                               # (c2): merged onto a moved main
         m1 = self.commit({"a": "base", "x": "?", "s1": "1"}, dev, self.C1)
         got = self.problems(self.story("S1", self.B, self.C1, m1), m1)
-        self.assertEqual(got, [f"S1 committed {m1[:12]}, not the kernel's merge of a candidate the journal proved for "
-                               f"it onto the main it began at ({self.B[:12]})"])
+        self.assertEqual(got, [f"S1 committed {m1[:12]}, not the kernel's merge of a candidate its attempt proved onto "
+                               f"the main it began at ({self.B[:12]})"])
         unproved = self.commit({"a": "base", "s1": "?"}, self.B)                         # a second parent never proved
         m1 = self.commit({"a": "base", "s1": "?"}, self.B, unproved)
         self.assertEqual(len(self.problems(self.story("S1", self.B, self.C1, m1), m1)), 1)
@@ -293,6 +293,16 @@ class MainProblems(unittest.TestCase):
         self.assertEqual(len(self.problems(ended, self.M1)), 1)
         then = refused + self.story("S2", self.M1, self.C2, self.M2)                     # a later story on it
         self.assertEqual(self.problems(then, self.M2), [])
+        m0 = self.commit({"a": "base", "s1": "0"}, self.B, self.C1, msg="attempt 1")     # attempt 1's merge, reverted
+        twice = (self.story("S1", self.B, self.C1, m0, commit=False)
+                 + self.story("S1", self.B, self.C1, self.M1, commit=False, end=False))  # attempt 2 refused after its merge
+        self.assertEqual(self.problems(twice, self.M1), [])
+        self.assertEqual(len(self.problems(twice, m0)), 1)
+        other = self.commit({"a": "base", "s1": "x"}, self.B)                             # a candidate attempt 2 never proved
+        unproved = self.commit({"a": "base", "s1": "x"}, self.B, other)
+        twice[-2:] = [{"seq": 0, "type": "gate/check", "data": {"check": "S1:merge", "passed": True,
+                                                              "detail": f"merged at {unproved}"}}]
+        self.assertEqual(len(self.problems(twice, unproved)), 1)
 
 
 if __name__ == "__main__":

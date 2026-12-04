@@ -415,11 +415,12 @@ def main_problems(repo: pathlib.Path, events: list[dict], baseline: str, final: 
     """X3 (Delivery Gate 1): why `final` is not the main this run's journal leaves — none when it is. Read-only.
 
     The journal leaves main at its last `story/commit` revision, the plan baseline before any. Each story begins at
-    that main; each committed revision is the kernel's merge of the attempt — first parent the attempt's
-    `story/begin` parent, second a candidate the journal proved for the story — or that parent itself (a merge git made
-    no commit for). Past them main may hold only the kernel's own merge (its `merge` check) of a story begun and never
-    ended, on that story's parent: refused after its merge, before its commit (`lineage.reconcile` names it so). Any
-    other commit on main — even one with a proved commit's tree — is one no journaled operation of the run accounts for."""
+    that main; each committed revision is the kernel's merge of the attempt — first parent the attempt's `story/begin`
+    parent, second a candidate the attempt proved — or that parent itself (a merge git made no commit for). Past them
+    main may hold only the merge (its `merge` check) of the last attempt of a story begun and never ended, made the same
+    way: refused after its merge, before its commit (`lineage.reconcile` names it so). Any other commit on main — even
+    one with a proved commit's tree, or a merge an earlier attempt made and reverted — is one no journaled operation of
+    the run accounts for."""
     def parents(c) -> list[str] | None:
         if not isinstance(c, str) or not FULL_SHA.fullmatch(c):
             return None
@@ -427,28 +428,29 @@ def main_problems(repo: pathlib.Path, events: list[dict], baseline: str, final: 
         line = p.stdout.split() if p.returncode == 0 else []
         return line[1:] if line[:1] == [c] else None
 
-    proved: dict = {}
-    merges: dict = {}
-    depth: dict = {}
+    last_merge: dict = {}       # story -> the merge its last attempt made
+    depth: dict = {}            # story -> attempts begun and not ended
     for e in events:
         d, t = e["data"], e["type"]
-        if t == "proof/verified":
-            proved.setdefault(d.get("story_id"), set()).add(d.get("candidate"))
-        elif t == "gate/check" and d.get("passed") and str(d.get("check")).endswith(":merge") \
+        if t == "gate/check" and d.get("passed") and str(d.get("check")).endswith(":merge") \
                 and str(d.get("detail")).startswith("merged at "):
-            merges[d["detail"][len("merged at "):]] = d["check"][:-len(":merge")]
+            last_merge[d["check"][:-len(":merge")]] = d["detail"][len("merged at "):]
         elif t in ("story/begin", "story/end"):
             depth[d.get("story_id")] = depth.get(d.get("story_id"), 0) + (1 if t == "story/begin" else -1)
+            if t == "story/begin":
+                last_merge.pop(d.get("story_id"), None)
+    unended = {m: s for s, m in last_merge.items() if depth.get(s, 0) > 0}
     began: dict = {}
+    proved: dict = {}           # story -> the candidates its current attempt proved
 
-    def merge_of(c, s) -> bool:     # the kernel's merge of a candidate the journal proved for `s`, on `s`'s parent
+    def merge_of(c, s) -> bool:     # the kernel's merge of a candidate `s`'s attempt proved, onto the parent it began at
         ps = parents(c)
         return ps is not None and len(ps) == 2 and ps[0] == began.get(s) and ps[1] in proved.get(s, ())
 
-    def reaches(tip, main) -> bool:   # tip is main, or above it only by the kernel's merges of stories never ended
+    def reaches(tip, main) -> bool:   # tip is main, or above it only by such merges of stories never ended
         while tip != main:
-            s = merges.get(tip) if isinstance(tip, str) else None
-            if not (depth.get(s, 0) > 0 and merge_of(tip, s)):
+            s = unended.get(tip) if isinstance(tip, str) else None
+            if s is None or not merge_of(tip, s):
                 return False
             tip = parents(tip)[0]
         return True
@@ -458,14 +460,16 @@ def main_problems(repo: pathlib.Path, events: list[dict], baseline: str, final: 
         d, t = e["data"], e["type"]
         s = d.get("story_id")
         if t == "story/begin":
-            began[s] = d.get("parent")
+            began[s], proved[s] = d.get("parent"), set()
             if not reaches(began[s], main):
                 problems.append(f"{s} began at {str(began[s])[:12]}, not at the main the journal leaves ({str(main)[:12]})")
+        elif t == "proof/verified":
+            proved.setdefault(s, set()).add(d.get("candidate"))
         elif t == "story/commit":
             r = d.get("revision")
             if r != began.get(s) and not merge_of(r, s):
-                problems.append(f"{s} committed {str(r)[:12]}, not the kernel's merge of a candidate the journal proved "
-                                f"for it onto the main it began at ({str(began.get(s))[:12]})")
+                problems.append(f"{s} committed {str(r)[:12]}, not the kernel's merge of a candidate its attempt "
+                                f"proved onto the main it began at ({str(began.get(s))[:12]})")
             main = r
     if not reaches(final, main):
         problems.append(f"main holds a commit no journaled operation of this run accounts for: main is {final}, the "
