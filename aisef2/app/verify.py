@@ -21,8 +21,9 @@ X3 (Delivery Gate 1): the final `main` is re-derived from the journal too (`run.
 `final_main` is not the main the journal leaves — a commit the developer's code or a process it left put on main, one
 with a proved commit's tree included — is REFUTED, whatever its verdict; with the run's repo/ there, so is a repository
 whose branch main is not that commit (read by its full name, its objects without replacement) or that would show a reader
-of main other content (a replace ref, a graft, a HEAD that is not main). Without repo/ only the journal is checked, and
-the verification says so. What VERIFIED attests is `SCOPE`."""
+of main other content (a replace ref, a graft, a HEAD that is not main). Without repo/, a record that says PASS or whose
+journal committed a story is checked against the journal alone, and the verification says so. What VERIFIED attests is
+`SCOPE`."""
 
 from __future__ import annotations
 
@@ -114,7 +115,8 @@ SCOPE = ("VERIFIED attests the run directory as its journal decided it: the jour
          "is there, that main is also reached from the plan baseline only through the kernel's merges of candidates the "
          "journal proved, and is that repository's refs/heads/main now - read by that full name, its objects without "
          "replacement, in a repository holding no replace ref or graft and whose HEAD is that branch; without repo/ "
-         "only the journal is checked (a note says so). It is evidence about the journaled revisions only: no probe "
+         "only the journal is checked, and only for a record that says PASS or whose journal committed a story (a note "
+         "says so). It is evidence about the journaled revisions only: no probe "
          "runs here, and it says nothing of a later HEAD, another repository or a commit the journal does not name. "
          "Consistency, not authenticity: a consistent rewrite of the record, the journal and the manifest is refuted "
          "only against the anchor the run printed (--expect-anchor).")
@@ -260,9 +262,10 @@ def verify(project: Project, out: pathlib.Path, expect_anchor: str | None = None
         verdict, _, committed = R.delivery(project, events, outcomes, stop or rec.get("budget_stop"), errors)
         if rec.get("failure") and verdict == "PASS":
             verdict = "FAIL"
-        if events:   # X3: the record's main (or none named), from the journal — and the repository, where it is kept
-            repo = out / "repo" if (out / "repo").exists() else None
-            if repo is None:
+        repo = out / "repo" if (out / "repo").exists() else None
+        delivers = "PASS" in (verdict, rec.get("delivery_verdict")) or any(e["type"] == "story/commit" for e in events)
+        if events and (repo is not None or delivers):   # X3: the record's main (or none named), from the journal
+            if repo is None:     # a record that delivers something is checked without its repository too
                 notes.append("no repo/: final_main is checked against the journal alone (its last committed revision, or "
                              "the journaled merge of a story never ended) - not how main got there, nor any repository")
             moved = R.main_problems(repo, events, project.plan.baseline, rec.get("final_main"))
