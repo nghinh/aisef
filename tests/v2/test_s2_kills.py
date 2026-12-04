@@ -984,7 +984,8 @@ class AppCommand(unittest.TestCase):
             for verdict, code in (("VERIFIED", 0), ("REFUTED", 1)):
                 with self.subTest(verify=verdict), mock.patch.object(cli, "verify", lambda pr, out, v=verdict: {"verdict": v, "n": 1}):
                     self.assertEqual(self.cli("--verify", "--project", "b", "--out", "o", *trust),
-                                     (code, {"verdict": verdict, "n": 1, "scope": {"authenticated": True, **scope}}, ""))
+                                     (code, {"verdict": verdict, "n": 1, "scope": {"authenticated": True, **scope},
+                                             "notes": [cli.ROOTS_NOT_CHECKED]}, ""))   # lane A fix round: said, not checked
             admission = {"admitted": True, "why": []}
             with mock.patch.object(R, "check_git", lambda: None), mock.patch.object(R, "check_repository", lambda pr, repo: None), \
                     mock.patch.object(R, "calibrations", lambda: ()), mock.patch.object(R, "admit", lambda pr, cal: admission):
@@ -997,7 +998,8 @@ class AppCommand(unittest.TestCase):
                 rec = {k: f"{k}-value" for k in keys} | {"delivery_verdict": verdict, "other": 1}
                 with self.subTest(run=verdict), mock.patch.object(R, "execute", lambda pr, s, repo, out, r=rec: r):
                     self.assertEqual(self.cli("--project", "b", "--settings", "s", "--repo", "r", "--out", "o", *trust),
-                                     (code, {k: rec[k] for k in keys} | {"record": str(pathlib.Path("o") / "RUN.json")}, ""))
+                                     (code, {k: rec[k] for k in keys} | {"scope": scope,     # lane A fix round: printed
+                                                                         "record": str(pathlib.Path("o") / "RUN.json")}, ""))
 
             def refused(pr, s, repo, out):
                 raise SessionRefused("the session is not bound")

@@ -25,8 +25,10 @@ they detach can outlive the grade (on macOS undetected) and rewrite this directo
 GRADE.json is not evidence against the candidate it graded; `scope` — the product roots and tests enforced, and the
 human's signed scope approval that binds the bundle (bundle_hash, who, which key, when) and the trust anchor it verified
 under (`--trusted-approver`, required): an edit of the bundle after it was signed is refused at load, a signature the
-anchor does not accept at authentication, both before anything is written. On a host the developer shares, that
-authentication is advisory (aisef2/app/scope_signature.py): `trusted_by` names the key that was accepted.
+anchor does not accept at authentication, both before anything is written. That authentication is the invoker's: on a
+host the developer shares it is advisory (aisef2/app/scope_signature.py; `trusted_by` names the key that was accepted),
+and a grade directory has no `aisef run --verify`, so a grade is the Owner's check only when the Owner runs `aisef
+grade` itself, with its own --trusted-approver value, from outside the developer's reach.
 
 Exit status: 0 the verdict is PASS; 1 FAIL (the failing obligation under `failing`); 2 refused, or any error — an
 unexpected exception is never a verdict, and the record it leaves is never PASS."""
@@ -77,7 +79,10 @@ CONFINEMENT = ("none: the candidate's tests and the code the probes exercise ran
 VERIFY = "not supported: `aisef run --verify` refuses a grade directory in this release"
 SCOPE_BOUND = ("a human's signed scope approval binds it (bundle_hash: every key of the bundle but the approval — "
                "contract approvals included — and product_roots explicitly), verified at grade time against the "
-               "operator's --trusted-approver: an edit after the signature is refused at load")
+               "operator's --trusted-approver: an edit after the signature is refused at load. That check is the "
+               "invoker's, under the anchor the invoker gave (trusted_by): it is the Owner's only when the Owner runs "
+               "`aisef grade` with its own --trusted-approver value, from outside the developer's reach — a grade "
+               "directory has no `aisef run --verify`")
 #: what the probe observations are to a grade: the first clause of diagnostics.AUTHORITY holds; its --verify clause does not
 DIAGNOSTICS_AUTHORITY = (diagnostics.AUTHORITY.split(";", 1)[0] + "; nothing checks them against the journal: "
                          "`aisef run --verify` refuses a grade directory")
@@ -291,6 +296,6 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     print(json.dumps({k: rec.get(k) for k in ("project", "mode", "baseline", "candidate", "delivery_verdict",
                                               "delivery_blocked_by", "failing", "story_outcomes", "provider_requests",
-                                              "review", "authenticity", "confinement")}
+                                              "review", "authenticity", "confinement", "scope")}
                      | {"record": str(a.out / RECORD)}, indent=1, sort_keys=True, default=str))
     return 0 if rec["delivery_verdict"] == "PASS" else 1

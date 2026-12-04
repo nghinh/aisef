@@ -15,10 +15,14 @@ What authentication here establishes, and what it does not:
   where the developer sessions or the candidate's code ran as the same user, that user can choose both (pass a key of
   their own, or plant a `cryptography` that accepts anything in a path the interpreter reads). Authentication at run,
   grade, `--check` or lint time is then ADVISORY. The authoritative act is the Owner's own
-  `aisef run --verify --trusted-approver <Owner key> --expect-anchor <anchor>`, run from an account or host outside
-  that boundary, with an interpreter that ignores the user site and the environment (`-I`, or a venv the developer
-  cannot write) and aisef and cryptography where the developer cannot write. Every record names the key that was
-  trusted (`key_fingerprint`, `trusted_by`), so a self-minted key is visible in it."""
+  `aisef run --verify --trusted-approver <Owner key> --expect-anchor <anchor>` — for a grade, which has no `--verify`,
+  the Owner's own `aisef grade` of the candidate — run from an account or host outside that boundary, with an
+  interpreter that ignores the user site and the environment (`-I`, or a venv the developer cannot write) and aisef and
+  cryptography where the developer cannot write. Every record and printed verdict names the key that was trusted
+  (`key_fingerprint`, `trusted_by`), so a self-minted key is visible in it. Where the Owner's anchor value is kept (a
+  store the developer cannot write; for CI, a protected location) is not decided by this code: a verdict computed inside
+  the developer's boundary does not meet the ruling's custody requirement, whatever it prints.
+- What is authenticated is the bundle, its product_roots included, not what a run delivers (cli.ROOTS_NOT_CHECKED)."""
 
 from __future__ import annotations
 

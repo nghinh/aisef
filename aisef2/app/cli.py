@@ -13,7 +13,9 @@ T (`human:NAME=PUBLIC_KEY`, repeatable) is the trust anchor: the approvers whose
 operator accepts, given as values kept where the developer cannot write. A bundle of aisef-v2-project/1 (2.0-2.2)
 carries no signed scope: it is `--verify`ed for identity only, and without T. On a host the developer shares, the
 authentication of a run or `--check` is advisory; the authoritative one is the Owner's `--verify` with T and the anchor,
-from outside that boundary (aisef2/app/scope_signature.py).
+from outside that boundary (aisef2/app/scope_signature.py). What any of them authenticates is the bundle, its
+product_roots included — not the delivery: a run does not hold the change it delivers to product_roots, and `--verify`
+does not check it (ROOTS_NOT_CHECKED, a note of every authenticated `--verify`).
 
 Exit status: 0 the delivery verdict is PASS (check: ready; verify: VERIFIED); 1 FAIL or NOT_REACHED (verify: REFUTED);
 2 refused before the run began (an input that does not hold, an identity stop, the review's OCR binary that is not
@@ -34,6 +36,11 @@ from aisef2.app import grade as G
 from aisef2.app import run as R
 from aisef2.app.client import SessionRefused
 from aisef2.app.verify import verify
+
+#: said by every `--verify` whose bundle's scope signature was authenticated: what the signature does not reach
+ROOTS_NOT_CHECKED = ("the scope signature authenticates the bundle given here, its product_roots included, not the "
+                     "delivery: `aisef run` does not hold the change it delivers to product_roots, and this verification "
+                     "does not check it (`aisef grade` refuses a change outside them)")
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -141,6 +148,8 @@ def run(argv: list[str]) -> int:
                                                  "journal and this bundle, never that a human approved its product_roots, "
                                                  "tests or plan")
             v["scope"] = {"authenticated": project.scope_trusted_by is not None, **R.scope_record(project)}
+            if project.scope_trusted_by is not None:
+                v.setdefault("notes", []).append(ROOTS_NOT_CHECKED)
             _print(v)
             return 0 if v["verdict"] == "VERIFIED" else 1
         s = settings.read(a.settings)
@@ -174,7 +183,8 @@ def run(argv: list[str]) -> int:
             print(f"aisef run: the anchor was NOT written to {a.anchor_out} ({type(e).__name__}: {e}); keep the printed "
                   "one", file=sys.stderr)
     _print({k: rec.get(k) for k in ("project", "delivery_verdict", "delivery_blocked_by", "story_outcomes", "final_main",
-                                     "journal", "plan_quality_verdict")} | {"record": str(a.out / "RUN.json")}
+                                     "journal", "plan_quality_verdict")}
+           | {"scope": R.scope_record(project), "record": str(a.out / "RUN.json")}
            | ({"evidence_anchor": anchor} if anchor else {}) | ({"anchor_written_to": wrote} if wrote else {}))
     if a.anchor_out is not None and wrote is None:
         return 2

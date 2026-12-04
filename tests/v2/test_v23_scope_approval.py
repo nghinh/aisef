@@ -40,6 +40,7 @@ if str(ROOT) not in sys.path:
 
 from aisef2.app import bundle as B  # noqa: E402
 from aisef2.app import bundle_cli as BC  # noqa: E402
+from aisef2.app import cli as RC  # noqa: E402
 from aisef2.app import demo, tripwire  # noqa: E402
 from aisef2.app import grade as G  # noqa: E402
 from aisef2.app import run as R  # noqa: E402
@@ -238,10 +239,15 @@ class Positive(Base):
     def test_SP2_grade_PASS_and_the_record_names_the_signature_and_the_anchor(self):
         repo, _, signed = W["calc-1-story"]
         out = out_dir("g-pass")
-        code, _, err = cli("grade", "--project", signed, "--repo", repo, "--head", "good", "--out", out, *owner_trust())
+        code, text, err = cli("grade", "--project", signed, "--repo", repo, "--head", "good", "--out", out, *owner_trust())
         self.assertEqual(code, 0, err)
         rec = json.loads((out / G.RECORD).read_text(encoding="utf-8"))
         self.assertEqual(rec["delivery_verdict"], "PASS")
+        # fix round (attack review F2, F3): the printed verdict names the signer, the key and the anchor too, and what
+        # the record states never passes an invoker's anchor off as the Owner's check
+        self.assertEqual(json.loads(text)["scope"], rec["scope"])
+        self.assertIn("it is the Owner's only when the Owner runs `aisef grade` with its own --trusted-approver value",
+                      rec["scope"]["bound"])
         d, fpr = doc(), sign.fingerprint(scope_keys.public_key())
         self.assertEqual((rec["scope"]["bundle_hash"], rec["scope"]["approved_by"], rec["scope"]["key_fingerprint"]),
                          (B.bundle_hash(d), OWNER, fpr))
@@ -671,6 +677,7 @@ class TrustAndSignature(Base):
         v = json.loads(out)
         self.assertEqual((code, v["verdict"]), (1, "REFUTED"), err)
         self.assertEqual(v["scope"], {"authenticated": False, "approver": None, "key_fingerprint": None, "trusted_by": None})
+        self.assertNotIn(RC.ROOTS_NOT_CHECKED, v["notes"])
         self.assertTrue(any("carries no human approval of its product scope" in n for n in v["notes"]), v["notes"])
 
     def test_SN26_signing_over_an_approval_by_another_key_replaces_it_and_says_so(self):
@@ -802,6 +809,7 @@ class Runs(A.ProductBase):
         code, v, err = self.run_cli("--verify", "--project", p, "--out", self.tmp / "out", *scope_keys.trusted())
         self.assertEqual((code, v["verdict"]), (0, "VERIFIED"), err)
         self.assertEqual((v["scope"]["authenticated"], v["scope"]["key_fingerprint"]), (True, fpr))
+        self.assertIn(RC.ROOTS_NOT_CHECKED, v["notes"])     # fix round (attack review F1): said, never implied
 
     def test_SN27_verify_against_an_edited_downgraded_or_unauthenticated_bundle_never_says_VERIFIED(self):
         self.assertEqual(self.execute()["delivery_verdict"], "PASS")

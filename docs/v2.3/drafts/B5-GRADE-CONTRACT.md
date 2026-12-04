@@ -132,8 +132,8 @@ and every reader of one (`aisef run --verify`, `aisef run --parent`, `aisef bund
 | 2 | refused (§3), or any error: an unexpected exception is printed as `aisef grade: error: …`, exit 2, and the record — if `DIR` was created — is never PASS. A kernel `InvariantError` is a `BaseException` that nothing inside `aisef2` may hold (RFC §4): `grade` does not catch it; the `aisef` dispatcher (`aisef/cli/parser.py`) lets the process end with its traceback and status 2 — never the status 1 an uncaught exception would exit with, which is FAIL's. A `SystemExit` raised inside the grade (argparse's own exit is not one) is exit 2 too, whatever its code. An interruption (Ctrl-C) is not mapped: the record is written, never PASS, and the process ends as Python ends it |
 
 stdout: one JSON object (`project`, `mode`, `baseline`, `candidate`, `delivery_verdict`, `delivery_blocked_by`,
-`failing`, `story_outcomes`, `provider_requests`, `review`, `authenticity`, `confinement`, `record`). Refusals and
-errors go to stderr.
+`failing`, `story_outcomes`, `provider_requests`, `review`, `authenticity`, `confinement`, `scope` — the record's,
+who signed with which key and the anchor that accepted it —, `record`). Refusals and errors go to stderr.
 
 ## 7. Cleanup
 
@@ -175,9 +175,14 @@ before any verification runs; it never prints `VERIFIED`. A run directory that h
 - **The scope signature authenticates relative to the anchor the invoker gives, in the interpreter the invoker
   starts.** On a host where the developer sessions or the candidate's code ran as the same user, that user can pass a
   key of its own as the anchor, or plant a `cryptography` the interpreter imports: authentication at grade time is then
-  advisory, and `trusted_by` / `key_fingerprint` in the record show which key was accepted. The authoritative check is
-  the Owner's, from an account or host outside that boundary, with an interpreter that ignores the user site and the
-  environment. The record and the journal themselves are not signed (§9 `authenticity`).
+  advisory, and `trusted_by` / `key_fingerprint` in the record and the printed verdict show which key was accepted.
+  A grade directory has no `--verify` (§8), so nothing re-checks a grade afterwards: the authoritative check is the
+  Owner running `aisef grade` itself, on the same candidate with its own `--trusted-approver` value, from an account or
+  host outside that boundary, with an interpreter that ignores the user site and the environment (`scope.bound` says
+  so in the record). Where that anchor value is kept — a store the developer cannot write; for CI, a protected
+  location, not a file of the repository — is an open Owner decision; until it is made, a grade computed inside the
+  developer's boundary does not meet the ruling's key-custody requirement (A-Q4), whatever it prints. The record and
+  the journal themselves are not signed (§9 `authenticity`).
 - **One story only.** A bundle whose plan holds more than one story is refused.
 - **No `--verify` support** (§8), no `--parent`/continuation, no `--diff FILE`, no `--base`.
 - **No review.** Nothing replaces the reviewer; the record says so.
