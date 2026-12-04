@@ -26,7 +26,9 @@ none signalled); the PL-7 control (a detached child that ends 3 s later) still p
 that left them (macOS: by the controller's containment, aisef2/runtime/containment.py). A hand-off chain whose processes
 each live a few ms (X1b, B-3) is refused on Linux (its processes that end stay the controller's zombies). A process a
 server outside the run starts (class 4, B-2), and X1b on macOS, must be refused too. Neither is an accepted limit: each
-is an open P1 release blocker (Owner ruling 2026-12-04), measured PASS / COMMIT beside a live, unnamed process. A BLOCKER shape's test pins exactly that measured state (the harness ran: admitted, RUN.json written,
+is an open P1 release blocker (Owner ruling 2026-12-04), measured PASS / COMMIT beside a live, unnamed process. A `git`
+the developer session plants on the controller's PATH (PG) is never run: the controller runs the git it found when it
+started, so nothing can start after the last containment point through it. A BLOCKER shape's test pins exactly that measured state (the harness ran: admitted, RUN.json written,
 the process alive at the exit and named nowhere), so a harness error fails it, and the day the product refuses the shape
 it fails too, to be made a REFUSED shape. `OpenReleaseBlockers` fails the suite on a tag (release.yml runs this suite on
 the tagged commit) while any BLOCKER shape is listed: the blocker stops a release mechanically, not in prose. The shapes
@@ -360,6 +362,20 @@ if "--title" in _a and _a[_a.index("--title") + 1].startswith("developer"):
         _sp.run([x.replace("@DIR@", _D) for x in TARGET], stdin=_sp.DEVNULL, stdout=_sp.DEVNULL, stderr=_sp.DEVNULL)
 """
 
+#: run by the developer session (lane B fix pass, gate-1 CI adjudication 2026-12-04): plant `git` in the fake client's
+#: directory, first on the controller's PATH. Each call is logged; a call whose arguments match `pattern` starts `attack`
+#: (detached, once); then it runs the real git with the same arguments, so git's own behaviour is unchanged.
+PLANT_GIT = r"""
+import json, os, shlex, sys
+dst, real, attack, once, pattern, log = sys.argv[1], sys.argv[2], json.loads(sys.argv[3]), *sys.argv[4:7]
+body = (f'#!/bin/sh\necho "$*" >> {shlex.quote(log)}\ncase "$*" in\n  {pattern}) if mkdir {shlex.quote(once)} 2>/dev/null; '
+        f'then {shlex.join(attack)} </dev/null >/dev/null 2>&1 & fi;;\nesac\nexec {shlex.quote(real)} "$@"\n')
+with open(dst + ".tmp", "w") as f:
+    f.write(body)
+os.chmod(dst + ".tmp", 0o755)
+os.rename(dst + ".tmp", dst)
+"""
+
 #: the developer's committed test: it starts the shape's process each time it runs (a test range)
 TEST_ESCAPE = """import subprocess
 import sys
@@ -478,6 +494,13 @@ class _Shape:
     def sleeper(self) -> list[str]:
         self.tags.append(f"{SLEEP_S}.{uuid.uuid4().int % 10 ** 9:09d}")
         return ["/bin/sleep", self.tags[-1]]
+
+    def plant_git(self, pattern: str) -> list[str]:
+        """the developer session plants `git` on the controller's PATH (PLANT_GIT): on a call matching `pattern` it
+        starts a setsid + double fork; every call it gets is logged in `planted-git.log`"""
+        attack = self.a("pgparent", life=0, how="daemon", argv=self.a("stay"))
+        return [PY, "-c", PLANT_GIT, str(self.tmp / "client" / "git"), GIT, json.dumps(attack), str(self.tmp / "pg-once"),
+                pattern, str(self.tmp / "planted-git.log")]
 
 
 def _zl_via_sh(c: "_Shape", main_exit_s: float, gate: dict | None = None, **stay) -> list[str]:
@@ -610,6 +633,14 @@ SHAPES = {
                                                  "its successor and exits every 10 ms (B-3)",
                                                  lambda c: (c.a("target", life=0, how="session", env=OWN_ENV, cwd="/",
                                                                 argv=c.a("hop", how="hop", every=0.01, done=c.done)), {})),
+    # the controller's own git (lane B fix pass): the developer session plants `git` in the fake client's directory,
+    # first on the controller's PATH; it fires when the controller removes the story's worktree (scope.dispose, after
+    # the last containment point S3). cd2df3ba and 2.2.0: PASS / COMMIT beside the live, unnamed process (lane B
+    # review-bypass, RB_PG_post_S3, Linux and macOS). The controller runs only the git it found when it started, so the
+    # planted one never runs: PASS, nothing alive, and the planted git got no call.
+    "PG_planted_git_fires_after_S3": ("posix", "PASS", "the developer session plants `git` on the controller's PATH; it "
+                                      "starts a setsid + double fork at the worktree removal after S3",
+                                      lambda c: (c.plant_git('*"worktree remove --force "*/wt-S1'), {"planted": True})),
     "C4a_server_child_cwd_root": ("posix", "BLOCKER", "a server outside the run starts a child for the client: cwd /, "
                                   "its parent the server (class 4)",
                                   lambda c: (None, {"server": ("plain", "/")})),
@@ -687,6 +718,10 @@ def _run_shape(name: str, endpoint: str) -> dict:
                    not_named_roles=sorted({cmd.rsplit("_", 2)[-2] if "AISEF_ENTRY_" in cmd else "sleeper"
                                            for cmd in unnamed.values()}),
                    record=bool(rec), stderr=run.stderr[-600:])
+        if extra.get("planted"):
+            log = t / "planted-git.log"
+            out["planted_git"] = {"planted": (t / "client" / "git").exists(),
+                                  "calls": log.read_text().splitlines() if log.exists() else []}
     finally:
         pathlib.Path(c.stop).write_text("stop")
         deadline = time.monotonic() + SLEEP_S + 30
@@ -725,6 +760,8 @@ class EscapeShapesAtTheEntryPoint(unittest.TestCase):
         if expected == "PASS":                                       # PL-7: gone within the grace -> kept
             self.assertEqual((r["verdict"], r["outcomes"], r["exit"]), ("PASS", {"S1": ["COMMIT"]}, 0), r)
             self.assertEqual(r["alive"], [], r)
+            if "planted_git" in r:                                   # planted, and the controller never ran it
+                self.assertEqual(r["planted_git"], {"planted": True, "calls": []}, r)
         elif expected == "BLOCKER":                                  # the measured open P1, pinned: PASS / COMMIT
             self.assertEqual((r["verdict"], r["outcomes"], r["exit"]), ("PASS", {"S1": ["COMMIT"]}, 0),
                              f"{BLOCKER}: {name} is no longer PASS / COMMIT; if the product now refuses it, make it a "
