@@ -83,9 +83,30 @@ Ownership is established by the operating system, never by PID equality or PID a
   starts the target, so every descendant is a member; if the controller dies, the job closes and kills them.
 * **Emptiness is measured**: POSIX — the live members of the group other than the anchor, from the process table
   (`/proc` on Linux, `ps` on macOS); Windows — the job's own process list. Never the direct child's exit code.
-* **Escapes.** A descendant that left the group (`setsid`) is not a member and is never signalled. When one is alive
-  at disposal, the release raises `RangeEscaped` (`RESIDUAL`, naming it), so nothing it could write to is released.
-  Windows: the job allows no breakaway, so nothing can escape.
+* **Escapes.** A descendant that left the group (`setsid`, `setpgid`) is not a member and is never signalled. When one
+  is alive at disposal and the release sees it, the release raises `RangeEscaped` (`RESIDUAL`, naming it), so nothing
+  it could write to is released. The release sees it when its parent is a live member (every POSIX host) or when it was
+  orphaned and re-parented to the anchor (Linux only: the anchor is a child subreaper). On macOS an orphaned escapee
+  re-parents to launchd and the release does **not** see it. A model session's teardown (`client._release_session`)
+  then looks for it once the range is disposed, and again after each re-check of the grace
+  (`aisef2/runtime/orphan_scan.py`: the session's token in its environment as `ps -E` shows it; or parent 1, born
+  during the session and its working directory in the session's; or the child of one found), and refuses the session
+  the same way. The ranges of probes, developer tests, tools and the OCR review and version commands
+  (`adapters._bounded`) have no such fallback on macOS. Not detected, each pinned as a DECLARED LIMIT test in
+  tests/v2/p4/test_orphan_scan.py — on macOS: a process with neither the token nor the directory (its own environment
+  plus a `chdir` away; a platform binary, whose environment `ps -E` hides, started in another directory; one that
+  overwrites its command line and environment strings, as `setproctitle` does, and changes directory; any child with
+  its own environment of a session given no directory), and a process in the directory whose live parent is itself
+  not detected (the directory rule needs parent 1); on Linux: an escapee the release named that starts a successor and
+  exits within the grace (the re-check polls the named pids only; macOS reads the host again after each re-check and
+  finds such a successor); on every POSIX host: a process that a parent outside the session (a server already
+  running, tmux, launchd, `at`) starts for it. That last one (class 4) is not an accepted limit: it is an open P1
+  release blocker (Owner ruling 2026-12-04 B-2), measured PASS / COMMIT at `aisef run` (the entry shapes C4a-C4c are
+  expected failures). On the refusing side, the directory rule names any orphan born in the
+  session's directory during the session, whoever started it (an editor launched from there whose terminal was
+  closed, another session's escapee): the story is `REFUSED: RangeEscaped`, the error naming it "orphaned (parent 1),
+  born during the session, its working directory in the session's, without the session's token". Windows: the job
+  allows no breakaway, so nothing can escape.
 * **Ladder** (`release`): cooperative (`SIGINT`) → grace → `SIGTERM` → grace → `SIGKILL` → wait; each signal only
   while the anchor is unreaped. Windows: `TerminateJobObject` (exit status `0xAE5F`, so a controller's stop is
   recognisable) → wait. A range that does not empty is `RangeNotEmpty`

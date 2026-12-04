@@ -65,7 +65,7 @@ from aisef2.app.settings import Settings
 from aisef2.arch.enums import Enforcement, ObligationRole
 from aisef2.orchestrate import story_runner as sr
 from aisef2.orchestrate.quality import TestsPolicy
-from aisef2.orchestrate.workspace import REFUSED, GitMerger, GitWorkspace, git
+from aisef2.orchestrate.workspace import GIT, REFUSED, GitMerger, GitWorkspace, git
 from aisef2.plan import static_admission as sa
 from aisef2.probe import catalog
 from aisef2.probe.calibration import ProbeCapabilityCalibration, executing
@@ -132,9 +132,11 @@ def client_on_path(settings: Settings) -> str | None:
 
 
 def check_git() -> None:
-    """The git on PATH is one B4 holds on; refused before the run's first git command otherwise."""
+    """The git the run runs (workspace.GIT: found on PATH at the controller's start) is one B4 holds on; refused before
+    the run's first git command otherwise (none found: "nothing")."""
     try:
-        v = subprocess.run(["git", "--version"], capture_output=True, encoding="utf-8", errors="replace", timeout=60).stdout.strip()
+        v = subprocess.run(["git", "--version"], executable=GIT, capture_output=True, encoding="utf-8", errors="replace",
+                           timeout=60).stdout.strip() if GIT else ""
     except (OSError, subprocess.SubprocessError) as e:
         v = f"unavailable: {type(e).__name__}"
     m = re.match(r"git version (\d+)\.(\d+)", v)
@@ -346,7 +348,7 @@ def runspec_of(project: Project, settings: Settings, pre: dict, client_id: str, 
     caps = [verified("kernel", kernel_digest().encode(), Enforcement.FULL),
             verified("python", pathlib.Path(sys.executable), Enforcement.PARTIAL, version=platform.python_version()),
             verified("test-python", pathlib.Path(python), Enforcement.PARTIAL),
-            verified("git", pathlib.Path(shutil.which("git")), Enforcement.PARTIAL),
+            verified("git", pathlib.Path(GIT), Enforcement.PARTIAL),     # the git every git call runs
             *[verified(e.probe_id, executing(e.factory).encode(), Enforcement.PARTIAL) for e in catalog.CATALOG if e.active],
             *models, scan]
     return resolve(caps, layers_of(project, settings), project.plan.baseline)

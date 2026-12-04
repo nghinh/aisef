@@ -11,6 +11,7 @@ from __future__ import annotations
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import tempfile
 from typing import Sequence
@@ -43,6 +44,12 @@ INERT_KEY = re.compile(r"core\.(repositoryformatversion|filemode|bare|logallrefu
                        r"|branch\..+\.(remote|merge|rebase)|remote\.[^.]+\.(url|fetch)|(gc|maintenance|color|advice|status|log|i18n"
                        r"|index|pack)\.[a-z0-9.]+|merge\.conflictstyle|pull\.(rebase|ff)|fetch\.prune|(commit|tag)\.gpgsign")
 REFUSED = 128
+#: the git every git the runner starts runs: the one on PATH when this module is imported — at the controller's start,
+#: before any session — by its absolute path. A `git` a session writes into a directory on the controller's PATH later
+#: (the fake client's own directory, in the released fixture) is never run: through it, a session started a process
+#: after the last containment point (S3), at scope.dispose's `worktree remove` (lane B review-bypass RB_PG_post_S3,
+#: gate-1 CI adjudication 2026-12-04). The run binds this file (run.runspec_of) and checks its version (run.check_git).
+GIT = shutil.which("git")
 
 
 def _env() -> dict:
@@ -53,7 +60,7 @@ def config_problems(repo: str | os.PathLike) -> list[str]:
     """The keys of the repository's own configuration at `repo` that are not inert (B4). Reading a configuration
     executes nothing; includes are listed, never followed."""
     p = subprocess.run(["git", "-C", str(repo), "config", "--list", "--show-scope", "--no-includes", "-z"],
-                       capture_output=True, env=_env())
+                       executable=GIT, capture_output=True, env=_env())
     if p.returncode != 0:
         return []       # not a repository (yet): the command itself says so
     parts = p.stdout.decode("utf-8", "replace").split("\0")
@@ -68,7 +75,8 @@ def git(repo: str | os.PathLike, *args: str) -> subprocess.CompletedProcess:
     if bad:
         return subprocess.CompletedProcess(["git", "-C", str(repo), *args], REFUSED, "",
                                            f"refused: the repository configuration at {repo} names {', '.join(bad)} (not inert)")
-    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, encoding="utf-8", errors="replace", env=_env())
+    return subprocess.run(["git", "-C", str(repo), *args], executable=GIT, capture_output=True, encoding="utf-8",
+                          errors="replace", env=_env())
 
 
 def _sha(repo: str | os.PathLike, rev: str) -> str:

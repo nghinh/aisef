@@ -538,11 +538,21 @@ class RunParts(Temp):
         with mock.patch.object(R.subprocess, "run", side_effect=FileNotFoundError("git")), self.assertRaises(R.RunRefused) as c:
             R.check_git()
         self.assertEqual(str(c.exception), "git 2.31 or newer is required (B4): found unavailable: FileNotFoundError")
-        if os.name == "posix":      # a git whose output is not UTF-8 is read, not a crash
+        if os.name == "posix":
+            # a git put first on PATH after the controller started (a session's, lane B fix pass) is never run: neither
+            # by check_git nor by a git call of the run (workspace.GIT, found at the start)
+            (self.tmp / "later").mkdir()
+            (self.tmp / "later" / "git").write_text(f"#!/bin/sh\n: > '{self.tmp / 'ran'}'\necho 'git version 2.30.0'\n")
+            (self.tmp / "later" / "git").chmod(0o755)
+            with mock.patch.dict(os.environ, {"PATH": f"{self.tmp / 'later'}{os.pathsep}{os.environ['PATH']}"}):
+                R.check_git()
+                self.assertRegex(R.git(self.tmp, "--version").stdout, r"^git version (?!2\.30\.0)")
+            self.assertFalse((self.tmp / "ran").exists())
+            # a git whose output is not UTF-8 is read, not a crash
             (self.tmp / "bin").mkdir()
             (self.tmp / "bin" / "git").write_bytes(b"#!/bin/sh\nprintf 'git version 2.40.1 \\377\\n'\n")
             (self.tmp / "bin" / "git").chmod(0o755)
-            with mock.patch.dict(os.environ, {"PATH": f"{self.tmp / 'bin'}{os.pathsep}{os.environ['PATH']}"}):
+            with mock.patch.object(R, "GIT", str(self.tmp / "bin" / "git")):    # the git the run runs
                 R.check_git()
 
     def test_a_run_and_a_check_on_an_old_git_are_refused_before_any_git_command(self):

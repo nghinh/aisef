@@ -406,6 +406,7 @@ def _cho_moi_lenh_nhan_project(p: argparse.ArgumentParser) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     _speak_utf8()
+    entry = argv is None   # the process entry (`python3 -m aisef`, the console script), not an in-process call
     argv = sys.argv[1:] if argv is None else list(argv)
     # G1: `aisef run` → aisef2.app.cli.run(argv), the authoritative V2 path. Its arguments reach V2 untouched (V1's
     # parser never sees them); a global `--project DIR` written before `run` is forwarded first. Lazy import: V1
@@ -422,6 +423,9 @@ def main(argv: list[str] | None = None) -> int:
             print("✗ aisef run: the V2 runtime (aisef2.app.cli) is not installed in this environment — reinstall "
                   "aisef; V1 execution is only `aisef legacy run`", file=sys.stderr)
             return EXIT_USAGE
+        if entry:   # D-036: `aisef run` arms its controller before a run (aisef2/runtime/containment)
+            from aisef2.runtime import containment
+            containment.ENTRY = True
         return v2_run(argv[:i] + argv[i + 1:])
     if argv[i:i + 1] == ["bundle"]:
         from aisef2.app.bundle_cli import main as v2_bundle
