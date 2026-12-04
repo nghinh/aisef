@@ -1215,10 +1215,12 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if a.command == "approve-scope":
             import time
-            doc = approve_scope(_read(a.bundle), a.approver, time.time())
+            src = _read(a.bundle)
+            doc = approve_scope(src, a.approver, time.time())
             _write_new(a.out, doc)
             plan = doc["plan"]
-            print(json.dumps({"written": str(a.out), "by": a.approver, "approved_scope": {
+            # `replaced`: the stale approval this one replaces (its approver and the scope_hash they approved), or null
+            print(json.dumps({"written": str(a.out), "by": a.approver, "replaced": src["scope_approval"], "approved_scope": {
                 "scope_hash": doc["scope_approval"]["scope_hash"], "name": doc["name"], "description": doc["description"],
                 "requirements_document": doc["requirements_document"], "product_roots": doc["product_roots"],
                 "stories": doc["stories"], "plan": {"id": plan["id"], "baseline": plan["baseline"],

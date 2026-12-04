@@ -436,6 +436,7 @@ class TheApproval(Base):
             self.assertEqual(scope[k], d[k], k)
         self.assertEqual(scope["plan"], {"id": d["plan"]["id"], "baseline": d["plan"]["baseline"],
                                          "plan_hash": d["plan"]["plan_hash"], "obligations": len(d["plan"]["obligations"])})
+        self.assertIsNone(printed["replaced"])      # nothing was approved before
 
     def test_N29_a_name_with_a_line_break_cannot_forge_a_line_of_the_refusal(self):
         d = doc()
@@ -448,6 +449,19 @@ class TheApproval(Base):
         self.assertIn("scope approval belongs to a human identity", err)
         d["scope_approval"]["approver"] = OWNER     # a stale approval's refusal quotes its approver
         self.assertIn(f"by {OWNER!r} binds", str(self.assertRefused(d, STALE, B.ScopeUnapproved)))
+
+    def test_N30_approving_over_a_stale_approval_says_which_one_it_replaced(self):
+        d = doc()
+        old = d["scope_approval"]
+        d["product_roots"] = sorted(d["product_roots"] + ["docs"])
+        out = out_dir("replaced")
+        code, text, err = cli("bundle", "approve-scope", self.write(d), "--approver", "human:other", "--out", out)
+        self.assertEqual(code, 0, err)
+        printed = json.loads(text)
+        self.assertEqual(printed["replaced"], old)
+        self.assertEqual(printed["approved_scope"]["scope_hash"], B.scope_hash(d))
+        self.assertNotEqual(printed["approved_scope"]["scope_hash"], old["scope_hash"])
+        self.assertEqual(B.read(out).scope_approval.approver, "human:other")
 
 
 class ResealAndMigrate(Base):
