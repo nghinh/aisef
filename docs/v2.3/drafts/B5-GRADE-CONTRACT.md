@@ -22,7 +22,8 @@ are imported, through `app/run.py`, whose helpers `grade` reuses). Nothing in `R
 
 | Input | What it is | Rule |
 |---|---|---|
-| `--project` | a project bundle, `aisef-v2-project/2` | loaded by `bundle.read`, the function `aisef run` loads it with: every seal re-checked, every contract approved by a `human:<name>`, every spec compiled under this release's probes, and its scope approved by a `human:<name>` (`aisef bundle approve-scope`: the approval binds `scope_hash`, every key of the bundle but its approvals). A bundle of `aisef-v2-project/1` (2.0–2.2) carries no scope approval and is refused (`aisef bundle migrate` it, then approve) |
+| `--project` | a project bundle, `aisef-v2-project/2` | loaded by `scope_signature.read`, the function `aisef run` loads it with: every seal re-checked, every contract approved by a `human:<name>`, every spec compiled under this release's probes, and its scope signed by a `human:<name>` (`aisef bundle sign-scope`, Ed25519, lane A / A-Q4: the signed payload binds `bundle_hash` — every key of the bundle but the approval, contract approvals included — and `product_roots` explicitly), the signature authenticated against `--trusted-approver`. A bundle of `aisef-v2-project/1` (2.0–2.2) carries no scope approval and is refused (`aisef bundle migrate` it, then approve and sign) |
+| `--trusted-approver` | `human:<name>=<64-hex Ed25519 public key>`, repeatable | required: the approvers whose scope signature the operator accepts, a value kept where the developer cannot write, never a path. One key, one name; one name, one key; a small-order key is refused |
 | `--repo` | the project's git repository | cloned (`--no-hardlinks`) into `DIR/repo`; the source is never written; every git runs under the kernel's isolated configuration (B4) |
 | `--head` | the candidate: a branch, a tag, or a commit SHA (7–40 hex) of `REPO` | a name, never a revision expression: `REF` must pass `git check-ref-format refs/heads/REF` and must not be `HEAD`, so `~n`, `^`, `^{…}`, `@{…}`, `:path` and `a..b` are refused. Then resolved in the grade's own clone, in this order: branch (`origin/<REF>`), tag, SHA (a commit the clone holds; a clone of a local repository copies its object store, so a commit no ref reaches still resolves by SHA). A name that resolves only through git's own lookup (`origin/<branch>`, `refs/heads/<branch>`) names no branch, tag or SHA and is refused |
 | `--out` | the grade directory | must not exist and must not lie inside `REPO`; never reused, never removed |
@@ -34,10 +35,13 @@ is the bundle's (`plan.baseline`).
 
 Refused before anything is written (no `DIR`):
 
-1. the bundle does not load — unreadable, not a bundle, a seal that does not bind, **a contract without a binding
-   human approval**, **a scope no human approval binds** — none given, or the bundle edited after it was given
-   (`bundle.ScopeUnapproved`) — or a bundle of `aisef-v2-project/1` (`bundle.BundleError`, the text `aisef run`
-   prints); `grade` also refuses a project whose scope approval is absent however it was loaded;
+1. the bundle does not load — unreadable, not a bundle, a key written twice in a JSON object, a seal that does not
+   bind, **a contract without a binding human approval**, **a scope no signed approval binds** — none given, or the
+   bundle edited after it was signed (`bundle.ScopeUnapproved`) — or a bundle of `aisef-v2-project/1`
+   (`bundle.BundleError`, the text `aisef run` prints); **no trust anchor**, or **a signature the anchor does not
+   accept** — a key it does not hold, a name it does not give that key, a signature that does not verify, or no
+   signing backend (`scope_signature.ScopeUnauthenticated`); `grade` also refuses a project whose scope approval was not
+   authenticated, however it was loaded;
 2. the plan holds more than one story (this slice grades exactly one);
 3. the story names no tests (the kernel's quality stage judges the candidate's tests, and its `DeveloperTests`
    refuses an empty set: with none there is nothing to judge);
@@ -61,11 +65,11 @@ Refused after `DIR` was created (the directory stays as the record of the refusa
 Rule 12 is new in `grade`. A normal run tells its developer session to work inside `product_roots` but does not
 enforce it on the commit; `grade` receives a diff nobody constrained, so it enforces the only scope a bundle
 declares. The requirements document is outside `product_roots` in every shipped example, so a candidate that edits
-it is refused by the same rule. `product_roots` and a story's `tests` are bound by the bundle's scope approval (lane
-A, Gate 1 resumption: `aisef-v2-project/2`): a bundle edited after its scope was approved (say
+it is refused by the same rule. `product_roots` and a story's `tests` are bound by the bundle's signed scope approval
+(lane A, `aisef-v2-project/2`, Owner ruling 2026-12-04 A-Q4): a bundle edited after it was signed (say
 `product_roots += ["docs"]`) is refused at load — lint NOT_READY, `grade` and `aisef run` exit 2 before anything is
-written — where it used to load and grade PASS (Gate-1 D2). The record names the scope it enforced and the approval
-that binds it (`scope`, §5). The approval is a name attestation, as a contract approval is: nothing is signed.
+written — where it used to load and grade PASS (Gate-1 D2). The record names the scope it enforced, the signed approval
+that binds it and the trust anchor it verified under (`scope`, §5).
 
 Everything else a normal run applies to a developer's change is applied by the same kernel code, unchanged: story
 admission at the parent (a developer artefact never runs there, invariant IX), the two-party proof of every obligation
@@ -103,7 +107,7 @@ directory ends with a record. A directory without `GRADE.json` is not a grade re
 |---|---|
 | `mode` | `"grade"` |
 | `baseline`, `head`, `candidate`, `diff` | the bundle's baseline, the ref as given, the full SHA graded, the paths the diff touches |
-| `scope` | `product_roots` and the story's `tests` enforced (rule 12), `scope_hash`, `approved_by`, `approved_at` (the human scope approval that binds them, §3) and `bound` (what that approval binds) |
+| `scope` | `product_roots` and the story's `tests` enforced (rule 12), `bundle_hash`, `approved_by`, `key_fingerprint`, `approved_at` (the signed scope approval that binds them, §3), `trusted_by` (the `--trusted-approver` anchor it verified under) and `bound` (what that approval binds) |
 | `delivery_verdict` | `PASS`, `FAIL` or `NOT_REACHED`, re-derived from the journal by `run.delivery`; never `PASS` when the run raised, when it did not end in a normal shutdown (closing raised, or the shutdown was refused and the run interrupted), or when the journal holds a provider request |
 | `story_outcomes`, `delivery_blocked_by` | the outcomes `run_story` returned; when the grade raised, the journal's own (`story/commit`, `story/rollback`), as `aisef run` records an attempt that raised — and `delivery_blocked_by` names the exception (`the grade did not finish: <type> at stage '<stage>'`) |
 | `failing` | on FAIL: each `gate/check` row that did not pass — the obligation (`S1:proof:C-ADD`, `S1:quality`, `S1:post-merge:C-ADD`, …) and its detail |
@@ -111,7 +115,7 @@ directory ends with a record. A directory without `GRADE.json` is not a grade re
 | `diagnostics` | as a run record, except `authority`: no verdict reads the probe observations, and nothing checks them against the journal (`aisef run --verify` refuses a grade directory) |
 | `provider_requests` | counted from the journal; `0` |
 | `review` | `{"ran": false, …}`: no review ran in grade mode |
-| `authenticity` | "consistent, not authenticated": no signature, no evidence anchor |
+| `authenticity` | "consistent, not authenticated": the record and the journal are not signed (only the bundle's scope approval is), no evidence anchor |
 | `confinement` | the candidate's code ran unconfined, under the invoking user's privileges; a process it detaches can outlive the grade and rewrite this record; the exit status is the verdict (§9) |
 | `verify` | not supported in this release |
 | `failure` | `null`, or the type, detail and stage of what stopped the run |
@@ -168,9 +172,12 @@ before any verification runs; it never prints `VERIFIED`. A run directory that h
   scrubbed environment, a test interpreter of its own). The candidate's tests and the code the probes exercise run as
   the invoking user with that user's file and network access, and a process they detach is not ended (§7). Do not
   grade a diff you would not run.
-- **The scope approval is a name.** `product_roots`, the story's `tests` and the rest of the scope are bound by a
-  `human:<name>` approval (§3, after rule 12) that nothing signs; whoever can write the bundle can write a new approval
-  in any name.
+- **The scope signature authenticates relative to the anchor the invoker gives, in the interpreter the invoker
+  starts.** On a host where the developer sessions or the candidate's code ran as the same user, that user can pass a
+  key of its own as the anchor, or plant a `cryptography` the interpreter imports: authentication at grade time is then
+  advisory, and `trusted_by` / `key_fingerprint` in the record show which key was accepted. The authoritative check is
+  the Owner's, from an account or host outside that boundary, with an interpreter that ignores the user site and the
+  environment. The record and the journal themselves are not signed (§9 `authenticity`).
 - **One story only.** A bundle whose plan holds more than one story is refused.
 - **No `--verify` support** (§8), no `--parent`/continuation, no `--diff FILE`, no `--base`.
 - **No review.** Nothing replaces the reviewer; the record says so.

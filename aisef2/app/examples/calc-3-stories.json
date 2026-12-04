@@ -1,6 +1,6 @@
 {
  "example": "calc-3-stories",
- "readme": "Three stories in dependency order, two probe kinds (python_callable, file_artifact python_imports) and two PRESERVE obligations (S1 keeps the package stdlib-only; S3 keeps S1's add). Same steps as calc-1-story, one approve per contract (BC-ADD, BC-MUL, BC-TOTAL, BC-STDLIB), then one approve-scope.",
+ "readme": "Three stories in dependency order, two probe kinds (python_callable, file_artifact python_imports) and two PRESERVE obligations (S1 keeps the package stdlib-only; S3 keeps S1's add). Same steps as calc-1-story, one approve per contract (BC-ADD, BC-MUL, BC-TOTAL, BC-STDLIB), then one sign-scope with your key.",
  "authoring": {
   "format": "aisef-v2-authoring/1",
   "name": "calc3",
