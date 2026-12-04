@@ -398,10 +398,11 @@ def reconcile(run_dir: pathlib.Path, events: list, baseline: str, torn: bool) ->
             begun[e.data["story_id"]] = begun.get(e.data["story_id"], 0) + (1 if e.type == "story/begin" else -1)
     open_stories = {s for s, n in begun.items() if n > 0}
     items: list[dict] = []
-    main = _git(repo, "rev-parse", "main").stdout.strip()
+    from aisef2.orchestrate.workspace import tip
+    main = tip(repo, "main")      # X3: the branch itself, never a name that shadows it
     if main != baseline:
-        listed = _git(repo, "rev-list", "--first-parent", "--reverse", "--parents", f"{baseline}..{main}")
-        for line in listed.stdout.splitlines():
+        listed = _git(repo, "rev-list", "--first-parent", "--reverse", "--parents", f"{baseline}..{main}") if main else None
+        for line in listed.stdout.splitlines() if listed else ():
             commit, *parents = line.split()
             subject = _git(repo, "log", "-1", "--format=%s", commit).stdout.strip()
             other = parents[1] if len(parents) == 2 else None
@@ -413,9 +414,10 @@ def reconcile(run_dir: pathlib.Path, events: list, baseline: str, torn: bool) ->
             else:
                 items.append({"commit": commit, "operation": "unknown", "identified": False, "subject": subject[:120],
                               "why": "a commit on main no journaled operation of this run accounts for"})
-        if not listed.stdout.strip():
+        if not listed or not listed.stdout.strip():
             items.append({"commit": main, "operation": "unknown", "identified": False,
-                          "why": f"main {main[:12]} does not descend from the journal's last commit {baseline[:12]}"})
+                          "why": f"main {main[:12]} does not descend from the journal's last commit {baseline[:12]}" if main
+                          else "refs/heads/main names no commit"})
     trees = _git(repo, "worktree", "list", "--porcelain").stdout.split("\n\n")
     for block in trees:
         # a line ends at LF only: git prints a path raw, U+2028 and U+2029 in it too (`splitlines()` cut the line there)

@@ -96,7 +96,7 @@ reached — or spend that cannot be accounted for — ends the run, and a sessio
 |------|------------|
 | `RUN.json` | the record: delivery verdict and why, story outcomes, ProductProof account, budget, sessions, final `main`, the journal's digest — written whatever ends the run (an exception, an interruption) |
 | `run/journals/aisef-run.jsonl` | the raw journal (format 3, hash-chained): the authority for every decision |
-| `repo/` | the project's clone: `main` is the delivered product, every candidate and merge is kept |
+| `repo/` | the project's clone: `main` is the delivered product — on a PASS run the last commit the journal decided (a run that ends with `main` anywhere else is not PASS, and `--verify` refutes it) — every candidate and merge is kept |
 | `preflight/` | the preflight's ledger and observation |
 | `sessions/` | one event stream per model session |
 | `probe-python/` | the run's probe interpreter |
@@ -149,6 +149,14 @@ with a fake client and provider). On Windows the package installs and the kernel
 - **`--verify` proves consistency, not authenticity.** The journal chain is unkeyed and `RUN.json` sits beside it;
   story outcomes, a budget stop and story errors are read from `RUN.json`, and a consistent rewrite of both still
   verifies (V21-30).
+- **VERIFIED is evidence about the journaled revisions only (X3).** It re-derives the final `main` from the journal —
+  the last committed revision (past it, on a run that did not deliver, at most the kernel's merge of a story refused
+  before its commit). Where the run's `repo/` is kept it also checks that this main is reached from the baseline only
+  through the kernel's own merges of candidates the journal proved, and that `repo/` holds it as `refs/heads/main` —
+  read by that full name, objects without replacement, in a repository with no replace ref or graft whose `HEAD` is
+  `main`; without `repo/` only the journal is checked — for a record that names a final `main` and says PASS or whose
+  journal committed a story — and a note says what was checked. It runs no probe: it says nothing of a later HEAD,
+  another repository or a commit the journal does not name (`aisef run --verify` prints this as `scope`).
 
 The whole 2.1 backlog, each item with its reproducer status: [V2.1-BACKLOG.md](V2.1-BACKLOG.md).
 

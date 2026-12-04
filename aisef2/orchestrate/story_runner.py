@@ -346,6 +346,12 @@ def _attempt(run, plan: Plan, story_id: str, inputs: StoryInputs, adapters: Adap
                         failure, detail = broken.failure, f"post-merge {broken.criterion_id}: {broken.failure.code.value}"
                         if merged != candidate:     # B7: the tip is the previous story's — this story landed no commit
                             merger.revert(merged)
+                    elif (tip := merger.base()) != merged:
+                        # X3: what is committed is what the re-proof proved AND what main holds. Something else moved
+                        # main while the probes ran: nothing is committed and nothing is re-pointed
+                        # (INV-MUTATION-AUTHORITY) — refused, as `revert` refuses a merge main has left
+                        raise ScopeResidual(f"branch main moved during the post-merge proof of {story_id}: it is {tip}, "
+                                            f"not the merge {merged}: not committed, nothing reverted")
                     else:
                         revision = merged
     decision_seq = gate.decision(run, checks, failure is None)
