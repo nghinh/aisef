@@ -226,6 +226,33 @@ class _Real(unittest.TestCase):
         self.assertEqual(pids, [pid for role in roles for pid in self.pids(role)])   # alive after: never signalled
 
 
+class StoryPoint(unittest.TestCase):
+    """story_runner._contained, the one helper of S2a-S2d and S3: every OS, the reading stood in for."""
+
+    def setUp(self):
+        from aisef2.orchestrate import story_runner
+        self.calls, self.contained = [], story_runner._contained
+        calls = self.calls
+
+        class Scope:
+            def acquire(self, r):
+                calls.append(("acquire", r.name))
+                return r
+        self.scope = Scope()
+
+    def test_nothing_alive_or_gone_within_the_grace_changes_nothing(self):
+        for found in ([], [7]):
+            with mock.patch.object(containment, "settle", return_value=found):
+                self.contained(self.scope, "S1", "S3", undo=lambda: self.calls.append("undo"))
+        self.assertEqual(self.calls, [])
+
+    def test_a_refusal_undoes_this_attempt_s_merge_then_holds_the_scope_and_propagates(self):
+        with mock.patch.object(containment, "settle", side_effect=RangeEscaped("story S1 S3: alive")):
+            with self.assertRaises(RangeEscaped):
+                self.contained(self.scope, "S1", "S3", undo=lambda: self.calls.append("undo"))
+        self.assertEqual(self.calls, ["undo", ("acquire", "story S1 S3 containment")])
+
+
 @unittest.skipUnless(MACOS or LINUX, "the armed controller runs on macOS (Seatbelt mark) and Linux (subreaper)")
 class Armed(_Real):
     """What the armed controller reads of the host."""
