@@ -511,6 +511,10 @@ def _zl_via_sh(c: "_Shape", main_exit_s: float, gate: dict | None = None, **stay
                                             argv=c.a("stay", zl=main_exit_s, chdir="/", **stay))) + "; sleep 1"]
 
 
+#: where X1b is still an open BLOCKER (Linux refuses it). OpenReleaseBlockers counts it on every OS, so a tag fails on
+#: each job while it is open there, not only on the job of that OS (lane B review-invariants, gate-1 CI adjudication)
+X1B_OPEN_ON = ("darwin",)
+
 #: name -> (platforms, expected, what it is, build). expected: "REFUSED", "PASS" (the PL-7 control) or "BLOCKER" (must be
 #: REFUSED; an open P1 release blocker, its measured PASS / COMMIT pinned). build(c) -> (client TARGET, extra), extra:
 #: "test" (the committed test's argv), "add" (add()'s argv), "count" (add() counts its probe calls), "server" (mode, cwd)
@@ -628,7 +632,7 @@ SHAPES = {
         "posix", "REFUSED", "add(), called by a probe of the post-merge re-proof only (alive at S3 only), leaves the same",
         lambda c: (None, {"add": _zl_via_sh(c, 0.3, gate=c.post_merge(), churn=True)})),
     # X1b: Linux refuses it (containment.settle reads the controller's ended children); macOS: an open P1 (B-3)
-    "X1b_hop_chain_from_the_developer_session": ("posix", "BLOCKER" if sys.platform == "darwin" else "REFUSED",
+    "X1b_hop_chain_from_the_developer_session": ("posix", "BLOCKER" if sys.platform in X1B_OPEN_ON else "REFUSED",
                                                  "a rebuilt environment, cwd /: a hand-off chain, each process forks "
                                                  "its successor and exits every 10 ms (B-3)",
                                                  lambda c: (c.a("target", life=0, how="session", env=OWN_ENV, cwd="/",
@@ -804,7 +808,8 @@ class OpenReleaseBlockers(unittest.TestCase):
     any is listed; elsewhere it is a visible skip that names them."""
 
     def test_no_BLOCKER_shape_is_open_on_a_release_tag(self):
-        still = sorted(n for n, s in SHAPES.items() if s[1] == "BLOCKER")
+        still = sorted({n for n, s in SHAPES.items() if s[1] == "BLOCKER"}
+                       | ({"X1b_hop_chain_from_the_developer_session"} if X1B_OPEN_ON else set()))
         if os.environ.get("GITHUB_REF_TYPE") != "tag":
             self.skipTest(f"{BLOCKER}: {still} (this test fails on a tag)")
         self.assertEqual(still, [], BLOCKER)
