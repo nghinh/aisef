@@ -404,39 +404,56 @@ GIT = shutil.which("git")
 SLEEP_S = 110     # a /bin/sleep escapee's life (its tag): past a refused run (the run, then the 60 s grace)
 OWN_ENV = {"PATH": os.environ.get("PATH", "")}
 JOBS = 5
+TAGGED_BOUND_S = 10.0   # live_tagged: how long a zombie leader's live task is looked for
+
+
+def _read(path: str) -> bytes:
+    """ONE read() of a /proc file (b"" when it cannot be read): a task that hands off within microseconds is read in
+    one system call, not in the several a pathlib read makes."""
+    try:
+        fd = os.open(path, os.O_RDONLY)
+    except OSError:
+        return b""
+    try:
+        return os.read(fd, 1 << 20)
+    except OSError:
+        return b""
+    finally:
+        os.close(fd)
+
+
+def _command(pid: str) -> str | None:
+    """Linux: the command line of `pid`. A zombie leader with a live task (its own /proc stat reads Z or X while its
+    thread group counts two threads or more, in ONE read) has an empty command line of its own: it is read from a live
+    task's, newest task first (a relay of threads: the newest is the one alive), one read() per file, the tasks listed
+    again until one is read, the group ends, or TAGGED_BOUND_S has passed. (A walk of the tasks oldest first with two
+    pathlib reads each, given up after 500 lists, raced such a relay and missed it while it lived: CI run 47336408932,
+    lane B classify 2026-12-04.)"""
+    c = _read(f"/proc/{pid}/cmdline")
+    end = time.monotonic() + TAGGED_BOUND_S
+    while not c:
+        lead = _read(f"/proc/{pid}/stat")
+        f = lead[lead.rfind(b")") + 2:].split()
+        if len(f) < 18 or f[0] not in (b"Z", b"X") or int(f[17]) <= 1 or time.monotonic() > end:
+            return None   # gone, a live process with no command line (a kernel thread), or ended
+        try:
+            tids = sorted(map(int, os.listdir(f"/proc/{pid}/task")), reverse=True)
+        except OSError:
+            return None
+        c = next((b for b in (_read(f"/proc/{pid}/task/{t}/cmdline") for t in tids) if b), b"")
+    return c.replace(b"\0", b" ").decode("utf-8", "replace").strip()
 
 
 def live_tagged(tags) -> dict[int, str]:
-    """{pid: the end of its command line} for the live processes whose command line ends with one of `tags`. Linux: read
-    per task, so that a zombie leader with a live thread is found — its own /proc stat reads Z (the process table skips
-    it) and its own command line reads empty — by the command line of a live task; when its live task is a relay of
-    threads, every task listed may have gone before it is read, so the list is read again while the leader still counts
-    a thread besides itself. Elsewhere: the process table (on macOS a main thread's pthread_exit leaves the process S)."""
+    """{pid: the end of its command line} for the live processes whose command line ends with one of `tags`. Linux:
+    from /proc (`_command`: a zombie leader with a live task — its own /proc stat reads Z, the process table skips it,
+    its own command line reads empty — is found by the command line of a live task). Elsewhere: the process table (on
+    macOS a main thread's pthread_exit leaves the process S)."""
     if not sys.platform.startswith("linux"):
         return {p.pid: p.command[-60:] for p in process_table().values() if any(p.command.endswith(t) for t in tags)}
     out = {}
     for d in os.listdir("/proc"):
-        if not d.isdigit():
-            continue
-        for _ in range(500):
-            cmd = None
-            try:
-                tids = os.listdir(f"/proc/{d}/task")
-                lead = pathlib.Path(f"/proc/{d}/stat").read_bytes()
-            except OSError:
-                break
-            for tid in tids:
-                try:
-                    stat = pathlib.Path(f"/proc/{d}/task/{tid}/stat").read_bytes()
-                    c = pathlib.Path(f"/proc/{d}/task/{tid}/cmdline").read_bytes()
-                except OSError:
-                    continue
-                if stat[stat.rindex(b")") + 2:][:1] not in (b"Z", b"X") and c:
-                    cmd = c.replace(b"\0", b" ").decode("utf-8", "replace").strip()
-                    break
-            f = lead[lead.rindex(b")") + 2:].split()
-            if cmd is not None or f[0] not in (b"Z", b"X") or int(f[17]) <= 1:
-                break
+        cmd = _command(d) if d.isdigit() else None
         if cmd is not None and any(cmd.endswith(t) for t in tags):
             out[int(d)] = cmd[-60:]
     return out
