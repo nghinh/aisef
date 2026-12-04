@@ -104,7 +104,7 @@ def _release_session(r: ProcessRange, watch: orphan_scan.Watch | None = None) ->
                     left[pid] = still[pid] = Proc(pid, ppid, group, None)
                     how[pid] = rule
         if not still:   # S1 (D-036): nothing else the run started may be alive now (no-op when not armed)
-            return sorted(set(left) | set(containment.settle(r.name, ESCAPEE_GRACE_S, POLL_S)))
+            return sorted(set(left) | set(containment.settle(r.name, ESCAPEE_GRACE_S, POLL_S, known=left)))
         if time.monotonic() >= deadline:
             named = {pid: how[pid] for pid in sorted(still) if pid in how}
             raise RangeEscaped(f"{r.name}: processes left the range and were not proved gone {ESCAPEE_GRACE_S:g}s "

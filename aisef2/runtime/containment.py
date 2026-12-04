@@ -47,8 +47,9 @@ A hand-off chain (X1b: each process forks its successor and exits within a few m
 takes the host one pid at a time. **Linux**: each process of it that ends is left behind as the controller's zombie
 (nothing of the controller reaps a process it adopted), so `settle` also reads the controller's ended children before
 and after each reading (`_ended`). A reading that finds nothing proves nothing of the run alive only when no child of
-the controller ended while it was taken and none was seen: one did — the run was alive unseen — and settle reads again;
-what keeps starting and ending past the grace refuses, what ends within it is named and kept (PL-7). **macOS**: launchd
+the controller ended since the last reading (of this settle or the one before) and none was seen: one did — the run was
+alive unseen — and settle reads again; what keeps starting and ending past the grace refuses, what ends within it is
+named and kept (PL-7). **macOS**: launchd
 reaps an orphan, nothing is left to read, and the chain passes (measured PASS / COMMIT): an open P1 release blocker
 (Owner ruling 2026-12-04 B-3), not a declared limit (tests/v2/test_v22_orphan_escape_entrypoint.py, BLOCKER shapes).
 """
@@ -90,6 +91,10 @@ ARMED: str | None = None
 #: set by a process entry (`python3 -m aisef`, the console script, `python3 -m aisef2.app.cli`): only then does
 #: `aisef run` arm — an in-process call (a test, a library) never sandboxes or re-parents the process it runs in
 ENTRY = False
+#: Linux: the controller's ended children accounted for — none at arming, then what the last reading of `settle` read
+#: (`_ended`): one that ended after it and before the next settle (a hand-off chain between two points, while a range
+#: was open or the PL-7 grace re-checked a named escapee) is new at that settle's first reading
+_ACCOUNTED: set[int] = set()
 
 
 def _sb():
@@ -271,29 +276,32 @@ def strays() -> dict[int, str]:
     return _live(found) if found else {}
 
 
-def settle(name: str, grace_s: float = GRACE_S, poll_s: float = POLL_S, find=None, ended=None) -> list[int]:
+def settle(name: str, grace_s: float = GRACE_S, poll_s: float = POLL_S, find=None, ended=None,
+           known=()) -> list[int]:
     """Read the host until nothing of the run but the controller is alive — the pids seen and gone are returned, to be
     named, and the outcome is kept — or until `grace_s` has passed: RangeEscaped (the story is refused). A reading that
-    finds nothing settles only if no child of the controller ended, unseen, since the reading before (`ended`, read
-    before the first reading and after each): one that did was a process of the run alive at no reading (Linux, a
-    hand-off chain: X1b), so the host is read again; it is named with what went. macOS has no such reading: there a
-    hand-off chain alive at no reading passes (X1b, an open P1 release blocker; see the module). A host that cannot be
-    read refuses at once. Never signals.
+    finds nothing settles only if no child of the controller ended unseen since the last reading (`ended`, read after
+    each reading; before the first, what the last settle read: `_ACCOUNTED`): one that did was a process of the run
+    alive at no reading (Linux, a hand-off chain: X1b), so the host is read again; it is named with what went. `known`:
+    pids already named (a session's escapees its release named, re-checked by the PL-7 grace): no unseen ones. macOS
+    has no such reading: there a hand-off chain alive at no reading passes (X1b, an open P1 release blocker; see the
+    module). A host that cannot be read refuses at once. Never signals.
     Call it only where no range of the run is open: a range's own members would be found."""
+    global _ACCOUNTED
     find = strays if find is None else find
     ended = _ended if ended is None else ended
-    seen: dict[int, str] = {}
+    seen: dict[int, str] = dict.fromkeys(known, "named by its range's release")
     unseen: set[int] = set()
     deadline = time.monotonic() + grace_s
+    before = _ACCOUNTED
     try:
-        before = ended()
         while True:
             now = find()
             after = ended()
             seen.update(now)
             new = after - before - set(seen)
             unseen |= new
-            before = after
+            before = _ACCOUNTED = after
             if not now and not new:
                 return sorted(set(seen) | unseen)
             if time.monotonic() >= deadline:

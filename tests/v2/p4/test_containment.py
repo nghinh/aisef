@@ -79,8 +79,8 @@ except c.ArmFailed as e:
     raise SystemExit(0)
 if spec.get("break_mark"):           # a mark that no longer reads as armed (a changed SPI)
     c._denies = lambda sb, pid, name: 0
-for argv in spec.get("start", ()):
-    subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+out["started"] = [subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                   stderr=subprocess.DEVNULL).pid for argv in spec.get("start", ())]
 time.sleep(spec.get("wait_s", 0))
 if spec.get("session"):
     from aisef2.app import client
@@ -138,6 +138,9 @@ class Settle(unittest.TestCase):
         sleep = mock.patch.object(containment.time, "sleep")
         self.sleep = sleep.start()
         self.addCleanup(sleep.stop)
+        accounted = mock.patch.object(containment, "_ACCOUNTED", set())   # what the last settle read: none yet
+        accounted.start()
+        self.addCleanup(accounted.stop)
 
     def readings(self, *seq):
         it = iter(seq)
@@ -150,7 +153,7 @@ class Settle(unittest.TestCase):
         return find
 
     def ended(self, *seq):
-        """the controller's ended children, read before the first reading and after each"""
+        """the controller's ended children, read after each reading"""
         return self.readings(*map(set, seq))
 
     def test_nothing_found_returns_at_once_and_never_sleeps(self):
@@ -174,26 +177,39 @@ class Settle(unittest.TestCase):
             containment.settle("s", grace_s=60, find=self.readings({7: "x"}, containment.Unreadable("no ps")))
         self.assertIn("the host could not be read (no ps)", str(e.exception))
         with self.assertRaises(RangeEscaped) as e:
-            containment.settle("s", grace_s=60, find=self.readings({}),
-                               ended=self.readings(set(), containment.Unreadable("no /proc")))
+            containment.settle("s", grace_s=60, find=self.readings({}), ended=self.readings(containment.Unreadable("no "
+                                                                                                         "/proc")))
         self.assertIn("the host could not be read (no /proc)", str(e.exception))
 
     def test_a_reading_that_finds_nothing_while_a_child_ended_unseen_is_read_again_and_names_it(self):
         """X1b: a process of the run alive at no reading leaves, on Linux, the controller's zombie; a reading that
         found nothing while one appeared proves nothing, so the host is read again. What ended within the grace is
         named with the rest and the outcome kept (PL-7)."""
-        self.assertEqual(containment.settle("s", grace_s=60, find=self.readings({}, {}), ended=self.ended((), (9,), (9,))),
+        self.assertEqual(containment.settle("s", grace_s=60, find=self.readings({}, {}), ended=self.ended((9,), (9,))),
                          [9])
         self.assertEqual(self.sleep.call_count, 1)
 
     def test_a_child_seen_alive_that_ended_is_no_unseen_one(self):
         self.assertEqual(containment.settle("s", grace_s=60, find=self.readings({7: "x"}, {}),
-                                            ended=self.ended((), (), (7,))), [7])
+                                            ended=self.ended((), (7,))), [7])
         self.assertEqual(self.sleep.call_count, 1)
 
+    def test_a_child_that_ended_unseen_between_two_settles_is_new_at_the_next_and_then_accounted(self):
+        """What ended after the last settle's last reading — while a range was open, or while the PL-7 grace re-checked
+        a named escapee — is new at the next settle's first reading; once read, it is accounted for."""
+        self.assertEqual(containment.settle("S2a", find=self.readings({}), ended=self.ended(())), [])
+        self.assertEqual(containment.settle("S1", find=self.readings({}, {}), ended=self.ended((8, 9), (8, 9))), [8, 9])
+        self.assertEqual(containment.settle("S2b", find=self.readings({}), ended=self.ended((8, 9))), [])
+        self.assertEqual(self.sleep.call_count, 1)
+
+    def test_what_the_range_s_release_named_is_no_unseen_one(self):
+        self.assertEqual(containment.settle("r", find=self.readings({}), ended=self.ended((4,)), known=[4]), [4])
+        self.sleep.assert_not_called()
+
     def test_a_hand_off_chain_alive_at_no_reading_refuses_past_the_grace(self):
+        containment._ACCOUNTED = {1}
         with self.assertRaises(RangeEscaped) as e:
-            containment.settle("story S1 S3", grace_s=0, find=self.readings({}), ended=self.ended((1,), (1, 2, 3)))
+            containment.settle("story S1 S3", grace_s=0, find=self.readings({}), ended=self.ended((1, 2, 3)))
         self.assertEqual(str(e.exception), "story S1 S3: processes the run started are alive 0s after its ranges were "
                                            "released, not signalled, identified by: {}; and 2 more started and ended "
                                            "unseen since the reading before (a hand-off chain): [2, 3]")
@@ -372,7 +388,9 @@ class Armed(_Real):
 
     def test_a_zombie_is_never_counted_alive(self):
         out = self.controller(start=[self.a("brief", life=0.2)], wait_s=2.0)  # its parent (the controller) never reaps it
-        self.assertEqual((out["strays"], out["gone"]), ({}, []), out)
+        # Linux: a child of the controller that ended unseen since the last reading (here: since arming) is named with
+        # what went (X1b); macOS has no such reading
+        self.assertEqual((out["strays"], out["gone"]), ({}, out["started"] if LINUX else []), out)
         if LINUX:   # an adopted escapee that ended: the controller's zombie, gone for the session teardown too
             out = self.controller(start=[self.a("t", life=0, how="daemon", argv=self.a("brief2", life=0.3))],
                                   wait_s=2.0, zombie_pid_tag=self.mark)
