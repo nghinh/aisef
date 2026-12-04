@@ -360,7 +360,10 @@ class TheApproval(Base):
         e = self.assertRefused(d, "holds exactly")
         self.assertNotIsInstance(e, B.ScopeUnapproved)
 
-    BAD_APPROVERS = ("model:gpt", "agent:dev", "human:", "human:   ", "human:NAME", "Human:alice", "gpt")
+    # fix round (review-boundary D4): a padded, invisible or multi-line name, and the placeholder in any case, are no one
+    BAD_APPROVERS = ("model:gpt", "agent:dev", "human:", "human:   ", "human:NAME", "Human:alice", "gpt",
+                     "human:NAME ", "human:name", "human:alice ", " human:alice", "human:\u200b", "human:a\u200bb",
+                     "human:a\nb", "human:a\u2028b", "human:\u00a0", "human:a\tb")
 
     def test_N15_only_a_named_human_approves_the_scope(self):
         for who in self.BAD_APPROVERS:
@@ -433,6 +436,18 @@ class TheApproval(Base):
             self.assertEqual(scope[k], d[k], k)
         self.assertEqual(scope["plan"], {"id": d["plan"]["id"], "baseline": d["plan"]["baseline"],
                                          "plan_hash": d["plan"]["plan_hash"], "obligations": len(d["plan"]["obligations"])})
+
+    def test_N29_a_name_with_a_line_break_cannot_forge_a_line_of_the_refusal(self):
+        d = doc()
+        d["product_roots"] = sorted(d["product_roots"] + ["docs"])
+        d["scope_approval"]["approver"] = "human:owner\naisef run: check passed (READY)"
+        code, out, err = cli("run", "--check", "--project", self.write(d), "--settings", pathlib.Path(T.name) / "none.json",
+                             "--repo", W["calc-1-story"][0])
+        self.assertEqual((code, out), (2, ""), err)
+        self.assertEqual(len(err.splitlines()), 1, err)
+        self.assertIn("scope approval belongs to a human identity", err)
+        d["scope_approval"]["approver"] = OWNER     # a stale approval's refusal quotes its approver
+        self.assertIn(f"by {OWNER!r} binds", str(self.assertRefused(d, STALE, B.ScopeUnapproved)))
 
 
 class ResealAndMigrate(Base):

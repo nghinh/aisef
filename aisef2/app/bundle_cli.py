@@ -734,7 +734,7 @@ def approve_scope(bundle: Mapping, approver: str, at: float) -> dict:
     except B.ScopeUnapproved:
         pass
     else:
-        raise B.BundleError(f"its scope is already approved, by {bundle['scope_approval']['approver']}: nothing to approve")
+        raise B.BundleError(f"its scope is already approved, by {bundle['scope_approval']['approver']!r}: nothing to approve")
     doc = {**dict(bundle), "scope_approval": plain(B.ScopeApproval(B.scope_hash(bundle), approver, at))}
     B.load(doc)     # the approval binds what it was given: a check, never a repair
     return doc

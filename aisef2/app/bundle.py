@@ -79,10 +79,14 @@ class ScopeApproval:
     def __post_init__(self) -> None:
         if not isinstance(self.scope_hash, str) or not _HEX64.fullmatch(self.scope_hash):
             raise BundleError("$.scope_approval.scope_hash: 64 lowercase hex characters")
-        if not isinstance(self.approver, str) or not self.approver.startswith(HUMAN) \
-                or not self.approver[len(HUMAN):].strip() or self.approver == PLACEHOLDER:
-            raise BundleError(f"$.scope_approval.approver: scope approval belongs to a human identity ({HUMAN}<name>, "
-                              f"the placeholder {PLACEHOLDER} excepted), not {self.approver!r}")
+        name = self.approver[len(HUMAN):] if isinstance(self.approver, str) and self.approver.startswith(HUMAN) else ""
+        # a name that is no one: blank or padded, invisible or a line break (isprintable refuses every Unicode control,
+        # format, separator and unassigned character but the space), or the placeholder in any case
+        if not name or name != name.strip() or not name.isprintable() \
+                or name.casefold() == PLACEHOLDER[len(HUMAN):].casefold():
+            raise BundleError(f"$.scope_approval.approver: scope approval belongs to a human identity ({HUMAN}<name>: "
+                              f"printable, not padded, the placeholder {PLACEHOLDER} in any case excepted), "
+                              f"not {self.approver!r}")
         if isinstance(self.approved_at, bool) or not isinstance(self.approved_at, (int, float)) \
                 or not float("-inf") < self.approved_at < float("inf"):
             raise BundleError("$.scope_approval.approved_at: a finite timestamp")
@@ -299,7 +303,7 @@ def load(data: Mapping, *, probes: Mapping | None = None) -> Project:
                               "document, name and description) — `aisef bundle approve-scope BUNDLE --approver "
                               "human:<you> --out APPROVED`, by the human who read it")
     elif approval.scope_hash != bound:
-        raise ScopeUnapproved(f"the scope approval by {approval.approver} binds scope_hash {approval.scope_hash[:12]}, not "
+        raise ScopeUnapproved(f"the scope approval by {approval.approver!r} binds scope_hash {approval.scope_hash[:12]}, not "
                               f"this bundle's {bound[:12]}: its scope changed after it was approved — approve it as it is "
                               "now (`aisef bundle approve-scope`), or use the bundle that was approved")
     return project
