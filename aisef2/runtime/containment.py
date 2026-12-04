@@ -43,10 +43,14 @@ whose main thread ended by the raw exit syscall reads Z in /proc/<pid>/stat whil
 stays as it is), so this module reads /proc itself (`_linux_table`) and keeps such a leader, and the parent edges
 through it.
 
-What a reading cannot see (Linux and macOS): a reading takes the host one pid at a time, so a hand-off chain whose processes
-each live a few ms (each forks its successor and exits) is alive at no reading, and the run passes beside it (X1b,
-measured PASS / COMMIT). That is an open P1 release blocker (Owner ruling 2026-12-04 B-3), not a declared limit
-(tests/v2/test_v22_orphan_escape_entrypoint.py, BLOCKER shapes).
+A hand-off chain (X1b: each process forks its successor and exits within a few ms) is alive at no reading: a reading
+takes the host one pid at a time. **Linux**: each process of it that ends is left behind as the controller's zombie
+(nothing of the controller reaps a process it adopted), so `settle` also reads the controller's ended children before
+and after each reading (`_ended`). A reading that finds nothing proves nothing of the run alive only when no child of
+the controller ended while it was taken and none was seen: one did — the run was alive unseen — and settle reads again;
+what keeps starting and ending past the grace refuses, what ends within it is named and kept (PL-7). **macOS**: launchd
+reaps an orphan, nothing is left to read, and the chain passes (measured PASS / COMMIT): an open P1 release blocker
+(Owner ruling 2026-12-04 B-3), not a declared limit (tests/v2/test_v22_orphan_escape_entrypoint.py, BLOCKER shapes).
 """
 
 from __future__ import annotations
@@ -211,6 +215,28 @@ def _linux_table() -> dict[int, Proc]:
     return out
 
 
+def _ended() -> set[int]:
+    """Linux, armed: the controller's children that have ended (`_has_ended`). An adopted process of the run that ends
+    stays the controller's zombie until the controller exits (nothing of the controller reaps a process it adopted;
+    its own subprocesses are reaped by their `wait`), so between two of these readings this set gains exactly what of
+    its children ended. set() when not armed or not Linux. A /proc that cannot be read raises Unreadable."""
+    if ARMED is None or not LINUX:
+        return set()
+    me, out = str(os.getpid()).encode(), set()
+    try:
+        for entry in os.scandir("/proc"):
+            if entry.name.isdigit():
+                try:
+                    f = _stat(f"{entry.path}/stat")
+                except OSError:
+                    continue   # it went (was reaped) while /proc was read
+                if f[1] == me and _has_ended(f):
+                    out.add(int(entry.name))
+    except Exception as e:   # noqa: BLE001 — any failure to read /proc is no reading
+        raise Unreadable(f"/proc: {type(e).__name__}: {e}") from None
+    return out
+
+
 def strays() -> dict[int, str]:
     """{pid: why} for every live process of this run but the controller, read now. {} when not armed."""
     if ARMED is None:
@@ -245,26 +271,37 @@ def strays() -> dict[int, str]:
     return _live(found) if found else {}
 
 
-def settle(name: str, grace_s: float = GRACE_S, poll_s: float = POLL_S, find=None) -> list[int]:
+def settle(name: str, grace_s: float = GRACE_S, poll_s: float = POLL_S, find=None, ended=None) -> list[int]:
     """Read the host until nothing of the run but the controller is alive — the pids seen and gone are returned, to be
-    named, and the outcome is kept — or until `grace_s` has passed: RangeEscaped (the story is refused). What a process
-    seen before started meanwhile is found only if it is alive at a later reading: the first reading that finds nothing
-    returns, so a hand-off chain that is alive at no reading passes (X1b, an open P1 release blocker; see the module).
-    A host that cannot be read refuses at once. Never signals.
+    named, and the outcome is kept — or until `grace_s` has passed: RangeEscaped (the story is refused). A reading that
+    finds nothing settles only if no child of the controller ended, unseen, since the reading before (`ended`, read
+    before the first reading and after each): one that did was a process of the run alive at no reading (Linux, a
+    hand-off chain: X1b), so the host is read again; it is named with what went. macOS has no such reading: there a
+    hand-off chain alive at no reading passes (X1b, an open P1 release blocker; see the module). A host that cannot be
+    read refuses at once. Never signals.
     Call it only where no range of the run is open: a range's own members would be found."""
     find = strays if find is None else find
+    ended = _ended if ended is None else ended
     seen: dict[int, str] = {}
+    unseen: set[int] = set()
     deadline = time.monotonic() + grace_s
-    while True:
-        try:
+    try:
+        before = ended()
+        while True:
             now = find()
-        except Unreadable as e:
-            raise RangeEscaped(f"{name}: the host could not be read ({e}): a process the run started cannot be "
-                               f"ruled out") from None
-        seen.update(now)
-        if not now:
-            return sorted(seen)
-        if time.monotonic() >= deadline:
-            raise RangeEscaped(f"{name}: processes the run started are alive {grace_s:g}s after its ranges were "
-                               f"released, not signalled, identified by: {now}")
-        time.sleep(poll_s)
+            after = ended()
+            seen.update(now)
+            new = after - before - set(seen)
+            unseen |= new
+            before = after
+            if not now and not new:
+                return sorted(set(seen) | unseen)
+            if time.monotonic() >= deadline:
+                raise RangeEscaped(f"{name}: processes the run started are alive {grace_s:g}s after its ranges were "
+                                   f"released, not signalled, identified by: {now}"
+                                   + (f"; and {len(new)} more started and ended unseen since the reading before (a "
+                                      f"hand-off chain): {sorted(new)[:10]}" if new else ""))
+            time.sleep(poll_s)
+    except Unreadable as e:
+        raise RangeEscaped(f"{name}: the host could not be read ({e}): a process the run started cannot be "
+                           f"ruled out") from None

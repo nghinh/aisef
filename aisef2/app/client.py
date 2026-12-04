@@ -78,9 +78,9 @@ def _release_session(r: ProcessRange, watch: orphan_scan.Watch | None = None) ->
     S1 (D-036, aisef2/runtime/containment): once all of that is proved gone, the armed controller reads the host for
     anything else of the run still alive — every descendant on Linux, every process carrying the run's mark on macOS,
     whatever its directory, environment or command line, and a successor handed off to while it is alive at a reading
-    (not a hand-off chain alive at no reading: X1b, the open P1 above) — and re-checks it the same way for the same
-    grace: gone, it is named with the rest; alive, RangeEscaped. Not armed (an in-process call): nothing more is read,
-    exactly as before."""
+    (a hand-off chain alive at no reading only on Linux, by the controller's zombies it leaves; on macOS not: X1b, the
+    open P1 above) — and re-checks it the same way for the same grace: gone, it is named with the rest; alive,
+    RangeEscaped. Not armed (an in-process call): nothing more is read, exactly as before."""
     escaped = None
     try:
         r.release()
