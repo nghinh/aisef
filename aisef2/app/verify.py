@@ -253,8 +253,8 @@ def verify(project: Project, out: pathlib.Path, expect_anchor: str | None = None
         verdict, _, committed = R.delivery(project, events, outcomes, stop or rec.get("budget_stop"), errors)
         if rec.get("failure") and verdict == "PASS":
             verdict = "FAIL"
-        if events and rec.get("final_main") and (out / "repo").exists():   # X3: the record's main, from the journal
-            moved = R.main_problems(out / "repo", events, project.plan.baseline, rec["final_main"])
+        if events and (out / "repo").exists():   # X3: the record's main (or none named), from the journal
+            moved = R.main_problems(out / "repo", events, project.plan.baseline, rec.get("final_main"))
             problems += moved
             verdict = "FAIL" if moved and verdict == "PASS" else verdict
         if rec.get("delivery_verdict") != verdict:

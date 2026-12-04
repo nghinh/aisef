@@ -770,7 +770,7 @@ def execute(project: Project, settings: Settings, source: pathlib.Path, out: pat
             stop = budget_stops(not_run, sessions, budget)
             verdict, blocked, committed = delivery(project, events, results, stop, errors)
             final = git(out / "repo", "rev-parse", "main").stdout.strip() if (out / "repo").exists() else None
-            if events and final:    # X3: PASS only while main is the main the journal leaves; nothing is re-pointed
+            if events:    # X3: PASS only while main is the main the journal leaves (an unread main is not); nothing re-pointed
                 try:
                     moved = main_problems(out / "repo", events, project.plan.baseline, final)
                 except Exception as e:  # noqa: BLE001 — never costs the record (B3); an unchecked main is no PASS

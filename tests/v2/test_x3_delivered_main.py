@@ -181,6 +181,11 @@ class DeliveredMain(ProductBase):
                 self.assertEqual(v["verdict"], "REFUTED", v)
                 self.assertIn(f"{UNACCOUNTED}: main is {new}, the journal leaves {self.commits()[0]}", v["problems"])
                 self.assertIn("the record says PASS; the journal re-derives FAIL", v["problems"])
+        (out / "RUN.json").write_text(json.dumps({**rec, "final_main": None}, default=str), encoding="utf-8")
+        (out / R.MANIFEST).write_text(json.dumps(R.evidence_manifest(out)), encoding="utf-8")
+        v = verify(self.project, out)       # a record that names no main: not the main the journal leaves either
+        self.assertEqual(v["verdict"], "REFUTED", v)
+        self.assertIn(f"{UNACCOUNTED}: main is None, the journal leaves {self.commits()[0]}", v["problems"])
 
     def test_V1_a_merge_onto_a_main_the_developer_moved_is_no_PASS(self):
         """c2 of the X3 investigation: the developer session puts app/extra.py on main before the merge; the merge is
