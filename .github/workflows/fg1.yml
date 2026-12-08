@@ -1,0 +1,103 @@
+# FG-1 — first feasibility gate for the mandatory execution boundary. DIAGNOSTIC ONLY.
+#
+# This workflow exists only on the branch diag/fg1-boundary, which is never merged and never tagged. It runs the
+# throwaway harness in fg1/ on the hosted runner images the release workflows name, and uploads what it observed.
+# It measures prerequisites. It builds nothing, accepts no product, and its result supports no PASS, COMMIT or
+# VERIFIED. A green or red job is not a result: the words are in summary.json of the uploaded artifact.
+#
+# It may run ONLY under a signed FG-B (FEASIBILITY-GATE-FG1.rev2.md §11). The three values under `env:` below, the two
+# time limits and the one-attempt rule are the brackets of that text, fixed here before the one push; changing one
+# needs a new push and a new permission. As fixed (proposed settings, not a permission to run): Stages 0-2 only; ONE
+# attempt; 45 minutes per job; and ONE host change, HC-1, which that permission must name by itself: if, and only
+# if, bubblewrap is absent on the runner, the harness runs `sudo -n apt-get update` and `sudo -n apt-get install -y
+# --no-install-recommends bubblewrap` on that throwaway virtual machine, records both, and then measures again with
+# every line labelled HC-1 and kept apart from the lines of the host as found. HC-2 and HC-3 do not exist in the
+# harness: nothing of AppArmor, no sysctl and nothing else of the runner's security configuration is ever changed.
+#
+# It uses no secret, asks for read-only repository access, and calls no other workflow.
+name: fg1 (diagnostic; not a release gate)
+
+on:
+  pull_request:
+    types: [opened]                    # only the opening of the pull request: not a later push, not a reopening
+    branches: [master]
+    paths: ["fg1/**", ".github/workflows/fg1.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    # only for this branch of this repository: never for a fork, never for another branch that carries this file
+    # and ONE attempt of the one run: a re-run is skipped, not started (a second attempt needs its own permission)
+    if: >-
+      github.head_ref == 'diag/fg1-boundary-26' &&   # the branch of the ONE final measurement; PR #18's branch
+                                                     # keeps the FG-B commit and must not be touched
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.run_attempt == 1
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [ubuntu-latest]       # ONE job. Owner, FG-B disposition point 1: Ubuntu 26.04 is the sole candidate,
+                                     # and `ubuntu-latest` IS 26.04 as FG-B measured it (ImageOS ubuntu26). The label
+                                     # `ubuntu-26.04` is not used here because its existence has not been verified
+                                     # and this is one uncorrectable attempt; the step below refuses any other image.
+    runs-on: ${{ matrix.image }}
+    timeout-minutes: 45              # one job, one attempt: at most 45 job-minutes for the gate's own workflow
+    env:
+      FG1_STAGES: "0,1,2"            # FG-B: Stages 0-2 on E-R; Stage 3 on E-R: [include | omit] -> "0,1,2,3" or "0,1,2"
+      FG1_ALLOW_HC: "1"              # FG-B: HC-1, the distribution's bubblewrap package, only if it is absent: "" may not | "1" may
+      FG1_CONTINUE_AFTER_HC: "1"     # FG-B: after a result under HC-1: "0" stop (S-2) | "1" continue, every line labelled HC-1
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683   # v4.2.2, the pin this repository already uses
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}    # exactly the pushed commit, not a merge with master
+          persist-credentials: false
+      # Ubuntu 26.04 only (Owner, FG-B disposition point 1). Nothing is measured on any other image: the step
+      # stops the job before the harness starts, and no row is written.
+      - name: the sole candidate environment, or nothing
+        run: |
+          set -u
+          . /etc/os-release
+          echo "ID=${ID} VERSION_ID=${VERSION_ID} ImageOS=${ImageOS:-unset}"
+          if [ "${ID}" != "ubuntu" ] || [ "${VERSION_ID}" != "26.04" ]; then
+            echo "this runner is not Ubuntu 26.04: nothing is measured here" >&2
+            exit 1
+          fi
+      - name: FG-1 (system python3; nothing is installed unless bubblewrap is absent and FG1_ALLOW_HC is "1")
+        timeout-minutes: 40          # five minutes of the job's forty-five stay for the upload below
+        run: |
+          set -u
+          args="--env E-R-${{ matrix.image }} --out ${RUNNER_TEMP}/fg1-out --stages ${FG1_STAGES} --commit ${{ github.event.pull_request.head.sha }}"
+          if [ -n "${FG1_ALLOW_HC}" ]; then args="${args} --allow-hc ${FG1_ALLOW_HC}"; fi
+          if [ "${FG1_CONTINUE_AFTER_HC}" = "1" ]; then args="${args} --continue-after-hc"; fi
+          /usr/bin/python3 -B fg1/run.py ${args}
+      # summary.json, SHA256SUMS and work.tar.gz are written by the harness when it ends. If it was cut short (the
+      # step's time limit), they do not exist: pack what it left, so that the files of red and control attempts are
+      # still uploaded. The words of the rows that finished are then in the "(row result)" lines of results.jsonl.
+      - name: If the harness was cut short, pack what it left
+        if: always()
+        run: |
+          # first end whatever is left of the harness (its two python processes; every box dies with them), so that
+          # nothing is appended while the files below are packed, listed and uploaded
+          pkill -KILL -f 'fg1/run[.]py' 2>/dev/null || true; sleep 2
+          cd "${RUNNER_TEMP}/fg1-out" 2>/dev/null || exit 0
+          if [ ! -f SHA256SUMS ] && [ -d work ]; then
+            find work \( -type f -o -type l \) -print0 | tar --null -T - -czf work-unsealed.tar.gz || true
+            sha256sum results.jsonl census-*.json work-unsealed.tar.gz scripts/* > SHA256SUMS.unsealed 2>/dev/null || true
+            cat SHA256SUMS.unsealed 2>/dev/null || true
+          fi
+      # Pinned to a commit: release tag v4.6.2 of the official repository, resolved by one read-only listing of its
+      # tags on 2026-12-07 (FG-A2 point A; the moving tag v4 named the same commit in that listing).
+      - name: Keep everything, red results included
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        with:
+          name: fg1-${{ matrix.image }}-attempt-${{ github.run_attempt }}
+          # results.jsonl, summary.json, the census, scripts/, SHA256SUMS and work.tar.gz (or, after a run that was cut
+          # short, work-unsealed.tar.gz). The working directory itself is left out: it can hold socket files.
+          path: |
+            ${{ runner.temp }}/fg1-out
+            !${{ runner.temp }}/fg1-out/work/**
+          if-no-files-found: error
+          retention-days: 30
